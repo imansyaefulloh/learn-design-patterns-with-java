@@ -1,0 +1,51 @@
+export const version = 1;
+
+## Problem
+
+A bank delivers transactions in pages. `Reports` needs them for two things: the total, and the first shop above a certain amount.
+
+Compare the two methods in `Reports`. Each is about ten lines long, and only one or two of those lines are the actual report. The rest is about pages: start at 0, load, check for empty, go to the next, load again.
+
+Every new report will repeat that, and it's easy to get wrong. Leave out `page++` and the loop never ends. And if the bank switches from page numbers to something else, you have to rewrite every report.
+
+## Pattern idea
+
+An **Iterator** goes through a collection one element at a time, and hides *how* it gets from one to the next.
+
+<Diagram alt="Reports uses the Iterable interface, which TransactionHistory implements. TransactionHistory uses PageIterator, which implements the Iterator interface and uses BankApi." />
+
+Java has this pattern built in, with two interfaces:
+
+- `Iterator` is the **iterator**. `hasNext()` asks whether there's another element, and `next()` returns it. It remembers one position.
+- `Iterable` is the **collection**. Its `iterator()` method creates a new iterator.
+
+There's a reward for using them: every `Iterable` works in a `for` loop. When you write `for (Transaction t : history)`, Java calls exactly these methods.
+
+## Your task
+
+1. Write `PageIterator`, which implements `Iterator<Transaction>`. It needs the current page, a position in it, and the number of the next page.
+2. Load a page only when it's needed, inside `hasNext()`. Calling `hasNext()` twice in a row must not skip anything.
+3. Let `next()` throw a `NoSuchElementException` when there's nothing left. That's what Java expects.
+4. Write `TransactionHistory`, which implements `Iterable<Transaction>`.
+5. Shorten both methods in `Reports` to a simple `for` loop.
+
+The output should stay exactly the same, *including* the lines about loading pages. Finding the first shop should still stop after page 0.
+
+**Go further:** write a report that prints the largest transaction. How many lines does it take now?
+
+## What changed
+
+- **The reports say what they mean.** `firstShopAbove` is a loop and a condition.
+- **The page logic exists once,** so you can test it once.
+- **`Reports` accepts any `Iterable`.** In a test, you can give it a plain `List`.
+- **Nothing is loaded too early.** The iterator fetches a page when someone asks for it.
+
+The tricky part didn't vanish. `PageIterator` needs some care, but only one person has to think it through, one time.
+
+## When to use it, and when not to
+
+**Use it when** going through your data takes some effort, for example with pages, a tree or a large file, and several places need to do it.
+
+**Skip it when** you already have a `List` or a `Set`. They bring their own iterators, and you've been using them in every `for` loop.
+
+**Consider a stream.** `Stream.iterate` and `Stream.generate` can also deliver elements one at a time, and you can filter and combine the result. For simple cases, that can replace a hand-written iterator.

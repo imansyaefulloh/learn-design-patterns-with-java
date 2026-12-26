@@ -1,0 +1,7 @@
+  (loading page 0)
+  (loading page 1)
+  (loading page 2)
+  (loading page 3)
+Total: 22330 cents
+  (loading page 0)
+First above 2000 cents: Bookshop
