@@ -1,0 +1,8 @@
+=== Bakery ===
+Sales: 3, total: 1050 cents
+Give unsold bread to the food bank
+Report finished
+=== Bookshop ===
+Sales: 3, total: 5649 cents
+Order new books
+Report finished

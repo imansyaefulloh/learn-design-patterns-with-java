@@ -1,0 +1,48 @@
+export const version = 1;
+
+## Problem
+
+Two shops print a report at the end of the day. The steps are the same: title, number of sales, total, things to do, and a closing line.
+
+Put `BakeryReport` and `BookshopReport` side by side. Someone copied one to make the other, and changed two spots: the name, and the tasks before the last line. The rest is identical.
+
+Now the owner wants the average sale in every report. You have to make the same change twice, and in a third shop's copy as well. Miss one, and the reports slowly drift apart, until nobody knows which differences are intended.
+
+## Pattern idea
+
+A **Template Method** writes down the steps of a job once, in a base class, in a fixed order. Subclasses fill in only the steps that differ.
+
+<Diagram alt="The abstract class DailyReport has a final print method, plus shopName and printTasks. BakeryReport and BookshopReport extend it and provide those two." />
+
+- The **template method** is `print`. It's `final`, so subclasses can't change the order or leave out a step.
+- An **abstract step** has to be filled in. Every shop has a name, so `shopName()` is abstract.
+- A **hook** is a step with a default that does nothing. A shop *may* override `printTasks`.
+
+Notice who calls whom. Usually your code calls a library. Here the base class calls *your* code when it's needed.
+
+## Your task
+
+1. Create an abstract class `DailyReport` and move the shared code into `public final void print(List<Integer> salesInCents)`.
+2. Declare `protected abstract String shopName();` and use it for the title.
+3. Add `protected void printTasks(int totalInCents)` with an empty body, and call it at the right moment.
+4. Shorten both reports to those two methods.
+
+`Main` and the output should stay the same.
+
+**Go further:** add the average sale to every report. Then add a third shop without any tasks. How many methods does it need?
+
+## What changed
+
+- **The shared steps exist once.** The average sale is now a change in one place.
+- **A new shop is only its differences.** You see at a glance what makes it special.
+- **The order is guaranteed.** No shop can forget "Report finished".
+
+It also ties the classes together. A subclass can't be understood alone, because you need the base class to see when its methods run. And in Java a class can extend only one other class, so this uses up that chance.
+
+## When to use it, and when not to
+
+**Use it when** several classes do the same job in the same order, and differ in a few clear steps. Test frameworks work this way, with steps such as "before each test".
+
+**Skip it when** the steps or their order differ from case to case. You'd need more and more hooks, and the base class would be full of special cases.
+
+**Consider passing the differences in.** A single `DailyReport` class could receive the name and a small object for the tasks in its constructor. That's Strategy. It needs no subclasses, and it's often more flexible. Template Method is simpler when the steps clearly belong together.

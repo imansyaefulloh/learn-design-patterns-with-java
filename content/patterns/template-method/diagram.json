@@ -1,0 +1,11 @@
+{
+  "boxes": [
+    { "id": "report", "col": 1, "row": 0, "kind": "abstract", "title": "DailyReport", "lines": ["final print(sales)", "shopName()", "printTasks(total)"] },
+    { "id": "bakery", "col": 0, "row": 1, "title": "BakeryReport", "lines": ["shopName()", "printTasks(total)"] },
+    { "id": "books", "col": 2, "row": 1, "title": "BookshopReport", "lines": ["shopName()", "printTasks(total)"] }
+  ],
+  "arrows": [
+    { "from": "bakery", "to": "report", "type": "implements" },
+    { "from": "books", "to": "report", "type": "implements" }
+  ]
+}
