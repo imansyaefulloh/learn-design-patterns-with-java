@@ -1,0 +1,31 @@
+export const version = 1;
+
+## Problem
+
+Nurses at a hospital swap shifts. A nurse asks each colleague in turn until somebody says yes.
+
+`Nurse` keeps a list of colleagues, so every nurse must know every other. When a new nurse starts, all lists have to change. In `Main`, one was forgotten: Priya doesn't know Dario. Run the code. Priya finds nobody, although Dario is free.
+
+## How the pattern fits
+
+- The **mediator** is a new class, `ShiftPlanner`. It knows all nurses, and finds a replacement.
+- The **colleagues** are the nurses. Each knows only the planner, and answers one question: "Can you work on this day?"
+
+Count the connections. Four nurses who all know each other need twelve entries in their lists. With a planner, it's four. With twenty nurses, it's 380 against 20.
+
+## Your task
+
+1. Create `ShiftPlanner` with a list of nurses, and a method `add(Nurse nurse)`.
+2. Move the search into `boolean findReplacement(Nurse asking, String day)`. Skip the nurse who's asking.
+3. Replace the list in `Nurse` with the planner. A nurse joins the plan in the constructor.
+4. Simplify `Main`. No nurse has to be introduced to another one.
+
+**Go further:** make it fair. The planner should ask the nurse who has helped least often so far. Could the nurses have done that among themselves?
+
+## What changed
+
+- **Nobody can be forgotten.** A nurse joins once and can be reached by everyone.
+- **Priya finds Dario,** so the output differs from the starter's.
+- **Fairness has a place to live.** Rules that need an overview belong to the one who has it.
+
+If the planner only passed messages on, without making a decision, Observer would be simpler. A mediator earns its place by *coordinating*.

@@ -1,0 +1,33 @@
+export const version = 1;
+
+## Problem
+
+A game gives out badges: one for the first coin, one for 100 points. `Player` counts coins and points, and also checks the badges.
+
+Each badge needs a condition *and* a `boolean`, so that it's given only once. With two badges, that's already half of the class. The designers have a list of forty.
+
+## How the pattern fits
+
+- The **subject** is `Player`. It reports two kinds of events: a coin was found, or the score changed.
+- The **observer** is a new interface, `PlayerListener`, with one method for each kind of event. Its methods are `default` and empty, so a listener overrides only what interests it.
+- The **concrete observers** are the badges, `FirstCoinBadge` and `HundredPointsBadge`.
+
+There's a new twist. A badge is given once, so afterwards it should **remove itself** from the list. Then no `boolean` is needed.
+
+## Your task
+
+1. Create `PlayerListener` with `default void coinFound(Player player) {}` and `default void scoreChanged(Player player) {}`.
+2. Give `Player` the methods `addListener` and `removeListener`, and let `findCoin` announce both events.
+3. Write the two badges. Each prints its text and then calls `player.removeListener(this)`.
+4. Remove the badge code from `Player`, and register the badges in `Main`.
+5. Loop over a *copy* of the list. Then try it without the copy, and see what happens when a badge leaves.
+
+**Go further:** add a badge for five coins. It has to count by itself. Where does the counter belong?
+
+## What changed
+
+- **`Player` only plays.** Forty badges won't make it one line longer.
+- **A badge is a small class of its own,** easy to test: create a player, collect coins, look at the result.
+- **Finished badges cost nothing,** because they're no longer in the list.
+
+Without the copy, removing a listener inside the loop can cause a `ConcurrentModificationException`, or silently skip the next listener. The second is worse, because nothing tells you. The class `CopyOnWriteArrayList` solves this for you, and is a good choice for lists that are read often and rarely changed.

@@ -1,0 +1,36 @@
+export const version = 1;
+
+## Problem
+
+In a restaurant, waiters take orders and the kitchen cooks them. `Waiter` calls the cook directly, so each dish is cooked the moment it's ordered.
+
+That has two consequences, and you can see both in the output. The dessert for table 4 is made before the soup for table 7, although nobody wants it yet. And when table 4 changes its mind about the steak, it's too late, because the steak has been cooked.
+
+## How the pattern fits
+
+The robot's commands were stored *after* they ran, to undo them. Here they are stored **before** they run. That's the other big use of the pattern: separating *when something is requested* from *when it's done*.
+
+- The **command** is a new interface, `KitchenOrder`, with `void prepare()` and `int table()`.
+- The **concrete commands** are the records `CookDish` and `MakeDessert`.
+- The **receiver** is `Cook`, who knows how to do the work.
+- The **invoker** is a new class, `OrderQueue`. It keeps the orders until the kitchen is ready.
+
+## Your task
+
+1. Create `KitchenOrder` and the two records. Each holds the cook, the table, and what to make.
+2. Create `OrderQueue` with `add(KitchenOrder order)`, `cancel(KitchenOrder order)` and `cookAll()`.
+3. Let `Waiter` add orders to the queue instead of calling the cook.
+4. In `Main`, cancel the steak, and then let the kitchen cook.
+5. In `cookAll`, make the desserts last. Give the interface a method that says whether an order can wait.
+
+**Go further:** print how many orders each table has in the queue, before anything is cooked. That's possible because an order is now an object you can look at.
+
+## What changed
+
+- **The steak was cancelled in time.** An order that's only an object can still be thrown away.
+- **The kitchen decides about the sequence.** Soup first, dessert last, whatever the waiters do.
+- **`Waiter` doesn't know the cook anymore,** only the queue.
+
+Because the commands are records, two equal orders are equal objects, and `cancel` finds the right one. With ordinary classes, you would have to keep the object itself.
+
+If you only need "run this later", Java's `Runnable` is a ready-made command. Your own interface is worth it when the queue has to ask questions, such as whether an order can wait.

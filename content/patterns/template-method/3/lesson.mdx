@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+An app downloads a map and a weather forecast. Networks fail, so each download is tried up to three times.
+
+`MapDownload` and `ForecastDownload` both contain the same loop with a counter and a `try`. Run the code and look at the forecast: it's tried **four** times. Someone wrote `<=` in one copy. Retry loops are easy to get wrong, and nobody checks the second one because "it's the same".
+
+## How the pattern fits
+
+- The **abstract class** is `Download<T>`. Its `final` method `run()` is the retry loop, written once.
+- The **step** that differs is `attempt(int number)`. It either returns a result or throws an exception.
+- The **hook** is `fallback()`: what to return when every attempt has failed. By default it returns `null`.
+
+The type parameter `T` is new here. A template can leave the *type* of its result open, too.
+
+## Your task
+
+1. Create `abstract class Download<T>` with a `final T run()` that tries up to three times.
+2. Add `protected abstract T attempt(int number)` and `protected T fallback()`.
+3. Let `MapDownload` and `ForecastDownload` extend it, and keep only their own work in them.
+4. The forecast should fall back to `"no forecast today"`. Check that it's tried three times now.
+
+**Go further:** write the same thing without inheritance, as `static <T> T retry(IntFunction<T> attempt, T fallback)`. Call it with lambdas. Which version do you prefer?
+
+## What changed
+
+- **Three means three,** for every download.
+- **A download only says how to download.** `MapDownload` has no loop and no `try` anymore.
+- **Improvements reach everyone.** A pause between attempts is one line in `Download`.
+
+The output has one attempt less than the starter's.
+
+Try the **Go further** task, because it shows a real choice. When there's just one step to fill in, a method that takes a lambda is shorter and needs no subclass. A template method is stronger when several steps belong together, or when subclasses share data.

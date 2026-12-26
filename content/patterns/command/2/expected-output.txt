@@ -1,0 +1,3 @@
+The steak for table 4 is cancelled
+Cooked: soup for table 7
+Prepared: ice cream for table 4

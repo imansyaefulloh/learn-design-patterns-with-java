@@ -1,0 +1,32 @@
+export const version = 1;
+
+## Problem
+
+A website checks comments before it shows them. Empty ones are refused, links from new users wait for a moderator, and shouting in capital letters is refused, too.
+
+`CommentCheck` does it all in one method. The website also has a forum for registered members, where links are fine. That's why the method has a parameter, `boolean forum`, which switches off *one* of the checks. The photo section wants a different selection again.
+
+## How the pattern fits
+
+- The **handler** is a new interface, `Check`. It returns a decision, or `null` if it has nothing to say.
+- The **concrete handlers** are `EmptyCheck`, `LinkCheck` and `ShoutingCheck`.
+- The **chain** is a new class, `Moderation`. It asks one check after the other and stops at the first decision. If nobody objects, the comment is published.
+
+For expenses, each handler knew the next one. Here, the chain is simply a **list**, and the handlers don't know each other. That's the more common form in modern Java, and it's easier to build.
+
+## Your task
+
+1. Create `Check` with `String decide(Comment comment)`.
+2. Move each check into a class of its own.
+3. Create `Moderation`, which gets a `List<Check>` and has `String review(Comment comment)`.
+4. In `Main`, build one chain for the blog and another one for the forum. The forum has no `LinkCheck`.
+
+**Go further:** return an `Optional<String>` instead of `null`. Can you write `review` as a single stream?
+
+## What changed
+
+- **Each section has its own list of checks,** and the `boolean` is gone.
+- **The order is visible in one place.** The cheap check for empty text comes first.
+- **A check can be tested with one line,** because it depends on nothing else.
+
+You'll meet this form often. Web servers send each request through such a list, for logging, login and compression. There it's called *filters* or *middleware*.

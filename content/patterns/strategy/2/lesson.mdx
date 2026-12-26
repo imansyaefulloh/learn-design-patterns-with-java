@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+An app lists restaurants. Users can sort them by rating, by distance or by price.
+
+`RestaurantList` has a method for each order. The three methods are the same loop, and only one comparison differs. "Best rating, and the closest first if they're equal" would need a fourth method, and so would every other wish.
+
+## How the pattern fits
+
+You've probably used this pattern already. Java's sorting takes the order as an object, a `Comparator`, and that's a strategy.
+
+- The **strategy** is the interface `Comparator<Restaurant>`. You don't have to write it.
+- The **concrete strategies** are comparators. Each is one line, so they need no classes of their own.
+- The **context** is `RestaurantList`. It prints the restaurants in whatever order it's given.
+
+## Your task
+
+1. Replace the three methods with `void print(String title, Comparator<Restaurant> order)`.
+2. Let it copy the list, sort the copy with `sort(order)`, and print it.
+3. In `Main`, pass the orders, for example `Comparator.comparingInt(Restaurant::meters)`.
+4. Add the order that was missing: best rating first, then the closest. Look at `reversed()` and `thenComparingInt`.
+
+**Go further:** store the orders in a `Map<String, Comparator<Restaurant>>`, with the text of the menu as the key. How does the menu change when you add an order?
+
+## What changed
+
+- **One loop, any order.** `RestaurantList` no longer has an opinion about sorting.
+- **Orders can be combined.** `thenComparingInt` makes a new strategy out of two others, something that three separate methods could never do.
+- **No new classes.** For a strategy with one short method, a lambda or method reference is enough.
+
+The output has one more list than the starter's, for the new order.
+
+When should a strategy be a class, as it was for shipping? When it has several methods, needs its own data, or deserves a name and a test.

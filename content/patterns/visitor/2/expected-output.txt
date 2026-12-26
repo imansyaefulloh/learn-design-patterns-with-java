@@ -1,0 +1,4 @@
+(2 + 3 * 4) = 14
+  operations: 2
+(2 + 3) * 4 = 20
+  operations: 2

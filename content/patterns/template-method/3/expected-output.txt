@@ -1,0 +1,11 @@
+Map, attempt 1
+  failed: connection lost
+Map, attempt 2
+Result: map with 12 streets
+Forecast, attempt 1
+  failed: server not found
+Forecast, attempt 2
+  failed: server not found
+Forecast, attempt 3
+  failed: server not found
+Result: no forecast today

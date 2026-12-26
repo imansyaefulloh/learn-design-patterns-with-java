@@ -1,0 +1,8 @@
+Evening on
+  Lamp at 20%
+  Blinds closed
+  Music on
+Evening off
+  Music off
+  Blinds open
+  Lamp at 60%

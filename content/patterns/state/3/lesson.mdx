@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+A pizza order is received, then baked, then delivered. Customers may cancel, but only before the pizza is in the oven. And they see a message for each stage.
+
+`PizzaOrder` stores the stage as text. Run the code and look at the end of the output: the order was *delivered*, and then somebody cancelled it. `cancel` checks for `"baking"`, but nobody thought of `"delivered"`. A typo such as `"bakeing"` would compile, too.
+
+## How the pattern fits
+
+The states of the locker were classes, because they carried data. The stages of an order don't. For such cases, Java has a compact form: an **enum whose values answer the questions**.
+
+- The **state** is `enum Stage`, with `RECEIVED`, `BAKING`, `DELIVERED` and `CANCELLED`.
+- Each value knows its message, whether it can be cancelled, and which stage comes next.
+- The **context** is `PizzaOrder`. It asks its stage and never compares it.
+
+## Your task
+
+1. Create `Stage` with a `message` for each value.
+2. Add `boolean canCancel()`. Only `RECEIVED` says yes.
+3. Add `Stage next()` with a `switch` over `this`. The last stages return themselves.
+4. In `PizzaOrder`, replace the text with a `Stage`, and simplify all three methods.
+
+**Go further:** add the stage `ON_THE_WAY` between baking and delivery. Which places does the compiler point out to you?
+
+## What changed
+
+- **A delivered pizza can't be cancelled.** A stage has to say yes, so a forgotten one is safe.
+- **Typos don't compile.**
+- **The whole life of an order fits on one screen.** Read `Stage` from top to bottom.
+
+A `switch` that covers an enum without a `default` branch must be complete. That's why a new stage can't be forgotten in `next()`.
+
+Use an enum when states are few and only differ in answers. Once they carry data or need many lines each, go back to classes.
