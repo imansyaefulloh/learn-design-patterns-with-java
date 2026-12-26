@@ -1,0 +1,14 @@
+{
+  "boxes": [
+    { "id": "client", "col": 0, "row": 0, "title": "PriceList, Refund" },
+    { "id": "rates", "col": 1, "row": 0, "kind": "interface", "title": "ExchangeRates", "lines": ["centsPerEuro(…)"] },
+    { "id": "proxy", "col": 0, "row": 1, "title": "RememberedRates", "lines": ["known rates"] },
+    { "id": "bank", "col": 2, "row": 1, "title": "BankRates" }
+  ],
+  "arrows": [
+    { "from": "client", "to": "rates", "type": "uses" },
+    { "from": "proxy", "to": "rates", "type": "implements" },
+    { "from": "bank", "to": "rates", "type": "implements" },
+    { "from": "proxy", "to": "bank", "type": "uses", "label": "asks once" }
+  ]
+}

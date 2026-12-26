@@ -1,0 +1,50 @@
+export const version = 1;
+
+## Problem
+
+A shop shows prices in other currencies. The rates come from a bank, and every call is slow and costs money.
+
+`PriceList` handles that well: it remembers each rate, so three prices need one call. But run the code and count the calls. There are three, because `Refund` asks the bank every single time.
+
+You could copy the remembering code into `Refund`. Then you'd have it twice, with two separate memories, and the next class would need a third. And look at what it does to `PriceList`: half of its loop is about saving calls, not about prices.
+
+Remembering rates isn't the job of a price list. It isn't really the bank's job either. It needs a place of its own.
+
+## Pattern idea
+
+A **Proxy** is a stand-in. It has the same interface as the real object, so callers can't tell the difference, and it decides if and when to pass a call on.
+
+<Diagram alt="PriceList and Refund use the ExchangeRates interface. RememberedRates and BankRates both implement it, and RememberedRates asks BankRates once." />
+
+- The **subject** is the shared interface, `ExchangeRates`.
+- The **real subject** does the actual work, `BankRates`.
+- The **proxy**, `RememberedRates`, holds a reference to the real one.
+
+This kind is called a *caching proxy*. Others check permissions before passing a call on, create an expensive object only when it's first used, or hide that the real object is on another computer.
+
+## Your task
+
+1. Create an `ExchangeRates` interface with `int centsPerEuro(String currency)`, and let `BankRates` implement it.
+2. Write `RememberedRates`. It implements the same interface, receives another `ExchangeRates`, and asks it only for currencies it doesn't know yet.
+3. Make `PriceList` and `Refund` depend on `ExchangeRates`. Remove the `Map` from `PriceList`.
+4. In `Main`, put the proxy in front of the bank, and give *the same* proxy to both classes.
+
+The bank should be called once.
+
+**Go further:** rates change. Write a second proxy that refuses to be asked more than 100 times, and put it between the memory and the bank. Neither existing class needs to change.
+
+## What changed
+
+- **Three calls became one.** The two extra "asking the bank" lines are gone from the output.
+- **`PriceList` is only about prices again.**
+- **Saving calls is a decision made in `Main`.** Leave the proxy out and everything still works, just more slowly.
+
+Be careful with what a proxy hides. A remembered rate can be out of date, and callers can't see that. A real version would need to forget old rates after a while.
+
+## When to use it, and when not to
+
+**Use it when** you want to control access to an object without changing it or its callers: remembering results, checking permissions, limiting use, or delaying expensive work.
+
+**Skip it when** there's one caller, and the extra logic is a line or two. Put it there.
+
+**Easy to confuse:** a Decorator has the same structure. The difference is the purpose. A decorator adds to the result, and callers usually choose the layers. A proxy decides *whether and how* the real object is reached, and callers don't need to know that it's there.

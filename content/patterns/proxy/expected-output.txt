@@ -1,0 +1,7 @@
+  (asking the bank for USD)
+10 EUR = 1100 cents (USD)
+20 EUR = 2200 cents (USD)
+50 EUR = 5500 cents (USD)
+Refund: 2200 cents (USD)
+Refund: 5500 cents (USD)
+Calls to the bank: 1
