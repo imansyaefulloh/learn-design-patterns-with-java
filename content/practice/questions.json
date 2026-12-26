@@ -423,7 +423,7 @@
     "choices": [
       {
         "pattern": "mediator",
-        "why": "Every part knows the others and holds a piece of the rules. If the parts only report to one control object, it can decide what happens, and a new sensor doesn't have to know the gate and the lights."
+        "why": "The sensor controls the gate and the lights, the gate controls the signal, and each holds a piece of the rules. If the parts only report to one control object, it can decide what happens next, and a new sensor doesn't have to know the gate and the lights."
       },
       {
         "pattern": "observer",
@@ -431,7 +431,7 @@
       },
       {
         "pattern": "facade",
-        "why": "A facade makes a group of objects easier to use from *outside*. The difficulty here is how the parts work together inside."
+        "why": "A facade could pass the sensor's call on to the other parts. But the gate also reports back, and what happens next depends on whether it closed or was blocked. Making such decisions between parts is a mediator's job."
       },
       {
         "pattern": "chain-of-responsibility",
@@ -450,7 +450,7 @@
       },
       {
         "pattern": "none",
-        "why": "Also a good solution, and often the better one: create one queue at the start of the program and pass it to both screens. It's easier to test. But nothing stops somebody from creating a second one, and that's the rule here.",
+        "why": "Also a good solution, and often the better one when a second queue would do no harm: create one queue at the start of the program and pass it to both screens. It's easier to test. But nothing stops somebody from creating a second one, and here that would mix up the jobs.",
         "alsoFits": true
       },
       {
@@ -488,16 +488,17 @@
   },
   {
     "id": "bike-workshop",
-    "change": "E-bikes come next, with their own wheels and brakes. Parts of different kinds must never end up on the same bike.",
+    "change": "E-bikes come next, with their own wheels and brakes. The parts of a bike always have to be of the same kind.",
     "answer": "abstract-factory",
     "choices": [
       {
         "pattern": "abstract-factory",
-        "why": "Wheels and brakes come in sets that have to match. If one object creates all the parts for a kind of bike, you choose the kind once, and the parts always fit together."
+        "why": "Wheels and brakes come in sets that have to match. If one object creates all the parts for a kind of bike, you choose the kind once, and everything that object creates fits together. For a repair, you still have to pick the object for the right kind."
       },
       {
         "pattern": "factory-method",
-        "why": "It leaves the creation of *one* object to subclasses. Here, several objects have to match each other."
+        "why": "Also works: a workshop subclass for each kind of bike could have one method for the wheels and one for the brakes. But then the parts are tied to the workshop. An abstract factory makes the whole set an object of its own, which you can pass to any code that needs matching parts.",
+        "alsoFits": true
       },
       {
         "pattern": "builder",
@@ -558,12 +559,12 @@
   },
   {
     "id": "drum-tracks",
-    "change": "Plug-ins will bring their own kinds of tracks. The \"Duplicate\" button should work for them too, although `Mixer` can't know their classes.",
+    "change": "Musicians duplicate a track and then change the copy, while the original stays as it is. Soon, plug-ins will bring their own kinds of tracks, and `Mixer` can't know their classes.",
     "answer": "prototype",
     "choices": [
       {
         "pattern": "prototype",
-        "why": "`Mixer` has to know every class in order to copy it, and it will never know the classes of the plug-ins. If each track can copy itself, `Mixer` just calls `track.copy()`."
+        "why": "`Mixer` has to know every class in order to copy it, and it will never know the classes of the plug-ins. If each track can copy itself, `Mixer` just calls `track.copy()`. If tracks could never change, you wouldn't need copies at all."
       },
       {
         "pattern": "visitor",
