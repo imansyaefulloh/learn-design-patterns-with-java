@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { Link } from "react-router";
 import type { Category, Pattern } from "@/features/lesson/patterns";
 import type { PatternProgress } from "@/features/progress/patternProgress";
@@ -12,6 +12,7 @@ export function PatternCard({ pattern, progress }: { pattern: Pattern; progress:
   const content = (
     <>
       <PatternGlyph
+        moves
         slug={pattern.slug}
         className={`size-14 shrink-0 transition-[color,scale] duration-200 group-hover:text-white motion-safe:group-hover:scale-110 sm:size-20 ${glyphColor[pattern.category]}`}
       />
@@ -24,15 +25,16 @@ export function PatternCard({ pattern, progress }: { pattern: Pattern; progress:
   );
   const layout = "flex h-full items-center gap-5 p-5 sm:min-h-60 sm:flex-col sm:items-start";
   return (
-    <li className="shadow-[0_0_0_1px_var(--border)]">
+    <li className="reveal shadow-[0_0_0_1px_var(--border)]">
       {progress.total === 0 ? (
         <div className={layout}>{content}</div>
       ) : (
         <Link
           to={`/patterns/${pattern.slug}`}
-          className={`group ${layout} -outline-offset-4 transition-colors duration-200 hover:text-white ${hover[pattern.category]}`}
+          className={`group relative ${layout} -outline-offset-4 transition-colors duration-200 hover:text-white ${hover[pattern.category]}`}
         >
           {content}
+          <ArrowUpRight aria-hidden className="tile-arrow absolute top-5 right-5 size-6 max-sm:hidden" />
         </Link>
       )}
     </li>

@@ -23,7 +23,7 @@ export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
 
   return (
     <section id="patterns" aria-labelledby="patterns-title" className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <div className="reveal flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
           <h2 id="patterns-title" className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl">All 22 patterns</h2>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">Take them in any order. Each one has a 15 to 30 minute lesson, and two more examples for practice.</p>
@@ -107,9 +107,9 @@ type GroupProps = {
 function Group({ category, members, progress }: GroupProps) {
   if (members.length === 0) return null;
   return (
-    <section aria-labelledby={category.id} className="mt-8 grid gap-px overflow-hidden rounded-xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
-      <div className={`relative flex flex-col justify-end gap-2 overflow-hidden p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
-        <div aria-hidden className="absolute inset-y-0 right-6 hidden items-center gap-10 lg:flex">
+    <section aria-labelledby={category.id} className="mt-8 grid gap-px overflow-clip rounded-xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`relative flex flex-col justify-end gap-2 overflow-clip p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
+        <div aria-hidden className="drift absolute inset-y-0 right-6 hidden items-center gap-10 lg:flex">
           {drawings[category.id].map((slug) => <PatternGlyph key={slug} slug={slug} className="size-44 opacity-45" />)}
         </div>
         <h3 id={category.id} className="relative text-3xl font-semibold tracking-tight">{category.title}</h3>

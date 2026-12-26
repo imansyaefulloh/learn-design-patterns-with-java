@@ -1,4 +1,4 @@
-import { Play, Plus, Undo2 } from "lucide-react";
+import { LoaderCircle, Play, Plus, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { JavaCode } from "@/components/JavaCode";
 import { useRun, type RunState } from "@/features/lesson/useRun";
@@ -14,7 +14,7 @@ export function ChangeDemo() {
         <button
           type="button"
           onClick={() => setChanged(!changed)}
-          className="inline-flex h-11 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-primary transition-colors hover:bg-white"
+          className="inline-flex h-11 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-primary press hover:bg-white"
         >
           {changed ? <Undo2 aria-hidden className="size-4" /> : <Plus aria-hidden className="size-4" strokeWidth={3} />}
           {changed ? "Take it back" : "Add drone delivery"}
@@ -45,7 +45,7 @@ function Panel({ version, changed }: { version: Version; changed: boolean }) {
     <div role="group" aria-label={title} className="flex min-w-0 flex-col bg-editor">
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-4 pb-2 sm:px-6">
         <h2 className="font-semibold text-white">{title}</h2>
-        <p className={`text-sm ${changed ? "rounded-full bg-amber/15 px-3 py-1 font-medium text-amber" : "py-1 text-on-dark-muted"}`}>
+        <p className={`text-sm ${changed ? "code-swap rounded-full bg-amber/15 px-3 py-1 font-medium text-amber" : "py-1 text-on-dark-muted"}`}>
           {changed ? after : before}
         </p>
       </div>
@@ -69,9 +69,9 @@ function Panel({ version, changed }: { version: Version; changed: boolean }) {
           disabled={running}
           aria-label={`Run ${title}`}
           onClick={() => void run(programOf(version, changed), version === "messy" ? "yours" : "solution")}
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-on-dark-muted px-3.5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-primary disabled:opacity-60"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-on-dark-muted px-3.5 text-sm font-semibold text-white press hover:border-white hover:bg-white hover:text-primary disabled:opacity-60"
         >
-          <Play aria-hidden className="size-3.5 fill-current" /> Run
+          {running ? <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" /> : <Play aria-hidden className="size-3.5 fill-current" />} Run
         </button>
         <Output state={state} hint={hint} />
       </div>
@@ -90,7 +90,7 @@ function Output({ state, hint }: { state: RunState; hint: string }) {
         {state.kind === "failed" && state.message}
         {finished && (succeeded ? `Finished in ${(finished.durationMs / 1000).toFixed(1)} s` : "The program didn't finish. Try again in a moment.")}
       </p>
-      {succeeded && <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-white">{finished.stdout}</pre>}
+      {succeeded && <pre className="code-swap overflow-x-auto font-mono text-xs leading-relaxed text-white">{finished.stdout}</pre>}
     </div>
   );
 }

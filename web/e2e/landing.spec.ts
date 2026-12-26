@@ -85,3 +85,21 @@ test("opening a lesson from the home page and going back never shows an empty pa
   expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(scrolled, -1);
   expect(await page.evaluate(() => (window as unknown as { emptyFrames: number }).emptyFrames)).toBe(0);
 });
+
+test("everything on the landing page is fully visible once it was scrolled to", async ({ page }) => {
+  await page.goto("/");
+  const faint = () => page.locator(".reveal, .grow-in").evaluateAll((all) => all.filter((element) => getComputedStyle(element).opacity !== "1").length);
+  expect(await faint()).toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect.poll(faint).toBe(0);
+});
+
+test("nothing on the landing page moves when the system asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length)).toBe(0);
+  const visible = await page.locator(".reveal, .grow-in, .arrive").evaluateAll((all) => all.every((element) => getComputedStyle(element).opacity === "1"));
+  expect(visible).toBe(true);
+});

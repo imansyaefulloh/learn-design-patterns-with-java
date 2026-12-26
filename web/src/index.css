@@ -94,16 +94,57 @@
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 
+/* The home page's drawing of a pattern, on its way to the lesson. */
+::view-transition-group(shared-drawing) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+
 @layer components {
+  /* Buttons give way a little when pressed, and their arrows point the way. */
+  .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
+  /* The wavy line that editors draw under a problem. */
+  .squiggle { position: relative; display: inline-block; }
+  .squiggle::after {
+    content: ""; position: absolute; inset: auto 0 -0.14em; height: 0.16em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M-6 6Q0 -2 6 6T18 6T30 6' fill='none' stroke='%23f0912b' stroke-width='3'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
+  }
+  .tile-arrow { opacity: 0; }
+  .group:is(:hover, :focus-visible) > .tile-arrow { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .press:active:not(:disabled) { scale: 0.97; }
+    .arrow { transition: translate 0.2s ease-out; }
+    .press:hover .arrow { translate: 4px; }
+    .tile-arrow { translate: -8px 8px; transition: translate 0.2s ease-out, opacity 0.2s; }
+    .group:is(:hover, :focus-visible) > .tile-arrow { translate: 0; }
+
+    .arrive { animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .arrive + .arrive { animation-delay: 0.08s; }
+    .arrive + .arrive + .arrive { animation-delay: 0.16s; }
+    @keyframes arrive { from { opacity: 0; translate: 0 20px; } }
+    .squiggle::after { animation: draw 0.7s 0.5s ease-in-out backwards; }
+    @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+    /* Answers unfold where the browser can animate to their natural height. */
+    .unfold { interpolate-size: allow-keywords; }
+    .unfold::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.25s ease-out, opacity 0.25s, content-visibility 0.25s allow-discrete; }
+    .unfold[open]::details-content { height: auto; opacity: 1; }
+
+    /* Driven by scrolling itself, without scripts. Elsewhere, everything is simply visible. */
+    @supports (animation-timeline: view()) {
+      .reveal { animation: reveal ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 11rem; }
+      @keyframes reveal { from { opacity: 0; translate: 0 36px; } }
+      .grow-in { animation: grow-in ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 24rem; }
+      @keyframes grow-in { from { opacity: 0; scale: 0.9; } }
+      .drift { animation: drift linear both; animation-timeline: view(); }
+      @keyframes drift { from { translate: 60px; } to { translate: -30px; } }
+    }
+  }
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
-  .amber-area { --ring: var(--primary); }
-  .amber-area .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {
+    .added-line { interpolate-size: allow-keywords; }
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
     .added-line { animation: added-line 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes added-line { from { background: var(--amber); transform: translateX(-12px); } }
+    @keyframes added-line { from { height: 0; opacity: 0; background: var(--amber); } }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }
