@@ -1,0 +1,50 @@
+export const version = 1;
+
+## Problem
+
+Customers can add extras to a parcel: gift wrap, tracking and insurance. `Parcel` has a `boolean` for each one.
+
+- Every extra appears in four places: a field, a constructor parameter, a line in `description()` and a line in `priceInCents()`.
+- `new Parcel(1000, true, true, true)` says nothing about what those three values mean.
+- Some wishes don't fit. Two layers of gift wrap? Insurance for the parcel, but not for the wrapping? The order is fixed inside the class.
+
+You could try inheritance, with an `InsuredParcel` and a `TrackedParcel`. But then you'd need an `InsuredTrackedParcel` as well, and one more class for every other combination.
+
+## Pattern idea
+
+A **Decorator** wraps an object, has *the same interface* as that object, and adds something of its own. Because the result is again a parcel, you can wrap it again.
+
+<Diagram alt="PlainParcel and the abstract class ParcelExtra both implement the Parcel interface. ParcelExtra also holds an inner Parcel. GiftWrap, Tracking and Insurance extend ParcelExtra." />
+
+- The **component** is the shared interface, `Parcel`.
+- The **concrete component** is the thing being wrapped, `PlainParcel`.
+- The **base decorator**, `ParcelExtra`, holds the inner parcel.
+- Each **decorator**, such as `Tracking`, asks the inner parcel first, and then adds its part to the answer.
+
+Read `new Insurance(new Tracking(parcel))` from the inside out: take a parcel, add tracking, then insure all of that.
+
+## Your task
+
+1. Turn `Parcel` into an interface with `description()` and `priceInCents()`.
+2. Move the basic behavior into `PlainParcel`, which knows only its weight.
+3. Create the abstract class `ParcelExtra`, which implements `Parcel` and holds an `inner` parcel.
+4. Write `GiftWrap`, `Tracking` and `Insurance`. None of them needs an `if`.
+5. In `Main`, build the three parcels by wrapping.
+
+**Go further:** swap the order of `Insurance` and `GiftWrap`. The price changes. Explain why, and decide which order your shop should use.
+
+## What changed
+
+- **An extra is one class,** with its text and price side by side.
+- **Extras combine freely,** including combinations nobody planned for.
+- **A parcel without extras has no trace of them.**
+
+There are new things to watch. Order can matter, as `Insurance` shows. And someone has to assemble the layers correctly, so in a larger program you'd do that in one place, not all over the code.
+
+## When to use it, and when not to
+
+**Use it when** behavior is optional, several options can be combined, and each one adds to the result of the others. Java's own file reading works this way: `new BufferedReader(new FileReader(…))`.
+
+**Skip it when** there are only one or two fixed options. A `boolean` and an `if` are easy to read.
+
+**Consider a list** if the extras are only data. If every extra just added a name and a fixed price, a `List<Extra>` with a sum would be simpler. Decorators pay off when extras *change* a result, as insurance does.

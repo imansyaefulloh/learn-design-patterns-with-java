@@ -1,0 +1,17 @@
+{
+  "boxes": [
+    { "id": "parcel", "col": 1, "row": 0, "kind": "interface", "title": "Parcel", "lines": ["description()", "priceInCents()"] },
+    { "id": "plain", "col": 0, "row": 1, "title": "PlainParcel" },
+    { "id": "extra", "col": 1, "row": 1, "kind": "abstract", "title": "ParcelExtra", "lines": ["inner: Parcel"] },
+    { "id": "gift", "col": 0, "row": 2, "title": "GiftWrap" },
+    { "id": "track", "col": 1, "row": 2, "title": "Tracking" },
+    { "id": "ins", "col": 2, "row": 2, "title": "Insurance" }
+  ],
+  "arrows": [
+    { "from": "plain", "to": "parcel", "type": "implements" },
+    { "from": "extra", "to": "parcel", "type": "implements" },
+    { "from": "gift", "to": "extra", "type": "implements" },
+    { "from": "track", "to": "extra", "type": "implements" },
+    { "from": "ins", "to": "extra", "type": "implements" }
+  ]
+}
