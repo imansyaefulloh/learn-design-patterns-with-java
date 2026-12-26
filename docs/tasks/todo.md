@@ -39,56 +39,56 @@ Install gVisor on the VPS and measure real runs before anything depends on it. R
 
 ## Phase 2: First code run in the browser
 
-### [ ] T4: Scaffold the two backend services
+### [x] T4: Scaffold the two backend services
 Create the Maven project with separate `api` and `runner` Spring Boot modules.
-- [ ] Both services start on different ports.
-- [ ] Each has one passing test.
-- [ ] The Maven Wrapper is included, so Maven doesn't need to be installed.
+- [x] Both services start on different ports.
+- [x] Each has one passing test.
+- [x] The Maven Wrapper is included, so Maven doesn't need to be installed.
 
 **Verify:** `cd server && ./mvnw verify`
 **Depends on:** T1 · **Size:** M · **Files:** `server/pom.xml`, `server/api/pom.xml`, `server/runner/pom.xml`, one application class per module
 
-### [ ] T5: Run a submission in a sandbox
+### [x] T5: Run a submission in a sandbox
 Give the runner one internal endpoint that starts a sandbox container and returns the result.
-- [ ] Valid code, a compile error and an exception return `SUCCESS`, `COMPILE_ERROR` and `RUNTIME_ERROR` with the right output.
-- [ ] A test confirms the container has every option in the spec's sandbox rules.
-- [ ] Request data reaches the container only through standard input, never as a Docker option.
+- [x] Valid code, a compile error and an exception return `SUCCESS`, `COMPILE_ERROR` and `RUNTIME_ERROR` with the right output.
+- [x] A test confirms the container has every option in the spec's sandbox rules.
+- [x] Request data reaches the container only through standard input, never as a Docker option.
 
 **Verify:** `./mvnw -pl runner verify` runs against real containers.
 **Depends on:** T2, T3, T4 · **Size:** M · **Files:** `server/runner/`: `RunController`, `SandboxRunner`, `SandboxProperties`, `RunResult`, `SandboxRunnerIT`
 
-### [ ] T6: Enforce run limits and cleanup
+### [x] T6: Enforce run limits and cleanup
 Add the limits that need the runner's control.
-- [ ] An infinite loop returns `TIMEOUT` at about 10 seconds, memory exhaustion returns `MEMORY_LIMIT`, and output stops at 64 KB with `truncated: true`.
-- [ ] No sandbox container remains after any outcome, and leftovers are removed at startup.
-- [ ] The runner never runs more than 2 at once, and with `SANDBOX_REQUIRE_GVISOR=true` it refuses to start without gVisor.
+- [x] An infinite loop returns `TIMEOUT` at about 10 seconds, memory exhaustion returns `MEMORY_LIMIT`, and output stops at 64 KB with `truncated: true`.
+- [x] No sandbox container remains after any outcome, and leftovers are removed at startup.
+- [x] The runner never runs more than 2 at once, and with `SANDBOX_REQUIRE_GVISOR=true` it refuses to start without gVisor.
 
 **Verify:** `./mvnw -pl runner verify`, then `docker ps -a --filter label=ldp.sandbox` lists nothing.
 **Depends on:** T5 · **Size:** M · **Files:** `server/runner/`: `SandboxRunner`, `OutputCollector`, `SandboxCleaner`, `RuntimeCheck`, `RunLimitsIT`
 
-### [ ] T7: Add hostile code tests
+### [x] T7: Add hostile code tests
 Turn the spec's list of attacks into automated tests.
-- [ ] Every attack in the spec's testing section has a test.
-- [ ] After each attack, a normal program still runs correctly.
-- [ ] The suite can run with either runtime, chosen by an environment variable.
+- [x] Every attack in the spec's testing section has a test.
+- [x] After each attack, a normal program still runs correctly.
+- [x] The suite can run with either runtime, chosen by an environment variable.
 
 **Verify:** `SANDBOX_RUNTIME=runsc ./mvnw -pl runner verify -Dgroups=hostile`
 **Depends on:** T6 · **Size:** M · **Files:** `server/runner/src/test/`: `HostileCodeIT`, sample attack programs
 
-### [ ] T8: Add the run API
+### [x] T8: Add the run API
 Add `POST /api/runs`, which validates input and passes it to the runner.
-- [ ] Each input rule in the spec has a test that returns `400` or `413` as `ProblemDetail`.
-- [ ] Valid requests return the response format in the spec.
-- [ ] A test confirms that submitted code never appears in the logs.
+- [x] Each input rule in the spec has a test that returns `400` or `413` as `ProblemDetail`.
+- [x] Valid requests return the response format in the spec.
+- [x] A test confirms that submitted code never appears in the logs.
 
 **Verify:** `./mvnw -pl api verify`, plus one `curl` against both running services.
 **Depends on:** T5 · **Size:** M · **Files:** `server/api/`: `RunController`, `RunRequest`, `RunService`, `RunnerClient`, tests
 
-### [ ] T9: Add the queue and health check
+### [x] T9: Add the queue and health check
 Protect the runner from bursts and report service health.
-- [ ] With 2 runs active, the next 10 wait. Further requests, or waits over 15 seconds, get `503`.
-- [ ] An unreachable runner returns `503`, not `500`.
-- [ ] `GET /api/health` reports the state of both services.
+- [x] With 2 runs active, the next 10 wait. Further requests, or waits over 15 seconds, get `503`.
+- [x] An unreachable runner returns `503`, not `500`.
+- [x] `GET /api/health` reports the state of both services.
 
 **Verify:** `./mvnw -pl api verify`, including a test with 13 simultaneous requests and a slow fake runner.
 **Depends on:** T8 · **Size:** M · **Files:** `server/api/`: `RunQueue`, `HealthController`, `RunService`, tests

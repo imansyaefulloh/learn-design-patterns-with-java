@@ -1,11 +1,17 @@
 package dev.ldp.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,6 +106,46 @@ class RunApiTest {
         submit(file("Main.java", ""))
             .andExpect(status().isServiceUnavailable())
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void neverSendsMoreThanTwoRunsToTheRunnerAndRefusesTheThirteenth() throws Exception {
+        RUNNER.delayMs = 300;
+        RUNNER.mostActive.set(0);
+        try (var threads = Executors.newFixedThreadPool(13)) {
+            List<Future<Integer>> responses = IntStream.range(0, 13).mapToObj(i -> threads.submit(() ->
+                submit(file("Main.java", "")).andReturn().getResponse().getStatus())).toList();
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> response : responses) {
+                statuses.add(response.get());
+            }
+
+            assertThat(statuses).filteredOn(code -> code == 200).hasSize(12);
+            assertThat(statuses).filteredOn(code -> code == 503).hasSize(1);
+            assertThat(RUNNER.mostActive.get()).isEqualTo(2);
+        } finally {
+            RUNNER.delayMs = 0;
+        }
+    }
+
+    @Test
+    void reportsBothServicesAsUp() throws Exception {
+        RUNNER.body = "{\"status\":\"UP\"}";
+
+        mvc.perform(get("/api/health"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("UP"))
+            .andExpect(jsonPath("$.runner").value("UP"));
+    }
+
+    @Test
+    void reportsAnUnhealthyRunner() throws Exception {
+        RUNNER.status = 503;
+
+        mvc.perform(get("/api/health"))
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.status").value("DOWN"))
+            .andExpect(jsonPath("$.runner").value("DOWN"));
     }
 
     @Test

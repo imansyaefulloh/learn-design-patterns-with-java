@@ -8,3 +8,8 @@ runner:
   url: http://localhost:8081
   # Longer than one run plus starting and removing its container.
   timeout: 20s
+
+queue:
+  max-concurrent: 2
+  max-waiting: 10
+  max-wait: 15s

@@ -9,15 +9,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/runs")
 class RunController {
 
+    private final RunQueue queue;
     private final RunnerClient runner;
 
-    RunController(RunnerClient runner) {
+    RunController(RunQueue queue, RunnerClient runner) {
+        this.queue = queue;
         this.runner = runner;
     }
 
     @PostMapping
     RunResponse run(@RequestBody RunRequest request) {
         request.validate();
-        return runner.run(request);
+        return queue.run(() -> runner.run(request));
     }
 }

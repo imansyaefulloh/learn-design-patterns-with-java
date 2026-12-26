@@ -40,4 +40,12 @@ class RunnerClient {
             throw new RunnerUnavailableException("The code runner is unavailable. Try again in a moment.");
         }
     }
+
+    boolean isHealthy() {
+        try {
+            return http.get().uri("/internal/health").retrieve().toBodilessEntity().getStatusCode().is2xxSuccessful();
+        } catch (RestClientException e) {
+            return false;
+        }
+    }
 }
