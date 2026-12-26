@@ -1,4 +1,4 @@
-public class Student implements Visitor {
+public class Student implements Customer {
 
     @Override
     public String name() {

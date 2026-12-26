@@ -29,7 +29,7 @@ The robot's commands were stored *after* they ran, to undo them. Here they are s
 
 - **The steak was cancelled in time.** An order that's only an object can still be thrown away.
 - **The kitchen decides about the sequence.** Soup first, dessert last, whatever the waiters do.
-- **`Waiter` doesn't know the cook anymore,** only the queue.
+- **`Waiter` doesn't give the cook orders anymore.** It still has a `cook` field, but only to put the cook into each order. When the work happens is up to the queue.
 
 Because the commands are records, two equal orders are equal objects, and `cancel` finds the right one. With ordinary classes, you would have to keep the object itself.
 

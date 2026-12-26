@@ -30,6 +30,7 @@ This is the best-known pattern, and also the most criticized one. Learn how it w
 2. Add a `private static final` field that holds the single instance.
 3. Add `getInstance()`.
 4. Use it in `ServiceDesk`, and remove the desk's own dispenser.
+5. Add `synchronized` to `nextNumber()`. Then only one thread at a time can run it, and two desks never get the same number.
 
 The three visitors should now get the numbers 1, 2 and 3.
 

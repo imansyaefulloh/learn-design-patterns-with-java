@@ -1,5 +1,5 @@
 /** Who pays. Knows the discount, but not what is being bought. */
-public interface Visitor {
+public interface Customer {
 
     String name();
 

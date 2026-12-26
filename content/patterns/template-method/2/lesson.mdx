@@ -13,7 +13,7 @@ A company offers city tours. Every tour has the same frame: welcome the guests, 
 - A **hook** is a step with a harmless default. `needsBreak()` returns `false`, and only long tours override it.
 - The **concrete classes** are `FoodTour` and `OldTownTour`.
 
-The shop reports had one step to fill in. Here you decide which steps are required and which are optional.
+The shop reports had a required step and a hook too. That hook *did* something: it printed the tasks. This one *answers a question*, and `run()` uses the answer to decide what happens.
 
 ## Your task
 

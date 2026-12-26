@@ -3,10 +3,11 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) {
-        Greenhouse greenhouse = new Greenhouse(List.of(
-                new DigitalThermometer("door", 24.5),
-                new WallThermometerAdapter("back wall", new WallThermometer(716))));
-
-        greenhouse.check();
+        Courier oldPost = new OldPostAdapter(new OldPostClient());
+        QuoteFinder finder = new QuoteFinder(List.of(new CityBike(), oldPost));
+        for (Quote quote : finder.findQuotes(3000, 120)) {
+            System.out.println(quote.courier() + ": " + quote.priceInCents() + " cents, "
+                + "days: " + quote.days());
+        }
     }
 }

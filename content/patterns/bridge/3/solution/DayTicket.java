@@ -1,7 +1,7 @@
 public class DayTicket extends Ticket {
 
-    public DayTicket(Visitor visitor) {
-        super(visitor);
+    public DayTicket(Customer customer) {
+        super(customer);
     }
 
     @Override

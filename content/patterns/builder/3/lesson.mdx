@@ -18,10 +18,11 @@ This builder **collects**. Its methods can be called many times, and each call a
 
 ## Your task
 
-1. Create `RecipeBuilder` with `serves`, `ingredient` and `step`. The last two add to a list.
+1. Create `RecipeBuilder`. Its constructor takes the title. Add the methods `title`, `serves`, `ingredient` and `step`. The last two add to a list.
 2. In `build()`, pass `List.copyOf(…)` of both lists to the recipe.
 3. Add a static method `from(Recipe recipe)`, which returns a builder with copies of the contents.
-4. Add `replaceIngredient(String old, String replacement)`, and use it for the vegan version.
+4. Add `replaceIngredient(String old, String replacement)`.
+5. In `Main`, create the vegan version with `from`. Give it a new `title`, and replace the milk.
 
 **Go further:** let `build()` refuse a recipe without steps, as in the invitation example.
 

@@ -10,16 +10,16 @@ Look at `StudentDayTicket`: it extends `DayTicket` and changes the price. `Stude
 
 The report example separated content from looks. Here, both sides are about *money*, so the split is less obvious. Ask what varies separately: **what you buy** and **who you are**.
 
-- The **abstraction** is `Ticket`. It knows its normal price and holds a visitor.
-- The **refined abstractions** are `DayTicket` and `TenCard`.
-- The **implementor** is the interface `Visitor`, with a name and `priceFor(int normalCents)`.
-- The **concrete implementors** are `Adult` and `Student`.
+- The **abstraction** is `Ticket`. It knows its normal price and holds a customer.
+- Its subclasses are `DayTicket` and `TenCard`.
+- The **implementation** side is the interface `Customer`, with a name and `priceFor(int normalCents)`.
+- `Adult` and `Student` implement it.
 
 ## Your task
 
-1. Create the interface `Visitor` with `String name()` and `int priceFor(int normalCents)`.
+1. Create the interface `Customer` with `String name()` and `int priceFor(int normalCents)`.
 2. Write `Adult` and `Student`. The rule for half the price now lives in `Student` only.
-3. Make `Ticket` abstract, with a `Visitor` in the constructor. It needs `name()` and `normalCents()` from its subclasses, and can print itself.
+3. Make `Ticket` abstract, with a `Customer` in the constructor. It needs `name()` and `normalCents()` from its subclasses, and can print itself.
 4. Reduce the four ticket classes to two, and update `Main`.
 
 **Go further:** add seniors, who pay 2 dollars less, but never less than 1 dollar. Which files did you touch?
@@ -32,4 +32,4 @@ The report example separated content from looks. Here, both sides are about *mon
 
 Class names are a good warning sign. When a name joins two ideas, like *Student* + *DayTicket*, and other classes repeat the same words, a bridge may be hiding there.
 
-If the visitor were the only thing that varied, this would simply be Strategy. Bridge is the name for two families that both grow.
+If the customer were the only thing that varied, this would simply be Strategy. Bridge is the name for two families that both grow.

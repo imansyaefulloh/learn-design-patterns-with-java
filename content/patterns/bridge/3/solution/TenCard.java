@@ -1,7 +1,7 @@
 public class TenCard extends Ticket {
 
-    public TenCard(Visitor visitor) {
-        super(visitor);
+    public TenCard(Customer customer) {
+        super(customer);
     }
 
     @Override

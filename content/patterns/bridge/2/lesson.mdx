@@ -11,9 +11,9 @@ Open `MemberText` and `MemberCsv`. Both know which numbers belong in a member re
 What a report *says* and how it *looks* are two separate questions. Each gets its own family of classes.
 
 - The **abstraction** is `Report`. It holds a format and has an abstract `print()`.
-- The **refined abstractions** are `MemberReport` and `MoneyReport`.
-- The **implementor** is the interface `Format`, with two small operations: `title` and `row`.
-- The **concrete implementors** are `TextFormat` and `CsvFormat`.
+- Its subclasses are `MemberReport` and `MoneyReport`. Books call them *refined abstractions*: each one is a more specific kind of report.
+- The **implementation** side is the interface `Format`, with two small operations: `title` and `row`. Books call this interface the *implementor*, because it does the low-level work.
+- `TextFormat` and `CsvFormat` implement it, one for each look.
 
 ## Your task
 

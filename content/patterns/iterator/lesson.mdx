@@ -1,51 +1,53 @@
-export const version = 1;
+export const version = 2;
 
 ## Problem
 
-A bank delivers transactions in pages. `Reports` needs them for two things: the total, and the first shop above a certain amount.
+A calendar has dates that repeat, such as a choir practice every 14 days. `Calendar` answers two questions: what are the next three dates, and what is the first one after the holidays?
 
-Compare the two methods in `Reports`. Each is about ten lines long, and only one or two of those lines are the actual report. The rest is about pages: start at 0, load, check for empty, go to the next, load again.
+A practice has no end date, so `Repeating` can't return "all dates". Instead, it creates a list of 100, just in case.
 
-Every new report will repeat that, and it's easy to get wrong. Leave out `page++` and the loop never ends. And if the bank switches from page numbers to something else, you have to rewrite every report.
+Run the code and look at the last line. The two questions together calculated 200 dates, to print four. And one day, somebody will need date number 101.
 
 ## Pattern idea
 
 An **Iterator** goes through a collection one element at a time, and hides *how* it gets from one to the next.
 
-<Diagram alt="Reports uses the Iterable interface, which TransactionHistory implements. TransactionHistory uses PageIterator, which implements the Iterator interface and uses BankApi." />
+<Diagram alt="Calendar uses the Iterable interface, which Repeating implements. Repeating creates a DateIterator, which implements the Iterator interface." />
 
 Java has this pattern built in, with two interfaces:
 
 - `Iterator` is the **iterator**. `hasNext()` asks whether there's another element, and `next()` returns it. It remembers one position.
 - `Iterable` is the **collection**. Its `iterator()` method creates a new iterator.
 
-There's a reward for using them: every `Iterable` works in a `for` loop. When you write `for (Transaction t : history)`, Java calls exactly these methods.
+There's a reward for using them: every `Iterable` works in a `for` loop. When you write `for (LocalDate date : event)`, Java calls exactly these methods.
+
+An iterator finds the next element only when somebody asks for it. So it can even describe a sequence that never ends.
 
 ## Your task
 
-1. Write `PageIterator`, which implements `Iterator<Transaction>`. It needs the current page, a position in it, and the number of the next page.
-2. Load a page only when it's needed, inside `hasNext()`. Calling `hasNext()` twice in a row must not skip anything.
-3. Let `next()` throw a `NoSuchElementException` when there's nothing left. That's what Java expects.
-4. Write `TransactionHistory`, which implements `Iterable<Transaction>`.
-5. Shorten both methods in `Reports` to a simple `for` loop.
+1. Inside `Repeating`, write a `private class DateIterator implements Iterator<LocalDate>`. It remembers only one date: the next one. Because it's inside `Repeating`, it can use the fields `first` and `days`.
+2. Let `hasNext()` return `true`, because there's always another date.
+3. In `next()`, return the current date, and move on by `days`. Count each date in `calculated`, as `dates()` did.
+4. Let `Repeating` implement `Iterable<LocalDate>`. Its `iterator()` method returns a new `DateIterator`. Delete `dates()`.
+5. In `Calendar`, loop over `event` itself. Stop with `break` or `return` as soon as you have the answer.
 
-The output should stay exactly the same, *including* the lines about loading pages. Finding the first shop should still stop after page 0.
+The dates should stay the same. Only the number of calculated dates goes down.
 
-**Go further:** write a report that prints the largest transaction. How many lines does it take now?
+**Go further:** add an optional last date to `Repeating`. Now `hasNext()` has a real job. Did `Calendar` have to change?
 
 ## What changed
 
-- **The reports say what they mean.** `firstShopAbove` is a loop and a condition.
-- **The page logic exists once,** so you can test it once.
-- **`Reports` accepts any `Iterable`.** In a test, you can give it a plain `List`.
-- **Nothing is loaded too early.** The iterator fetches a page when someone asks for it.
+- **Only what's needed is calculated.** The last line now says 7 instead of 200.
+- **The limit of 100 is gone.** Questions about the far future work too.
+- **`Calendar` decides when to stop,** and `Repeating` knows how to continue. Neither needs to know about the other's part.
+- **Each loop starts at the beginning,** because `iterator()` creates a new iterator every time.
 
-The tricky part didn't vanish. `PageIterator` needs some care, but only one person has to think it through, one time.
+Be careful with an iterable that never ends. A loop without an exit runs forever, and so does collecting everything into a list. Mention it in the comment of the class.
 
 ## When to use it, and when not to
 
-**Use it when** going through your data takes some effort, for example with pages, a tree or a large file, and several places need to do it.
+**Use it when** going through your data takes some effort, for example with calculated values, pages, a tree or a large file, and several places need to do it.
 
 **Skip it when** you already have a `List` or a `Set`. They bring their own iterators, and you've been using them in every `for` loop.
 
-**Consider a stream.** `Stream.iterate` and `Stream.generate` can also deliver elements one at a time, and you can filter and combine the result. For simple cases, that can replace a hand-written iterator.
+**Consider a stream.** It can also deliver elements one at a time, and you can filter and combine the result. Here, `Stream.iterate(first, date -> date.plusDays(14)).limit(3)` gives the next three dates. For simple cases, that can replace a hand-written iterator.

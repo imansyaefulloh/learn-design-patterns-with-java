@@ -1,30 +1,37 @@
-export const version = 1;
+export const version = 2;
 
 ## Problem
 
-A greenhouse has two thermometers. The new `DigitalThermometer` implements `Thermometer` and answers in Celsius. The old one, `WallThermometer`, is a class from a supplier. It answers in Fahrenheit, and in *tenths* of a degree: 716 means 71.6 °F.
+A shop compares delivery prices. `CityBike` fits in well: it takes grams and kilometers, and returns a `Quote`.
 
-`Greenhouse` has to know both. It does the conversion itself, right in the middle of the decision about the window. A second old thermometer needs a second copy of that formula.
+The old postal service doesn't. Its library, `OldPostClient`, wants *kilograms* and a *zone*, and answers with text such as `OK|12.50|4`. You can't change that class, because it comes from someone else.
+
+So `QuoteFinder` does the translating, and look at what that did to it. Its real job is to collect quotes, which takes two lines. The other half of the method is about zones, splitting text, and turning dollars into cents.
 
 ## How the pattern fits
 
-- The **target** is the interface `Thermometer`, which `Greenhouse` would like to use for everything.
-- The **adaptee** is `WallThermometer`. You can't change it.
-- The **adapter** is a new class, `WallThermometerAdapter`. It translates the *unit*, not only the method name.
+The thermometer adapter translated one number. This one translates in **both directions**: the question on the way in, and the answer on the way out. And this time the target doesn't exist yet, so you create it.
+
+- The **target** is a new interface, `Courier`.
+- The **adaptee** is `OldPostClient`.
+- The **adapter** is a new class, `OldPostAdapter`.
 
 ## Your task
 
-1. Create `WallThermometerAdapter`, which implements `Thermometer` and holds a `WallThermometer`.
-2. Move the conversion there. The formula is `(fahrenheit - 32) * 5 / 9`.
-3. Give `Greenhouse` a `List<Thermometer>` and a single loop.
-4. In `Main`, wrap the old thermometer before you pass it on.
+1. Create a `Courier` interface. Decide what it returns when a courier can't deliver. An `Optional<Quote>` makes that case hard to overlook.
+2. Make `CityBike` implement it.
+3. Create `OldPostAdapter`, which implements `Courier` and receives an `OldPostClient` in its constructor. Move all the translation there.
+4. Let `QuoteFinder` receive a `List<Courier>` and treat every courier the same.
+5. Update `Main`.
 
-**Go further:** a colleague buys a thermometer that answers in Kelvin, through a method `double kelvin()`. Connect it without opening `Greenhouse`.
+Don't touch `OldPostClient`.
+
+**Go further:** add a third courier whose class returns prices in whole dollars and delivery time in hours. What do you have to change outside the new adapter?
 
 ## What changed
 
-- **Inside the greenhouse, everything is Celsius.** Units are converted once, at the border.
-- **The formula has one home,** and you can test it alone.
-- **`Greenhouse` treats all thermometers alike.** It doesn't know that one of them is old.
+- **`QuoteFinder` does one job.** It no longer knows about zones, kilograms or text.
+- **The translation lives in one place.** When the old courier changes its format, one class changes.
+- **Couriers are interchangeable.** You can test `QuoteFinder` with a made-up courier, without any library.
 
-The delivery adapter dealt with awkward text. This one looks easier, but unit mistakes are more dangerous: 71.6 is a perfectly good number, just not a Celsius temperature. Names such as `celsius()` help to make them visible.
+An adapter is also a good place for the odd cases of the other side, such as an answer that isn't `OK`. Your own code then only sees a quote, or no quote.

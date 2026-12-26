@@ -1,36 +1,38 @@
-export const version = 1;
+export const version = 2;
 
 ## Problem
 
-A calendar has dates that repeat, such as a choir practice every 14 days. `Calendar` answers two questions: what are the next three dates, and what is the first one after the holidays?
+A bank delivers transactions in pages. `Reports` needs them for two things: the total, and the first shop above a certain amount.
 
-A practice has no end date, so `Repeating` can't return "all dates". Instead, it creates a list of 100, just in case. Run the code. The two questions together calculated 200 dates, to print four. And one day, somebody will need date number 101.
+Compare the two methods in `Reports`. Each is about ten lines long, and only one or two of those lines are the actual report. The rest is about pages: start at 0, load, check for empty, go to the next, load again.
+
+Every new report will repeat that, and it's easy to get wrong. Leave out `page++` and the loop never ends. And if the bank switches from page numbers to something else, you have to rewrite every report.
 
 ## How the pattern fits
 
-An iterator calculates the next element only when somebody asks. So it can describe a sequence that **never ends**.
+The repeating dates were easy to calculate. Here, getting the next element can mean loading a page, so the iterator has more to remember. This is the hardest of the three examples.
 
-- The **iterable collection** is `Repeating`: a first date and a number of days between dates.
-- The **iterator** remembers only one date, the next one. `hasNext()` always returns `true`.
-- The **client** decides when to stop.
+- The **iterable collection** is a new class, `TransactionHistory`.
+- The **iterator** is a new class, `PageIterator`. It asks `BankApi` for a page only when it needs one.
+- The **client** is `Reports`. It sees transactions, and no pages.
 
 ## Your task
 
-1. Let `Repeating` implement `Iterable<LocalDate>`, and delete `dates()`.
-2. In the iterator, `next()` returns the current date and moves on by `days`.
-3. In `Calendar`, use `for` loops with a `return` or a counter that ends them.
-4. Compare the number of calculated dates in the output.
+1. Write `PageIterator`, which implements `Iterator<Transaction>`. It needs the current page, a position in it, and the number of the next page.
+2. Load a page only when it's needed, inside `hasNext()`. Calling `hasNext()` twice in a row must not skip anything.
+3. Let `next()` throw a `NoSuchElementException` when there's nothing left. That's what Java expects.
+4. Write `TransactionHistory`, which implements `Iterable<Transaction>`.
+5. Give `Reports` an `Iterable<Transaction>`, and shorten both methods to a simple `for` loop. In `Main`, pass it a `TransactionHistory`.
 
-**Go further:** add an optional last date to `Repeating`. Now `hasNext()` has a real job. Did `Calendar` have to change?
+The output should stay exactly the same, *including* the lines about loading pages. Finding the first shop should still stop after page 0.
+
+**Go further:** write a report that prints the largest transaction. How many lines does it take now?
 
 ## What changed
 
-- **Only what's needed is calculated.** The number 100, which nobody could explain, is gone.
-- **Questions far in the future work,** because there's no last element.
-- **The memory needed is one date,** however far you go.
+- **The reports say what they mean.** `firstShopAbove` is a loop and a condition.
+- **The page logic exists once,** so you can test it once.
+- **`Reports` accepts any `Iterable`.** In a test, you can give it a plain `List`.
+- **Nothing is loaded too early.** The iterator fetches a page when someone asks for it.
 
-The last line of the output shows the difference.
-
-Be careful with an iterable that never ends. A loop without an exit runs forever, and so does collecting everything into a list. Mention it in the comment of the class.
-
-Java's streams offer the same idea: `Stream.iterate(first, date -> date.plusDays(14)).limit(3)`.
+The tricky part didn't vanish. `PageIterator` needs some care, but only one person has to think it through, one time.
