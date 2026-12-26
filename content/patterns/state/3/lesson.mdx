@@ -18,7 +18,7 @@ The states of the locker were classes, because they carried data. The stages of 
 
 1. Create `Stage` with a `message` for each value.
 2. Add `boolean canCancel()`. Only `RECEIVED` says yes.
-3. Add `Stage next()` with a `switch` over `this`. The last stages return themselves.
+3. Add `Stage next()` that returns the result of a `switch` over `this`, without a `default`. The last stages return themselves.
 4. In `PizzaOrder`, replace the text with a `Stage`, and simplify all three methods.
 
 **Go further:** add the stage `ON_THE_WAY` between baking and delivery. Which places does the compiler point out to you?
@@ -29,6 +29,6 @@ The states of the locker were classes, because they carried data. The stages of 
 - **Typos don't compile.**
 - **The whole life of an order fits on one screen.** Read `Stage` from top to bottom.
 
-A `switch` that covers an enum without a `default` branch must be complete. That's why a new stage can't be forgotten in `next()`.
+A `switch` that **returns a value** must cover every case. Without a `default` branch, the compiler reports each missing stage, so a new one can't be forgotten in `next()`. Don't expect that from a `switch` that only runs statements: if a stage is missing there, it compiles and silently does nothing.
 
 Use an enum when states are few and only differ in answers. Once they carry data or need many lines each, go back to classes.
