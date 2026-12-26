@@ -1,0 +1,5 @@
+Coffee for guests: approved automatically
+Train ticket: approved by the team lead
+Taxi: rejected: receipt missing
+New laptops: approved by the finance team
+Company boat: rejected: nobody may approve this amount

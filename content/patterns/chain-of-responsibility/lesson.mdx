@@ -1,0 +1,49 @@
+export const version = 1;
+
+## Problem
+
+Employees hand in expenses. Small amounts are approved automatically, larger ones need the team lead or the finance team, and without a receipt nothing is approved.
+
+`ExpenseDesk` makes the decision with four nested `if` statements. It works, but every rule is wrapped inside the previous one:
+
+- To add a department head between the team lead and finance, you have to open the nesting and indent everything below it again.
+- You can't use one rule without the others. If the sales team doesn't have a team lead, it needs its own copy of the method.
+- Testing the finance rule means getting past all the earlier ones first.
+
+## Pattern idea
+
+A **Chain of Responsibility** gives each rule its own object and links them in a row. Each one looks at the request and either *decides* or *passes it on* to the next.
+
+<Diagram alt="A chain of four objects: ReceiptCheck passes on to an Approver for automatic approval, which passes on to the team lead's Approver, which passes on to the finance team's Approver." />
+
+- The **handler** is the shared base class, `ApprovalStep`. It knows only the next step.
+- The **concrete handlers** are `ReceiptCheck` and `Approver`. Each knows one rule.
+- The **client** hands the request to the first step, and doesn't know who will decide.
+
+It works like asking a question at an office: "I can't approve that, but I'll ask my manager."
+
+## Your task
+
+1. Create an abstract class `ApprovalStep` that holds the `next` step and declares `String decide(Expense expense)`.
+2. Add a `passOn` method to it. Think about the end of the chain. What happens when nobody is left?
+3. Write `ReceiptCheck`. It rejects, or passes on.
+4. Three of the rules differ only in a limit and a name. Write *one* class, `Approver`, for all of them.
+5. Build the chain in `Main` and delete `ExpenseDesk`.
+
+**Go further:** add a department head who approves up to $2,000. Then build a second, shorter chain for a team without a team lead.
+
+## What changed
+
+- **Each rule stands alone.** You can read and test `ReceiptCheck` without thinking about amounts.
+- **The order is visible in one place,** and you can change it without touching any rule.
+- **Different teams can have different chains** made from the same steps.
+
+What's harder now is following one expense through the code. With nested `if`s, you read from top to bottom. With a chain, you have to know how it was put together.
+
+## When to use it, and when not to
+
+**Use it when** a request goes through several independent checks, and their order or selection can vary. Web servers do this with *filters*, for login checks, logging and so on.
+
+**Skip it when** the rules are few and fixed. A flat list of `if … return` lines, without any nesting, would already improve the starter a lot. Try that first.
+
+**Don't forget the end.** A request can fall off the chain without anyone deciding. Choose a clear answer for that case, as `passOn` does here.

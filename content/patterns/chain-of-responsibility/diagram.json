@@ -1,0 +1,13 @@
+{
+  "boxes": [
+    { "id": "receipt", "col": 0, "row": 0, "title": "ReceiptCheck", "lines": ["decide(expense)"] },
+    { "id": "auto", "col": 2, "row": 0, "title": "Approver", "lines": ["automatically"] },
+    { "id": "lead", "col": 2, "row": 1, "title": "Approver", "lines": ["the team lead"] },
+    { "id": "finance", "col": 0, "row": 1, "title": "Approver", "lines": ["the finance team"] }
+  ],
+  "arrows": [
+    { "from": "receipt", "to": "auto", "type": "uses", "label": "passes on" },
+    { "from": "auto", "to": "lead", "type": "uses", "label": "passes on" },
+    { "from": "lead", "to": "finance", "type": "uses", "label": "passes on" }
+  ]
+}
