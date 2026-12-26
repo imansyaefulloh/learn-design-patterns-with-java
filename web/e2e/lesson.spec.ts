@@ -38,12 +38,39 @@ test("a learner opens a lesson, edits, runs, compares, finishes, and finds it al
   await expect(page.getByText("1 of 22 done")).toBeVisible();
 });
 
-test("a compile error points to the file and line", async ({ page }) => {
+test("a compile error is marked in the editor, and its message leads there", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await replaceCode(page, 'public class Main {\n    public static void main(String[] args) {\n        int x = "no";\n        new Missing();\n    }\n}');
+  await page.getByRole("button", { name: "Add file" }).click();
+  await page.keyboard.type("Extra");
+  await page.keyboard.press("Enter");
+  await expect(editor(page)).toContainText("class Extra");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page)).toContainText("doesn't compile");
+
+  // From another file, with the keyboard.
+  await expect(page.getByRole("tab", { name: "Main.java, 2 errors" })).toBeVisible();
+  await expect(page.locator(".cm-lintRange-error")).toHaveCount(0);
+  await output(page).getByRole("button", { name: /^Main\.java:3: error/ }).press("Enter");
+  await expect(editor(page)).toBeFocused();
+  await expect(page.locator(".cm-activeLine")).toContainText('int x = "no";');
+  await expect(page.locator(".cm-lintRange-error")).toHaveText(['int x = "no";', "new Missing();"]);
+
+  // The cursor is on the wrong value. Replacing it removes only that mark.
+  await page.keyboard.press("Shift+End");
+  await page.keyboard.type("1;");
+  await expect(page.locator(".cm-lintRange-error")).toHaveText(["new Missing();"]);
+  await page.locator(".cm-lintRange-error").hover();
+  await expect(page.getByRole("tooltip").or(page.locator(".cm-tooltip-lint"))).toContainText("symbol: class Missing");
+});
+
+test("on a phone, choosing an error scrolls up to the line", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
   await page.goto("/patterns/strategy");
   await replaceCode(page, main('int x = "no";'));
-  await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(output(page)).toContainText("doesn't compile");
-  await expect(output(page)).toContainText("Main.java:1: error");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await output(page).getByRole("button", { name: /^Main\.java:1: error/ }).click();
+  await expect(page.locator(".cm-lintRange-error")).toBeInViewport();
 });
 
 test("an endless loop is stopped and explained", async ({ page }) => {

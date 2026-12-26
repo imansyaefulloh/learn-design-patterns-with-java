@@ -70,6 +70,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
 - Ctrl/Cmd+Enter runs the code. Run is disabled while a run is in progress.
 - Compile errors, exceptions, timeouts and "server busy" each get a distinct, plain-language message.
+- Compile errors are also shown in the editor: their lines are underlined, with the message on hover, and the tabs of their files are marked. Selecting an error in the output opens the file at that line.
+- A mark moves along with its line, and disappears once that line is edited. The next run replaces all marks.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
 
