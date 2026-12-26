@@ -13,8 +13,12 @@ for (const width of [320, 390, 768, 1024, 1280, 1600]) {
     const next = page.getByRole("region", { name: /You understand a pattern/ });
     const top = () => next.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
     const before = await top();
-    await page.getByRole("button", { name: "Add drone delivery" }).click();
+    await page.getByRole("region", { name: "Messy code" }).scrollIntoViewIfNeeded();
+    await expect(page.getByText("3 methods edited", { exact: true })).toBeVisible();
     expect(await top()).toBe(before);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    expect(await top()).toBe(before);
+    await page.getByRole("button", { name: "Add it", exact: true }).click();
     if (width >= 1024) {
       // Side by side, all code is visible without scrolling sideways.
       for (const name of ["Messy", "With Strategy"]) {
@@ -48,11 +52,13 @@ test("the messy letters fall into place at the button that fixes them", async ({
 
 test("a new line comes in at its own place, not across the others", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  await page.getByRole("region", { name: "Messy code" }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await page.getByRole("button", { name: "Add it", exact: true }).click();
   const line = page.getByRole("region", { name: "With Strategy code" }).getByText("class Drone implements Shipping {");
   const start = await line.evaluate((code) => {
     const element = code.closest(".hero-line") as HTMLElement;
-    const animation = element.getAnimations().find((candidate) => (candidate as CSSAnimation).animationName === "edited");
+    const animation = element.getAnimations().find((candidate) => (candidate as CSSAnimation).animationName === "added");
     if (!animation) return undefined;
     animation.pause();
     animation.currentTime = 0;
@@ -63,16 +69,20 @@ test("a new line comes in at its own place, not across the others", async ({ pag
   expect(start).toBeLessThan(1);
 });
 
-test("every change in the Hero stays readable, and moves nothing below", async ({ page }) => {
+test("the Hero has one main button, and its change can be undone with the keyboard", async ({ page }) => {
   await page.goto("/");
-  const below = () => page.getByRole("region", { name: /You understand a pattern/ }).evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
-  const before = await below();
-  for (const name of ["Add drone delivery", "Stop express", "Raise a price"]) {
-    await page.getByRole("button", { name }).click();
-    await expect(page.getByRole("status").filter({ hasText: "With Strategy" })).toHaveCount(1);
-    expect(await below()).toBe(before);
-    await expect.poll(() => names(page)).toEqual([]);
-  }
+  const hero = page.locator(".hero");
+  const amber = await hero.locator("a, button").evaluateAll((all) => all.filter((element) => getComputedStyle(element).backgroundColor === "rgb(255, 180, 84)").map((element) => element.textContent?.trim()));
+  expect(amber).toEqual(["Start with Strategy"]);
+  await expect(hero.getByRole("group", { name: /drone delivery/ }).getByRole("button")).toHaveCount(1);
+
+  await hero.getByRole("region", { name: "With Strategy code" }).scrollIntoViewIfNeeded();
+  await expect(hero.getByText("3 methods edited", { exact: true })).toBeVisible();
+  await hero.getByRole("button", { name: "Undo" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(hero.getByText("class Drone implements Shipping {")).toHaveCount(0);
+  await expect(hero.getByRole("button", { name: "Add it" })).toBeFocused();
+  await expect.poll(() => names(page)).toEqual([]);
 });
 
 test("a question on the landing page can be answered right there", async ({ page }) => {
@@ -204,11 +214,18 @@ test("the next card takes the focus, and the deck keeps its size", async ({ page
 test("a drawing acts out its pattern when pointed at", async ({ page }) => {
   await page.goto("/");
   const tile = page.getByRole("link", { name: /^Builder/ });
-  const playing = () => tile.evaluate((element) => element.getAnimations({ subtree: true }).filter((animation) => (animation as CSSAnimation).animationName?.startsWith("act-")).length);
   await tile.scrollIntoViewIfNeeded();
+  // Counted as they start, because on a busy machine the first may be over before the last begins.
+  await tile.evaluate((element) => {
+    element.dataset.started = "0";
+    element.addEventListener("animationstart", (event) => {
+      if ((event as AnimationEvent).animationName.startsWith("act-")) element.dataset.started = String(Number(element.dataset.started) + 1);
+    });
+  });
+  const playing = () => tile.evaluate((element) => element.getAnimations({ subtree: true }).filter((animation) => (animation as CSSAnimation).animationName?.startsWith("act-")).length);
   expect(await playing()).toBe(0);
   await tile.hover();
-  expect(await playing()).toBe(3);
+  await expect(tile).toHaveAttribute("data-started", "3");
   await expect.poll(playing).toBe(0);
 });
 
@@ -290,7 +307,10 @@ test("nothing on the landing page moves when the system asks for less motion", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  // The change is already made, and can still be undone.
+  await expect(page.getByText("3 methods edited", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await page.getByRole("button", { name: "Add it" }).click();
   await page.getByRole("button", { name: "Users want an undo button" }).click();
   await page.getByRole("button", { name: "State", exact: true }).click();
   await page.getByRole("button", { name: "Next card" }).click();

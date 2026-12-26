@@ -1,127 +1,99 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { Redo2, Undo2 } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { JavaCode } from "@/components/JavaCode";
-import { changes, codeOf, editsFor, LINES, ribbonsOf, type Change, type Line, type Version } from "./shippingCode";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { EDITS, LINES, messyCode, strategyCode, type Line } from "./shippingCode";
 
-const stream = { standard: "bg-way-standard/22", express: "bg-way-express/20", drone: "bg-amber/22" };
-const flow = { standard: "fill-way-standard/22", express: "fill-way-express/20", drone: "fill-amber/22" };
 /** Time to follow each edit on the messy side. */
-const PER_EDIT = 650;
+const PER_EDIT = 700;
 const at = (place: number) => ({ "--at": place }) as CSSProperties;
 
-/** The same rules, scattered on the left and sorted on the right. Streams show where each one goes. */
+/** The same request on both sides, as a diff: edits all over the place, or one new class. */
 export function SideBySide() {
-  const [change, setChange] = useState<Change>();
-  const [edits, setEdits] = useState(0);
-  const [opening, setOpening] = useState(true);
-  const needed = change ? editsFor(change) : 0;
-  const done = edits >= needed;
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const code = useRef<HTMLDivElement>(null);
+  // Edits made so far on the messy side. The other side is done with the first one.
+  const [edits, setEdits] = useState(still ? EDITS : 0);
+  const [waiting, setWaiting] = useState(!still);
+  const changed = edits > 0;
+  const done = edits === EDITS;
+
+  // The change is made as soon as the code can be seen, unless somebody was faster.
+  useEffect(() => {
+    if (!waiting || !code.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setWaiting(false);
+        setEdits(1);
+      },
+      { rootMargin: "0px 0px -30% 0px" },
+    );
+    observer.observe(code.current);
+    return () => observer.disconnect();
+  }, [waiting]);
 
   // One place after the other, because that's what the work is like.
   useEffect(() => {
-    if (done) return;
+    if (!changed || done) return;
     const timer = setTimeout(() => setEdits(edits + 1), PER_EDIT);
     return () => clearTimeout(timer);
-  }, [done, edits]);
+  }, [changed, done, edits]);
 
-  function choose(chosen: Change) {
-    setOpening(false);
-    setChange(chosen === change ? undefined : chosen);
-    setEdits(chosen === change ? 0 : 1);
+  function toggle() {
+    setWaiting(false);
+    setEdits(changed ? 0 : still ? EDITS : 1);
   }
 
-  const result = changes.find(({ id }) => id === change);
+  const messyResult = changed ? `${edits} method${edits > 1 ? "s" : ""} edited` : undefined;
+  const strategyResult = changed ? "1 class added, nothing else touched" : undefined;
+  const Icon = changed ? Undo2 : Redo2;
   return (
-    <div className="linked" data-opening={opening || undefined}>
-      <div className="flex justify-center">
-        <div role="group" aria-labelledby="change-title" className="relative z-10 flex items-center gap-1.5 rounded-xl border border-white/20 bg-editor-deep p-1.5 max-md:w-full max-md:flex-col max-md:items-stretch">
-          <p id="change-title" className="px-3 text-sm text-on-dark-muted max-md:py-1.5">What has to change next?</p>
-          {changes.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === change}
-              onClick={() => choose(id)}
-              className="min-h-10 rounded-lg bg-white/8 px-4 text-sm font-semibold text-white press hover:bg-white/18 aria-pressed:bg-amber aria-pressed:text-ink max-md:min-h-11"
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+    <div>
+      <div role="group" aria-labelledby="request" className="flex flex-wrap items-center gap-x-4 border-t border-white/15 pt-3">
+        <p id="request" className="text-on-dark-muted">The request: <span className="font-semibold text-white">add drone delivery</span></p>
+        <button type="button" onClick={toggle} className="-mx-2 inline-flex min-h-11 min-w-20 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-on-dark-muted press hover:text-white">
+          <Icon aria-hidden className="size-4" /> {changed ? "Undo" : "Add it"}
+        </button>
       </div>
-      <div className="mt-6 grid lg:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
-        <Side version="messy" lines={codeOf("messy", change, edits)} change={change} result={result && (done ? result.messy : `${edits} method${edits > 1 ? "s" : ""} edited`)} edits={edits} />
-        <Ribbons change={change} edits={edits} />
-        <Side version="strategy" lines={codeOf("strategy", change)} change={change} result={result?.strategy} edits={Math.min(edits, 1)} />
+      <div ref={code} className="mt-3 grid lg:grid-cols-2 lg:gap-x-16">
+        <Side title="Messy" about="Every method knows every way to ship" lines={messyCode(edits)} result={messyResult} />
+        <Side title="With Strategy" about="Every way to ship is its own class" lines={strategyCode(changed)} result={strategyResult} fixed />
       </div>
-      <p role="status" className="sr-only">{result && done && `Messy: ${result.messy}. With Strategy: ${result.strategy}`}</p>
+      <p role="status" className="sr-only">{done && `Messy: ${messyResult}. With Strategy: ${strategyResult}.`}</p>
     </div>
   );
 }
 
-const about: Record<Version, { title: string; text: string }> = {
-  messy: { title: "Messy", text: "Every method knows every way to ship" },
-  strategy: { title: "With Strategy", text: "Every way to ship is its own class" },
-};
+type SideProps = { title: string; about: string; lines: Line[]; result: string | undefined; fixed?: boolean };
 
-type SideProps = { version: Version; lines: Line[]; change: Change | undefined; result: string | undefined; edits: number };
-
-function Side({ version, lines, change, result, edits }: SideProps) {
-  const { title, text } = about[version];
+function Side({ title, about, lines, result, fixed = false }: SideProps) {
   return (
     // On small screens, each side brings its own color. On wide ones, the whole Hero is split.
-    <div role="group" aria-label={title} data-side={version} className={`relative min-w-0 ${version === "strategy" ? "max-lg:-mx-6 max-lg:bg-half-fixed max-lg:px-6 max-lg:pt-8 max-lg:pb-10" : "max-lg:pb-8"}`}>
-      <div className={version === "strategy" ? "lg:pl-5" : ""}>
-        <h2 className="text-lg font-semibold tracking-tight text-white">{title}</h2>
-        <p key={`${result}`} className={`min-h-12 text-sm sm:min-h-5 ${result ? "code-swap font-semibold text-amber" : "text-on-dark-muted"}`}>
-          {result ? <><Tally edits={edits} /><span>{result}</span></> : text}
-        </p>
-      </div>
-      <div className="relative mt-3" style={{ height: `calc(${LINES} * 1.375rem)` }}>
-        {/* The streams go on to the edge of the screen. */}
-        <div aria-hidden className={`pointer-events-none absolute inset-y-0 ${version === "messy" ? "-left-[100vw] right-0 max-lg:-right-6" : "-right-[100vw] left-0 max-lg:-left-6"}`}>
-          {lines.map(({ id, way }, index) => way && <span key={id} data-way={way} style={at(index)} className={`hero-line pours w-full ${stream[way]}`} />)}
-        </div>
-        <pre tabIndex={0} role="region" aria-label={`${title} code`} className="relative h-full font-mono text-xs leading-5.5 -outline-offset-2 scheme-dark max-lg:-mx-6 max-lg:overflow-x-auto xl:text-[0.8125rem]">
-          {/* As wide as the longest line, because lines that move don't take up room. */}
-          <span className="relative block h-full max-lg:w-[calc(57ch+3rem)]">
-            {lines.map(({ id, text, way }, index) => {
-              const edited = change !== undefined && (way === change || (change === "price" && id === "standard-price"));
-              return (
-                <span key={id} data-way={way} style={at(index)} className={`hero-line max-lg:px-6 ${version === "strategy" ? "lg:pl-5" : ""} ${edited ? "edited" : way ? "settles" : ""}`}>
-                  <JavaCode code={`${text}\n`} />
-                </span>
-              );
-            })}
-          </span>
-        </pre>
-        {version === "strategy" && lines.length + 5 <= LINES && (
-          <p aria-hidden style={{ ...at(lines.length + 1), height: `calc(${LINES - lines.length - 1} * 1.375rem)` }} className="hero-line grid place-items-center rounded-lg border border-dashed border-on-dark-muted/40 text-sm text-on-dark-muted lg:left-5">
-            Room for the next class
-          </p>
-        )}
-      </div>
+    <div
+      role="group"
+      aria-label={title}
+      data-result={result && "shown"}
+      className={`min-w-0 ${fixed ? "[--added:var(--way-express)] max-lg:-mx-6 max-lg:bg-half-fixed max-lg:px-6 max-lg:pt-8 max-lg:pb-10" : "[--added:var(--edit)] max-lg:pb-8"}`}
+    >
+      <h2 className="text-lg font-semibold tracking-tight text-white">{title}</h2>
+      <p key={result} className={`text-sm ${result ? "code-swap font-semibold text-(--added)" : "text-on-dark-muted"}`}>{result ?? about}</p>
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label={`${title} code`}
+        style={{ height: `calc(${LINES} * 1.375rem)` }}
+        className="relative mt-3 font-mono text-xs leading-5.5 -outline-offset-2 scheme-dark max-lg:-mx-6 max-lg:overflow-x-auto max-lg:overflow-y-hidden xl:text-[0.8125rem]"
+      >
+        {/* As wide as the longest line, because lines that move don't take up room. */}
+        <span className="relative block h-full max-lg:min-w-[calc(57ch+3.5rem)]">
+          {lines.map(({ id, text, added }, index) => (
+            <span key={id} data-added={added} style={at(index)} className="hero-line pl-6">
+              <JavaCode code={`${text}\n`} />
+            </span>
+          ))}
+        </span>
+      </pre>
     </div>
-  );
-}
-
-/** One mark for each place that had to be touched. */
-function Tally({ edits }: { edits: number }) {
-  return (
-    <span aria-hidden className="mr-2 inline-flex gap-1 align-[-1px]">
-      {Array.from({ length: edits }, (_, index) => <span key={index} className="h-3 w-1 rounded-full bg-amber" />)}
-    </span>
-  );
-}
-
-/** Drawn in lines of code: one unit down is one line, on both sides. */
-function Ribbons({ change, edits }: { change: Change | undefined; edits: number }) {
-  return (
-    <svg aria-hidden viewBox={`0 0 100 ${LINES}`} preserveAspectRatio="none" style={{ height: `calc(${LINES} * 1.375rem)` }} className="w-full self-end max-lg:hidden">
-      {ribbonsOf(change, edits).map(({ id, way, from, to }) => {
-        const shape = `M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + 1}C50 ${to + 1} 50 ${from + 1} 0 ${from + 1}Z`;
-        // The style lets it move along with its lines. Browsers that don't know it use the attribute.
-        return <path key={id} data-way={way} d={shape} style={{ d: `path("${shape}")` } as CSSProperties} className={`ribbon ${flow[way]}`} />;
-      })}
-    </svg>
   );
 }

@@ -1,96 +1,117 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SideBySide } from "./SideBySide";
-import { changes, codeOf, editsFor, LINES, ribbonsOf, type Change } from "./shippingCode";
+import { EDITS, LINES, messyCode, strategyCode, type Line } from "./shippingCode";
 
 const side = (name: string) => within(screen.getByRole("group", { name }));
 const code = (name: string) => side(name).getByRole("region").textContent ?? "";
+const marked = (name: string) => [...side(name).getByRole("region").querySelectorAll("[data-added]")].map((line) => line.textContent?.trim());
 const press = (name: string) => userEvent.click(screen.getByRole("button", { name }));
-const text = (...args: Parameters<typeof codeOf>) => codeOf(...args).map((line) => line.text).join("\n");
-const count = (whole: string, part: string) => whole.split(part).length - 1;
+const text = (lines: Line[]) => lines.map((line) => line.text).join("\n");
+
+/** Scrolls the code into view. */
+let appear: () => void;
+
+beforeEach(() => {
+  appear = () => {};
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(seen: (entries: { isIntersecting: boolean }[]) => void) {
+        appear = () => act(() => seen([{ isIntersecting: true }]));
+      }
+      observe() {}
+      disconnect() {
+        appear = () => {};
+      }
+    },
+  );
+});
 
 describe("SideBySide", () => {
-  it("shows messy and fixed code at the same time", () => {
+  it("shows messy and fixed code at the same time, with nothing marked yet", () => {
     render(<SideBySide />);
     expect(code("Messy")).toContain('if (method.equals("express")) return 1200 + 250 * kg;');
     expect(code("With Strategy")).toContain("class Express implements Shipping");
-    expect(document.body).not.toHaveTextContent(/"drone"|class Drone/);
+    expect([...marked("Messy"), ...marked("With Strategy")]).toEqual([]);
   });
 
-  it("adds drone delivery place by place on one side, and at once on the other", async () => {
+  it("makes the change by itself once the code is in view: place by place, or at once", async () => {
     render(<SideBySide />);
-    await press("Add drone delivery");
-    expect(count(code("Messy"), '"drone"')).toBe(1);
+    appear();
+    expect(marked("Messy")).toEqual(['if (method.equals("drone")) return 900 + 400 * kg;']);
     expect(side("Messy").getByText("1 method edited")).toBeVisible();
-    expect(code("With Strategy")).toContain("class Drone implements Shipping");
+    expect(marked("With Strategy")).toHaveLength(5);
+    expect(marked("With Strategy")[0]).toBe("class Drone implements Shipping {");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     expect(await side("Messy").findByText("3 methods edited")).toBeVisible();
-    expect(count(code("Messy"), '"drone"')).toBe(3);
+    expect(marked("Messy")).toHaveLength(3);
     expect(screen.getByRole("status")).toHaveTextContent(/3 methods edited.*1 class added/i);
   });
 
-  it("removes express from three methods, or as one class", async () => {
+  it("has a single button, which undoes the change and makes it again", async () => {
     render(<SideBySide />);
-    await press("Stop express");
-    expect(code("With Strategy")).not.toMatch(/express/i);
+    appear();
     await side("Messy").findByText("3 methods edited");
-    expect(code("Messy")).not.toMatch(/express/i);
-  });
-
-  it("admits that a pattern doesn't help with a new price", async () => {
-    render(<SideBySide />);
-    await press("Raise a price");
-    expect(code("Messy")).toContain("return 600 + 100 * kg;");
-    expect(code("With Strategy")).toContain("return 600 + 100 * kg;");
-    expect(screen.getByRole("status")).toHaveTextContent(/1 line edited.*1 line edited too/i);
-  });
-
-  it("makes one change at a time, and can take it back", async () => {
-    render(<SideBySide />);
-    await press("Add drone delivery");
-    await press("Stop express");
-    expect(screen.getByRole("button", { name: "Add drone delivery" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await press("Undo");
     expect(document.body).not.toHaveTextContent(/"drone"|class Drone/);
-    await press("Stop express");
-    expect(code("Messy")).toContain('"express"');
-    expect(screen.getByRole("button", { name: "Stop express" })).toHaveFocus();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: "Add it" })).toHaveFocus();
+    await press("Add it");
+    expect(await side("Messy").findByText("3 methods edited")).toBeVisible();
+  });
+
+  it("doesn't start by itself again after somebody used the button", async () => {
+    render(<SideBySide />);
+    await press("Add it");
+    await press("Undo");
+    appear();
+    expect(marked("Messy")).toEqual([]);
+  });
+
+  it("is finished from the start for people who want less motion", async () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => Object.assign(new EventTarget(), { matches: query.includes("reduce"), media: query }) as MediaQueryList);
+    render(<SideBySide />);
+    expect(marked("Messy")).toHaveLength(3);
+    await press("Undo");
+    await press("Add it");
+    expect(marked("Messy")).toHaveLength(3);
   });
 });
 
 describe("the shipping code", () => {
-  const all: (Change | undefined)[] = [undefined, ...changes.map(({ id }) => id)];
+  const all = [...Array.from({ length: EDITS + 1 }, (_, edits) => messyCode(edits)), strategyCode(false), strategyCode(true)];
 
-  it.each(all)("has ribbons between the same rules on both sides (change: %s)", (change) => {
-    const [messy, strategy] = [codeOf("messy", change), codeOf("strategy", change)];
-    const ribbons = ribbonsOf(change);
-    expect(ribbons.length).toBe(messy.filter(({ rule }) => rule).length);
-    const value = (line: string | undefined) => /return (.*?);/.exec(line ?? "")?.[1];
-    for (const { from, to } of ribbons) {
-      expect(value(messy[from]?.text)).toBeDefined();
-      expect(value(messy[from]?.text)).toBe(value(strategy[to]?.text));
-    }
-  });
-
-  it.each(all)("gives every line its own key, and fits into the reserved room (change: %s)", (change) => {
-    for (const version of ["messy", "strategy"] as const) {
-      const lines = codeOf(version, change);
+  it("gives every line its own key, and fits into the reserved room", () => {
+    for (const lines of all) {
       expect(new Set(lines.map(({ id }) => id)).size).toBe(lines.length);
       expect(lines.length).toBeLessThanOrEqual(LINES);
     }
   });
 
-  it("only draws ribbons between lines that are there while edits are missing", () => {
-    expect(ribbonsOf("drone", 1).filter(({ way }) => way === "drone")).toHaveLength(1);
-    expect(ribbonsOf("express", 1).filter(({ way }) => way === "express")).toHaveLength(0);
+  it("only marks lines that really are new", () => {
+    const before = new Set([...messyCode(0), ...strategyCode(false)].map(({ text }) => text.trim()));
+    for (const { added, text } of [...messyCode(EDITS), ...strategyCode(true)]) {
+      if (added && text !== "}") expect(before).not.toContain(text.trim());
+    }
+    // Without the marked lines, everything is as it was.
+    expect(text(messyCode(EDITS).filter(({ added }) => !added))).toBe(text(messyCode(0)));
+    expect(text(strategyCode(true).filter(({ added }) => !added)).trimEnd()).toBe(text(strategyCode(false)));
   });
 
-  it("counts the methods that have to change", () => {
-    for (const { id } of changes) {
-      const [before, after] = [text("messy").split("\n\n"), text("messy", id).split("\n\n")];
-      expect(before.filter((method, index) => method !== after[index])).toHaveLength(editsFor(id));
+  it("edits one method after the other", () => {
+    const methods = (edits: number) => text(messyCode(edits)).split("\n\n");
+    for (let edits = 0; edits <= EDITS; edits++) {
+      expect(methods(edits).filter((method, index) => method !== methods(0)[index])).toHaveLength(edits);
     }
+  });
+
+  it("has the same numbers for drones on both sides", () => {
+    const numbers = (lines: Line[]) => lines.flatMap(({ added, text }) => (added && /return (.*?);/.exec(text)?.[1]) || []);
+    expect(numbers(messyCode(EDITS))).toEqual(numbers(strategyCode(true)));
+    expect(numbers(messyCode(EDITS))).toHaveLength(EDITS);
   });
 });

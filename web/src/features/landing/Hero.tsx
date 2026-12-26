@@ -11,7 +11,7 @@ const primary =
   "fixes inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
 const link = "underline-offset-4 hover:text-white hover:underline";
 // The same columns as the code below.
-const halves = "lg:grid lg:grid-cols-2 lg:gap-x-24 xl:gap-x-32";
+const halves = "lg:grid lg:grid-cols-2 lg:gap-x-16";
 
 /** Split in two: the messy half is warm, the fixed half is cool, and takes over when the Hero scrolls away. */
 export function Hero({ next }: { next: NextLesson | undefined }) {
@@ -35,13 +35,13 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
       <div className="mx-auto max-w-6xl px-6 pt-6 lg:pb-16">
         <h1 className={`${halves} text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-white`}>
           <span className="arrive block">From <span className="lg:block"><Messy>messy Java</Messy></span></span>{" "}
-          <span className="arrive block lg:pl-5">to design <span className="lg:block">patterns</span></span>
+          <span className="arrive block">to design <span className="lg:block">patterns</span></span>
         </h1>
         <div className={`${halves} mt-8 items-center`}>
           <p className="max-w-lg text-lg leading-snug text-on-dark-muted">
             The code below works fine, until something has to change. Learn all 22 patterns by fixing code like it.
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-lg:mt-6 lg:pl-5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-lg:mt-6">
             {next ? (
               <Link to={`/patterns/${next.id}`} className={primary}>
                 {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />

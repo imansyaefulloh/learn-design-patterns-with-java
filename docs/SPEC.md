@@ -93,9 +93,10 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The top is split in two: a warm half with a small messy program, and a cool half with the same program using Strategy. The headline runs across both. Each way to ship has a color, and streams connect every messy line with its place in the new classes. Below 1024 px, the halves are stacked without streams.
-- Visitors choose what has to change next. The messy side is edited one place after the other, the other side at once. One of the three changes is a tie, because no pattern helps with every change. Nothing on the home page runs code. The lessons do.
-- Pointing at a line that belongs to one way to ship lights up that way on both sides. When the top scrolls away, the fixed half covers the messy one.
+- The top is split in two: a warm half with a small messy program, and a cool half with the same program using Strategy. The headline runs across both. Below 1024 px, the halves are stacked.
+- The code is shown as a diff of one request, adding drone delivery. Only new lines are marked, with a color and a plus sign, and the rest steps back: three edits all over the messy side, one new class on the other. No lines connect the two sides.
+- The change is made once the code comes into view, one edit after the other on the messy side, and at once on the other. With reduced motion, it's already made. One quiet button undoes it and makes it again. The way to the next lesson is the only main button. Nothing on the home page runs code. The lessons do.
+- When the top scrolls away, the fixed half covers the messy one.
 - A story shows what a lesson is like, with the shortened code of the Observer lesson. On wide screens, the code stays in place and turns from messy to fixed while the four steps scroll by. Below 1024 px, four buttons do the same. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
 - All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows. For visitors who don't know any names yet, six buttons with everyday problems leave the one or two patterns that help, and say when to use which.
 - Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.
