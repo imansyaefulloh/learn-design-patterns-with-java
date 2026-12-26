@@ -1,31 +1,36 @@
-export const version = 1;
+export const version = 2;
 
 ## Problem
 
-Nurses at a hospital swap shifts. A nurse asks each colleague in turn until somebody says yes.
+Nurses at a hospital swap shifts. A nurse who needs a day off asks the colleagues in turn, until somebody says yes.
 
-`Nurse` keeps a list of colleagues, so every nurse must know every other. When a new nurse starts, all lists have to change. In `Main`, one was forgotten: Priya doesn't know Dario. Run the code. Priya finds nobody, although Dario is free.
+Run the code. Tomas and Dario are both free from Friday to Sunday, but Tomas gets all three extra shifts. He simply comes before Dario in everybody's list.
+
+No nurse did anything wrong. Ella doesn't know that Tomas has already helped Priya, so she can't be fair. Each nurse sees only their own swaps, and **nobody sees the whole picture**.
 
 ## How the pattern fits
 
-- The **mediator** is a new class, `ShiftPlanner`. It knows all nurses, and finds a replacement.
-- The **colleagues** are the nurses. Each knows only the planner, and answers one question: "Can you work on this day?"
+The auction room refused bids, and the home control reacted to events. This mediator **chooses**: it finds the right partner for each request.
 
-Count the connections. Four nurses who all know each other need twelve entries in their lists. With a planner, it's four. With twenty nurses, it's 380 against 20.
+- The **mediator** is a new class, `ShiftPlanner`. It knows all nurses, and how often each one has helped.
+- The **colleagues** are the nurses. Each knows only the planner, and answers one question: "Can you work on this day?"
 
 ## Your task
 
 1. Create `ShiftPlanner` with a list of nurses, and a method `add(Nurse nurse)`.
-2. Move the search into `boolean findReplacement(Nurse asking, String day)`. Skip the nurse who's asking.
+2. Move the search into `boolean findReplacement(Nurse asking, String day)`. Skip the nurse who's asking, and return `false` if nobody is free.
 3. Replace the list in `Nurse` with the planner. A nurse joins the plan in the constructor.
-4. Simplify `Main`. No nurse has to be introduced to another one.
+4. Simplify `Main`. No nurse has to be introduced to another one. The output should still be the same.
+5. Now make it fair. Let the planner count how often each nurse has helped, for example in a `Map<Nurse, Integer>`, and choose the free nurse with the lowest count.
 
-**Go further:** make it fair. The planner should ask the nurse who has helped least often so far. Could the nurses have done that among themselves?
+**Go further:** nobody should work more than two extra shifts. Which classes do you have to change?
 
 ## What changed
 
-- **Nobody can be forgotten.** A nurse joins once and can be reached by everyone.
-- **Priya finds Dario,** so the output differs from the starter's.
-- **Fairness has a place to live.** Rules that need an overview belong to the one who has it.
+- **The work is shared.** Dario takes one of the three shifts, so the output differs from the starter's.
+- **The fair rule exists once.** `Nurse` doesn't contain it, and doesn't notice when it changes.
+- **`Main` lists the nurses,** and not who knows whom. Four nurses needed twelve entries in their lists. Now each one joins once.
 
-If the planner only passed messages on, without making a decision, Observer would be simpler. A mediator earns its place by *coordinating*.
+Could the nurses have been fair without a planner? Yes, if each of them asked everybody for their count, and all followed exactly the same rule. A decision that needs an overview is easier to make in the place that has one.
+
+If the planner only passed messages on, without deciding anything, Observer would be simpler.

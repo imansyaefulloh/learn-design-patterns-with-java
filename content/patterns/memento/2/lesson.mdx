@@ -30,4 +30,4 @@ The setters are a problem of their own: any class could call `setHealth(9999)`.
 - **New fields have one home.** Add coins to `Hero`, and you see `save` and `restore` right next to them.
 - **No setters.** Other classes can let the hero fall, but they can't set the health to 9999.
 
-The budget plan showed why a copy must be complete. This example adds the second half: a memento should be **closed**. If others could read it, they would soon depend on what's inside, and you couldn't change the hero anymore.
+The budget plan's version was closed too. Here you see what that protects. If `Game` could read a checkpoint, it would soon depend on what's inside, and every change to the hero could break the game.
