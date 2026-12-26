@@ -2,8 +2,11 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* public/theme.js and lib/theme.ts set the attribute. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   /* On amber and white, whatever the theme. */
   --ink: #13233a;
   --background: #f4f7fa;
@@ -49,30 +52,29 @@
 }
 
 /* The editor and other dark areas look the same in both themes. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b1523;
-    --foreground: #dfe7f1;
-    --card: #101d30;
-    --card-foreground: #dfe7f1;
-    --popover: #101d30;
-    --popover-foreground: #dfe7f1;
-    --primary: #dfe7f1;
-    --primary-foreground: #13233a;
-    --secondary: #1b2c45;
-    --secondary-foreground: #dfe7f1;
-    --muted: #1b2c45;
-    --muted-foreground: #a6b6cb;
-    --accent: #1b2c45;
-    --accent-foreground: #dfe7f1;
-    --border: #263a56;
-    --input: #48607f;
-    --ring: #7ab8ff;
-    --creational: #4fc4bb;
-    --structural: #a9a0ff;
-    --behavioral: #f59a5b;
-    --notice: #3b2d12;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1523;
+  --foreground: #dfe7f1;
+  --card: #101d30;
+  --card-foreground: #dfe7f1;
+  --popover: #101d30;
+  --popover-foreground: #dfe7f1;
+  --primary: #dfe7f1;
+  --primary-foreground: #13233a;
+  --secondary: #1b2c45;
+  --secondary-foreground: #dfe7f1;
+  --muted: #1b2c45;
+  --muted-foreground: #a6b6cb;
+  --accent: #1b2c45;
+  --accent-foreground: #dfe7f1;
+  --border: #263a56;
+  --input: #48607f;
+  --ring: #7ab8ff;
+  --creational: #4fc4bb;
+  --structural: #a9a0ff;
+  --behavioral: #f59a5b;
+  --notice: #3b2d12;
 }
 
 @theme inline {

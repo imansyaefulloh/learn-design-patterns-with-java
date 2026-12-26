@@ -2,7 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
+import { followTheme } from "./lib/theme";
 import "./index.css";
+
+followTheme();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

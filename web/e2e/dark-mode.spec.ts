@@ -14,7 +14,31 @@ test("follows the device, also when it changes while the page is open", async ({
   await page.goto("/diagrams");
   expect(await brightness(page)).toBeLessThan(50);
   await page.emulateMedia({ colorScheme: "light" });
-  expect(await brightness(page)).toBeGreaterThan(230);
+  await expect.poll(() => brightness(page)).toBeGreaterThan(230);
+});
+
+for (const path of ["/", "/patterns/strategy", "/practice", "/diagrams", "/nothing-here"]) {
+  test(`${path} can be switched to light and back, also on a very small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(path);
+    await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await expect.poll(() => brightness(page)).toBeGreaterThan(230);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+    await page.getByRole("button", { name: "Switch to dark mode" }).click();
+    await expect.poll(() => brightness(page)).toBeLessThan(50);
+  });
+}
+
+test("the choice is remembered, and there before anything is drawn", async ({ page }) => {
+  await page.goto("/diagrams");
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect.poll(() => brightness(page)).toBeGreaterThan(230);
+  // Without the app, only the small script in the page's head can set it.
+  await page.route("**/src/main.tsx", (route) => route.abort());
+  await page.route("**/assets/*.js", (route) => route.abort());
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
 });
 
 test("diagrams and the picture of a lesson have dark versions", async ({ page }) => {

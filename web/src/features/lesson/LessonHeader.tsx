@@ -10,7 +10,7 @@ export function LessonHeader({ pattern }: { pattern: Pattern }) {
   const { previous, next } = neighbors(pattern.slug, availableSlugs);
   return (
     <SiteHeader>
-      <nav aria-label="Lessons" className="ml-auto flex sm:gap-1">
+      <nav aria-label="Lessons" className="flex sm:gap-1">
         {previous && (
           <Link to={`/patterns/${previous.slug}`} aria-label={`Previous lesson: ${previous.title}`} className={step}>
             <ArrowLeft aria-hidden className="size-4" /> <span className="hidden sm:inline">{previous.title}</span>

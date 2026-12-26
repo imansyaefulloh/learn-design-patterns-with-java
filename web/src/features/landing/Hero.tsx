@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { REPOSITORY_URL } from "@/lib/links";
 import type { NextLesson } from "@/features/progress/nextLesson";
 import { Refactoring } from "./Refactoring";
@@ -18,13 +19,14 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
           <Logo className="size-8" />
           <span className="hidden sm:inline">Learn Design Patterns <span className="font-normal text-on-dark-muted">with Java</span></span>
         </span>
-        <nav aria-label="Main" className="flex gap-4 text-sm font-medium sm:gap-6">
+        <nav aria-label="Main" className="ml-auto flex gap-4 text-sm font-medium sm:gap-6">
           <a href="#patterns" className={link}>Patterns</a>
           <Link to="/practice" className={link}>Practice</Link>
-          <a href="#questions" className={link}>Questions</a>
+          <a href="#questions" className={`${link} max-[22.5rem]:hidden`}>Questions</a>
           {/* Small phones have no room for it. The footer has the same link. */}
           <a href={REPOSITORY_URL} className={`${link} max-sm:hidden`}>GitHub</a>
         </nav>
+        <ThemeSwitch className="-mr-2" />
       </header>
       <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-12 px-6 pt-8 pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-10 lg:pb-20">
         <div>
