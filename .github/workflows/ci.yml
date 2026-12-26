@@ -114,7 +114,7 @@ jobs:
       - run: npm run test:e2e
         working-directory: web
       # Last, because it uses up the rate limit.
-      - run: deploy/test-stack.sh
+      - run: WEB_CONTAINER=learn-design-patterns-web-1 deploy/test-stack.sh
       - if: failure()
         run: docker compose logs --tail 200
       - if: failure()

@@ -34,6 +34,8 @@ get "$BASE/patterns/strategy"
 check "a lesson address opens directly" '[ "$STATUS" = 200 ] && body | grep -q "id=\"root\""'
 get "$BASE/assets/missing.js"
 check "a missing asset is not answered with the page" '[ "$STATUS" = 404 ]'
+get "$BASE/missing.txt"
+check "a missing file is not answered with the page" '[ "$STATUS" = 404 ]'
 get "$BASE/internal/health"
 check "the runner's internal address is not reachable" '! body | grep -q "\"status\""'
 
@@ -58,5 +60,11 @@ done
 check "a burst from one address is limited" 'grep -q 429 "$WORK/burst" && grep -q 400 "$WORK/burst"'
 get -H 'Content-Type: application/json' -d '{"files":[]}' "$BASE/api/runs"
 check "the limit is explained as JSON" '[ "$STATUS" = 429 ] && body | grep -q "\"status\":429"'
+
+
+# Only possible on the machine that runs the stack.
+if [ -n "${WEB_CONTAINER:-}" ]; then
+  check "logs contain no full address" '! docker logs "$WEB_CONTAINER" 2>&1 | grep -q "client: "'
+fi
 
 exit $FAILED
