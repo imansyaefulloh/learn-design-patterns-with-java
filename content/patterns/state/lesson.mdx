@@ -1,0 +1,50 @@
+export const version = 1;
+
+## Problem
+
+A library book can be available, borrowed or reserved. What happens when you borrow, return or reserve it depends on which one it is.
+
+`LibraryBook` checks the state inside every method. Now try to answer a simple question: *what can you do with a reserved book?* You have to read all three methods and pick out the matching branches.
+
+Next, the library wants a fourth state, "in repair". You'd need to add a branch to every method. Look at `giveBack`: its last `else` catches everything that isn't borrowed. A new state would slip into it without anyone deciding whether that's right.
+
+The states are also just text. A typo such as `"resreved"` compiles without a complaint.
+
+## Pattern idea
+
+With **State**, each state becomes a class of its own that contains the behavior for that state. The main object keeps a reference to its current state and passes every action on to it.
+
+<Diagram alt="LibraryBook uses the BookState interface. Available, Borrowed and Reserved implement it." />
+
+- The **context** is `LibraryBook`, the object that everyone else uses.
+- The **state** interface, `BookState`, lists every action.
+- Each **concrete state**, such as `Reserved`, says what those actions do, and *which state comes next*.
+
+From outside, it looks as if the book had changed its class. Inside, it only replaced one small object with another.
+
+## Your task
+
+1. Create a `BookState` interface with `borrow`, `giveBack` and `reserve`. Each takes the title and *returns the next state*.
+2. Write `Available`, `Borrowed` and `Reserved`. Collect the matching branches from the three methods. If nothing changes, return `this`.
+3. In `LibraryBook`, replace the text with a `BookState` field that starts as `Available`.
+4. Each method of `LibraryBook` becomes a single line.
+
+The output should stay the same.
+
+**Go further:** add an `InRepair` state that a book enters through a new `sendToRepair()` action. The compiler will show you every place that needs a decision.
+
+## What changed
+
+- **One state, one file.** "What can you do with a reserved book?" is answered by reading `Reserved`.
+- **Nothing is overlooked.** A new state has to implement every action, or it doesn't compile.
+- **The changes between states are easy to see.** Look for `return new …`.
+
+The view has turned by 90 degrees. Before, it was easy to compare all states for *one action*. Now it's easy to see all actions for *one state*. A new state is simple to add, but a new action has to be added to every state.
+
+## When to use it, and when not to
+
+**Use it when** an object behaves very differently depending on its state, and the same condition shows up in method after method. Orders, documents that need approval, and media players are typical.
+
+**Skip it when** there are two or three states with little behavior. An `enum` and a `switch` are shorter. If the `switch` returns a value and has no `default`, Java even reports missing cases.
+
+**Easy to confuse:** the structure is the same as in Strategy. With Strategy, someone outside picks the object, and it usually stays. With State, the states replace *each other* as things happen.

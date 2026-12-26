@@ -1,0 +1,15 @@
+{
+  "boxes": [
+    { "id": "book", "col": 0, "row": 0, "title": "LibraryBook", "lines": ["state: BookState"] },
+    { "id": "state", "col": 1, "row": 0, "kind": "interface", "title": "BookState", "lines": ["borrow(title)", "giveBack(title)", "reserve(title)"] },
+    { "id": "available", "col": 0, "row": 1, "title": "Available" },
+    { "id": "borrowed", "col": 1, "row": 1, "title": "Borrowed" },
+    { "id": "reserved", "col": 2, "row": 1, "title": "Reserved" }
+  ],
+  "arrows": [
+    { "from": "book", "to": "state", "type": "uses" },
+    { "from": "available", "to": "state", "type": "implements" },
+    { "from": "borrowed", "to": "state", "type": "implements" },
+    { "from": "reserved", "to": "state", "type": "implements" }
+  ]
+}
