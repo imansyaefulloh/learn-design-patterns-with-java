@@ -9,17 +9,19 @@ class TrackSensor {
 }
 
 class Gate {
-    private WarningLights lights;
+    private Motor motor;
     private TrainSignal signal;
 
     void close() {
-        System.out.println("Gate closed");
+        motor.lower();
+    }
+
+    void onFullyClosed() {
         signal.showGreen();
     }
 
-    void open() {
+    void onBlockedByCar() {
         signal.showRed();
-        System.out.println("Gate open");
-        lights.turnOff();
+        motor.raise();
     }
 }
