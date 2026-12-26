@@ -47,6 +47,11 @@
   --logo-part: #f0912b;
   --danger-on-dark: #ffb4ab;
   --notice: #fff3dc;
+  --code-active: #1b2f4c;
+  --code-select: #33507a;
+  --code-gutter: #8b9db5;
+  --code-cursor: #ffb454;
+  --code-keyword: #ffb454;
   --code-type: #8fd0ff;
   --code-string: #a5dba0;
   --code-number: #f2a6c0;
@@ -77,6 +82,62 @@
   --structural: #a9a0ff;
   --behavioral: #f59a5b;
   --notice: #3b2d12;
+}
+
+/* Color schemes that visitors can choose for code, based on the well-known ones. Some colors are
+   lighter than the originals, so all text is easy to read. codeScheme.test.ts measures that. */
+[data-code="gruvbox"] :is(.code-area, .lesson-text pre) {
+  --editor: #282828;
+  --editor-deep: #1d2021;
+  --editor-line: #504945;
+  --editor-mark: #3c3836;
+  --on-dark: #ebdbb2;
+  --on-dark-muted: #c5b69a;
+  --code-active: #32302f;
+  --code-select: #5a524c;
+  --code-gutter: #a89984;
+  --code-cursor: #fe8019;
+  --code-keyword: #ff7a66;
+  --code-type: #fabd2f;
+  --code-string: #b8bb26;
+  --code-number: #e09bb0;
+  --code-comment: #b3a48e;
+}
+
+[data-code="monokai"] :is(.code-area, .lesson-text pre) {
+  --editor: #272822;
+  --editor-deep: #1e1f1c;
+  --editor-line: #4b4a40;
+  --editor-mark: #3e3d32;
+  --on-dark: #f8f8f2;
+  --on-dark-muted: #c5c3b0;
+  --code-active: #32332b;
+  --code-select: #55543f;
+  --code-gutter: #a19e8a;
+  --code-cursor: #f8f8f0;
+  --code-keyword: #ff85ab;
+  --code-type: #66d9ef;
+  --code-string: #e6db74;
+  --code-number: #c5a3ff;
+  --code-comment: #b0ab90;
+}
+
+[data-code="dracula"] :is(.code-area, .lesson-text pre) {
+  --editor: #282a36;
+  --editor-deep: #1e1f29;
+  --editor-line: #44475a;
+  --editor-mark: #3a3d4f;
+  --on-dark: #f8f8f2;
+  --on-dark-muted: #c3c7dc;
+  --code-active: #313443;
+  --code-select: #4f5370;
+  --code-gutter: #9ba3c7;
+  --code-cursor: #ff79c6;
+  --code-keyword: #ff82ca;
+  --code-type: #8be9fd;
+  --code-string: #f1fa8c;
+  --code-number: #cfb0fb;
+  --code-comment: #a9b4da;
 }
 
 @theme inline {
@@ -118,6 +179,7 @@
   --color-amber: var(--amber);
   --color-danger-on-dark: var(--danger-on-dark);
   --color-notice: var(--notice);
+  --color-code-keyword: var(--code-keyword);
   --color-code-type: var(--code-type);
   --color-code-string: var(--code-string);
   --color-code-number: var(--code-number);
@@ -211,6 +273,6 @@
   .lesson-text ol > li::marker { color: var(--foreground); font-weight: 700; }
   .lesson-text code { border-radius: 4px; background: var(--muted); padding: 0.1em 0.3em; font-family: var(--font-mono); font-size: 0.86em; }
   .lesson-text :not(pre) > code { overflow-wrap: anywhere; }
-  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: var(--radius); background: var(--editor); padding: 1rem 1.25rem; color: #e3ebf5; }
+  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: var(--radius); background: var(--editor); padding: 1rem 1.25rem; color: var(--on-dark); }
   .lesson-text pre code { background: none; padding: 0; }
 }

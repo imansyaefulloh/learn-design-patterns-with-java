@@ -53,7 +53,7 @@ export function PracticePage() {
             role="region"
             aria-label="Java code"
             tabIndex={0}
-            className="overflow-x-auto rounded-lg bg-editor p-5 text-[13px] leading-[1.6] text-on-dark dark-area"
+            className="code-area overflow-x-auto rounded-lg bg-editor p-5 text-[13px] leading-[1.6] text-on-dark dark-area"
           >
             <pre className="font-mono"><JavaCode code={question.code} /></pre>
           </div>

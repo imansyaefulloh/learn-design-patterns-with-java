@@ -35,7 +35,7 @@ export function NarrowLayout({ title, explanation, code, actions, output }: Prop
   return (
     <div data-pane={pane} className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
       <div ref={text} className={pane === "read" ? "" : "hidden"}>{explanation}</div>
-      <div className={pane === "code" ? "flex min-h-0 flex-1 flex-col overflow-y-auto bg-editor-deep" : "hidden"}>
+      <div className={pane === "code" ? "code-area flex min-h-0 flex-1 flex-col overflow-y-auto bg-editor-deep" : "hidden"}>
         {/* The visible heading is in the hidden half. */}
         {pane === "code" && <h1 className="sr-only">{title}: code</h1>}
         <div className="min-h-64 flex-[3]">{code}</div>

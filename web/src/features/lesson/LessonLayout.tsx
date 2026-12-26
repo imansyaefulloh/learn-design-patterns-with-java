@@ -36,9 +36,9 @@ export function LessonLayout({ title, explanation, code, actions, output, wideCo
           {explanation}
         </div>
       </Panel>
-      <Separator aria-label="Resize explanation" disabled={wideCode} className="w-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
+      <Separator aria-label="Resize explanation" disabled={wideCode} className="code-area w-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
       <Panel id="workspace" minSize="35%">
-        <div className={wideCode ? "absolute inset-0 z-20" : "h-full"}>
+        <div className={wideCode ? "code-area absolute inset-0 z-20" : "code-area h-full"}>
           <Group
             orientation="vertical"
             defaultLayout={sizes.rows}
