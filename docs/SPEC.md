@@ -62,6 +62,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 └──────────────────┴──────────────────────────────────┘
 ```
 
+- The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
+- The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
 - Ctrl/Cmd+Enter runs the code. Run is disabled while a run is in progress.

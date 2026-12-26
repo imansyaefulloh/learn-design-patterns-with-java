@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PatternGlyph } from "@/components/PatternGlyph";
-import { JavaCode } from "./JavaCode";
+import { JavaCode } from "@/components/JavaCode";
 
 const steps: { title: string; text: string; picture: ReactNode }[] = [
   {

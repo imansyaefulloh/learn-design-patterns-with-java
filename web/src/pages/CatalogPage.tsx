@@ -1,7 +1,7 @@
 import type { LessonStatus } from "@/components/PatternCard";
 import { Hero } from "@/features/landing/Hero";
 import { LessonSteps } from "@/features/landing/LessonSteps";
-import { nextLesson } from "@/features/landing/nextLesson";
+import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
 import { Questions } from "@/features/landing/Questions";
 import { availableSlugs } from "@/features/lesson/lessons";
@@ -28,7 +28,7 @@ export function CatalogPage() {
         <PatternLibrary statusOf={statusOf} />
         <Questions />
       </main>
-      <footer className="bg-editor-deep text-on-dark-muted [--ring:#7ab8ff]">
+      <footer className="bg-editor-deep text-on-dark-muted dark-area">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-3 px-6 py-8 text-sm">
           <p>Learn Design Patterns with Java. Free to use, with public source code.</p>
           <nav aria-label="Footer" className="flex gap-6">

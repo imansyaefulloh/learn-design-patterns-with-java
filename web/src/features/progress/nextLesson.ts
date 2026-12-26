@@ -18,3 +18,11 @@ export function nextLesson(available: ReadonlySet<string>): NextLesson | undefin
   if (!pattern) return undefined;
   return { reason: patterns.some(({ slug }) => isDone(slug)) ? "next" : "start", pattern };
 }
+
+/** The next unfinished lesson after this one, starting again from the top if needed. */
+export function lessonAfter(slug: string, available: ReadonlySet<string>): Pattern | undefined {
+  const index = patterns.findIndex((pattern) => pattern.slug === slug);
+  return [...patterns.slice(index + 1), ...patterns.slice(0, index)].find(
+    (pattern) => available.has(pattern.slug) && !isDone(pattern.slug),
+  );
+}

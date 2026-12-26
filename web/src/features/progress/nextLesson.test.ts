@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { writeProgress } from "@/features/progress/progressStore";
-import { nextLesson } from "./nextLesson";
+import { lessonAfter, nextLesson } from "./nextLesson";
 
 const files = [{ name: "Main.java", content: "" }];
 const started = (updatedAt: string) => ({ files, done: false, version: 1, updatedAt });
@@ -31,5 +31,22 @@ describe("nextLesson", () => {
   it("has nothing left when every lesson is done", () => {
     for (const slug of available) writeProgress(slug, done);
     expect(nextLesson(available)).toBeUndefined();
+  });
+});
+
+describe("lessonAfter", () => {
+  it("offers the next unfinished lesson in the catalog's order", () => {
+    writeProgress("builder", done);
+    expect(lessonAfter("factory-method", available)?.slug).toBe("strategy");
+  });
+
+  it("starts again from the top after the last lesson", () => {
+    expect(lessonAfter("strategy", available)?.slug).toBe("factory-method");
+  });
+
+  it("has nothing to offer when every other lesson is done", () => {
+    writeProgress("builder", done);
+    writeProgress("factory-method", done);
+    expect(lessonAfter("strategy", available)).toBeUndefined();
   });
 });

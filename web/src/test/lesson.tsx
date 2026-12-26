@@ -1,10 +1,23 @@
+import type { ElementType } from "react";
 import type { Lesson } from "@/features/lesson/lessons";
 
 /** A tiny lesson for component tests. */
 export const sampleLesson: Lesson = {
   slug: "strategy",
   version: 1,
-  Explanation: () => <h2>Problem</h2>,
+  // Like a compiled MDX file, it uses the components it is given.
+  Explanation: ({ components = {} }) => {
+    const { h2: H2 = "h2", pre: Pre = "pre" } = components as { h2?: ElementType; pre?: ElementType };
+    return (
+      <>
+        <H2>Problem</H2>
+        <H2>Your task</H2>
+        <Pre>
+          <code className="language-java">{"int a = 1;\n"}</code>
+        </Pre>
+      </>
+    );
+  },
   diagramUrl: "data:image/svg+xml,",
   starter: [
     { name: "Main.java", content: "// my main" },

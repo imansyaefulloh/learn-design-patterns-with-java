@@ -6,6 +6,9 @@ import { runCode, RunError, type RunResult } from "@/lib/runApi";
 import { readProgress, writeProgress } from "@/features/progress/progressStore";
 import { sampleLesson } from "@/test/lesson";
 import { LessonView } from "./LessonView";
+import { findPattern, patterns, type Pattern } from "./patterns";
+
+const strategy = findPattern("strategy") as Pattern;
 
 // jsdom can't lay out CodeMirror, so a plain text box stands in for it. Playwright covers the real editor.
 vi.mock("./CodeEditor", () => ({
@@ -27,7 +30,7 @@ const success: RunResult = { status: "SUCCESS", stdout: "hi\n", stderr: "", exit
 const run = vi.mocked(runCode);
 const user = userEvent.setup();
 const editor = () => screen.getByRole("textbox");
-const show = () => render(<MemoryRouter><LessonView lesson={sampleLesson} title="Strategy" /></MemoryRouter>);
+const show = () => render(<MemoryRouter><LessonView lesson={sampleLesson} pattern={strategy} /></MemoryRouter>);
 
 beforeEach(() => run.mockResolvedValue(success));
 afterEach(() => run.mockReset());
@@ -39,6 +42,27 @@ describe("LessonView", () => {
     expect(editor()).toHaveValue("// my main");
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
     expect(screen.getByRole("region", { name: "Output" })).toBeVisible();
+  });
+
+  it("introduces the pattern", () => {
+    show();
+    expect(screen.getByRole("heading", { level: 1, name: "Strategy" })).toBeVisible();
+    expect(screen.getByText("Behavioral")).toBeVisible();
+    expect(screen.getByText(strategy.summary)).toBeVisible();
+  });
+
+  it("jumps to a section and marks it as current", async () => {
+    show();
+    const task = screen.getByRole("link", { name: "Your task" });
+    await user.click(task);
+    expect(screen.getByRole("heading", { name: "Your task" })).toHaveFocus();
+    expect(task).toHaveAttribute("aria-current", "location");
+  });
+
+  it("links to the lessons before and after", () => {
+    show();
+    expect(screen.getByRole("link", { name: "Previous lesson: Proxy" })).toHaveAttribute("href", "/patterns/proxy");
+    expect(screen.getByRole("link", { name: "Next lesson: Observer" })).toHaveAttribute("href", "/patterns/observer");
   });
 
   it("keeps each file's edits when switching files", async () => {
@@ -192,6 +216,22 @@ describe("LessonView", () => {
       expect(editor()).toHaveValue("// my main");
       expect(screen.queryByText(/lesson has been updated/i)).not.toBeInTheDocument();
     });
+  });
+
+  it("suggests where to go once the lesson is done", async () => {
+    show();
+    expect(screen.queryByRole("link", { name: /^continue with/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mark as done" }));
+    expect(screen.getByRole("link", { name: /^continue with observer/i })).toHaveAttribute("href", "/patterns/observer");
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("link", { name: /^continue with/i })).not.toBeInTheDocument();
+  });
+
+  it("celebrates the last lesson", async () => {
+    for (const { slug } of patterns) writeProgress(slug, { files: null, done: slug !== "strategy", version: 1, updatedAt: "" });
+    show();
+    await user.click(screen.getByRole("button", { name: "Mark as done" }));
+    expect(screen.getByText(/that was the last one/i)).toBeVisible();
   });
 
   describe("counting finished lessons", () => {

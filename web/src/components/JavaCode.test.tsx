@@ -13,4 +13,9 @@ describe("JavaCode", () => {
     const { container } = render(<JavaCode code={'String s = "return 1";'} />);
     expect([...container.querySelectorAll("span")].map((span) => span.textContent)).toEqual(["String", '"return 1"']);
   });
+
+  it("colors the keywords that lessons use", () => {
+    const { container } = render(<JavaCode code="case for return switch" />);
+    expect(container.querySelectorAll("span")).toHaveLength(4);
+  });
 });
