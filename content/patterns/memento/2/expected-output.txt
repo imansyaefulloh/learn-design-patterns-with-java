@@ -1,0 +1,6 @@
+Hero at the bridge, health 100, keys []
+(Checkpoint)
+Hero at the cave, health 100, keys []
+Hero at the cave, health 100, keys [cave key]
+The hero falls! Back to the checkpoint.
+Hero at the bridge, health 100, keys []

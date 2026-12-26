@@ -1,0 +1,30 @@
+export const version = 1;
+
+## Problem
+
+A greenhouse has two thermometers. The new `DigitalThermometer` implements `Thermometer` and answers in Celsius. The old one, `WallThermometer`, is a class from a supplier. It answers in Fahrenheit, and in *tenths* of a degree: 716 means 71.6 °F.
+
+`Greenhouse` has to know both. It does the conversion itself, right in the middle of the decision about the window. A second old thermometer needs a second copy of that formula.
+
+## How the pattern fits
+
+- The **target** is the interface `Thermometer`, which `Greenhouse` would like to use for everything.
+- The **adaptee** is `WallThermometer`. You can't change it.
+- The **adapter** is a new class, `WallThermometerAdapter`. It translates the *unit*, not only the method name.
+
+## Your task
+
+1. Create `WallThermometerAdapter`, which implements `Thermometer` and holds a `WallThermometer`.
+2. Move the conversion there. The formula is `(fahrenheit - 32) * 5 / 9`.
+3. Give `Greenhouse` a `List<Thermometer>` and a single loop.
+4. In `Main`, wrap the old thermometer before you pass it on.
+
+**Go further:** a colleague buys a thermometer that answers in Kelvin, through a method `double kelvin()`. Connect it without opening `Greenhouse`.
+
+## What changed
+
+- **Inside the greenhouse, everything is Celsius.** Units are converted once, at the border.
+- **The formula has one home,** and you can test it alone.
+- **`Greenhouse` treats all thermometers alike.** It doesn't know that one of them is old.
+
+The delivery adapter dealt with awkward text. This one looks easier, but unit mistakes are more dangerous: 71.6 is a perfectly good number, just not a Celsius temperature. Names such as `celsius()` help to make them visible.

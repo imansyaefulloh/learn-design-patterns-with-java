@@ -8,7 +8,7 @@ const SAVE_DELAY_MS = 400;
 /** The learner's own copy of a lesson's files, saved in the browser. */
 export function useWorkspace(lesson: Lesson) {
   const [progress, setProgress] = useState<Progress>(() => {
-    const saved = readProgress(lesson.slug);
+    const saved = readProgress(lesson.id);
     if (saved?.files) return saved;
     return { files: null, done: saved?.done ?? false, counted: saved?.counted, version: lesson.version, updatedAt: "" };
   });
@@ -19,7 +19,7 @@ export function useWorkspace(lesson: Lesson) {
   const save = useEffectEvent(() => {
     if (!unsaved.current) return;
     unsaved.current = false;
-    setCanSave(writeProgress(lesson.slug, { ...progress, updatedAt: new Date().toISOString() }));
+    setCanSave(writeProgress(lesson.id, { ...progress, updatedAt: new Date().toISOString() }));
   });
 
   useEffect(() => {
@@ -63,7 +63,8 @@ export function useWorkspace(lesson: Lesson) {
     reset: () => update({ files: null, version: lesson.version }),
     keepCode: () => update({ version: lesson.version }),
     toggleDone: () => {
-      if (!progress.done && !progress.counted) countLesson(lesson.slug);
+      // Totals are per pattern, so extra examples stay out of them.
+      if (!progress.done && !progress.counted && lesson.id === lesson.slug) countLesson(lesson.slug);
       update({ done: !progress.done, counted: true });
     },
   };

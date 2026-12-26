@@ -1,0 +1,4 @@
+Runa: attack 3, defense 2
+Runa + sword: attack 8, defense 2
+Runa + sword + shield: attack 7, defense 6
+Runa + sword + shield + ring: attack 14, defense 6

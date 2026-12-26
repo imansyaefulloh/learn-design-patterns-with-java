@@ -1,0 +1,12 @@
+== Members ==
+Adults: 120
+Children: 45
+Members;Value
+Adults;120
+Children;45
+== Money ==
+Fees: 8400
+Rent: 3100
+Money;Value
+Fees;8400
+Rent;3100

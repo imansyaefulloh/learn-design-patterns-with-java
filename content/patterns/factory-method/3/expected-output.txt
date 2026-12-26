@@ -1,0 +1,10 @@
+Running week
+  Monday: easy run, 30 min
+  Wednesday: sprints, 25 min
+  Saturday: long run, 70 min
+  Total: 125 min
+Strength week
+  Monday: legs, 45 min
+  Wednesday: back, 40 min
+  Saturday: full body, 60 min
+  Total: 145 min

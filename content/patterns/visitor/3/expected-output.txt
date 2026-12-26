@@ -1,0 +1,9 @@
+Fridge[kwhPerYear=200]
+  Cost per year: $60
+  Advice: replace it with a newer one
+Lamp[watts=60, hoursPerDay=5]
+  Cost per year: $32
+  Advice: use an LED instead
+SolarPanel[kwhPerYear=900]
+  Cost per year: $-270
+  Advice: clean it twice a year

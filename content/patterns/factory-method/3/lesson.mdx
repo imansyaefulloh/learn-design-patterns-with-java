@@ -1,0 +1,32 @@
+export const version = 1;
+
+## Problem
+
+`WeekPlanner` prints a training week: a workout on three days, and the total time at the end. There's a plan for runners and one for people who lift weights.
+
+Both the kind of plan *and* the day decide which workout is created, so the class has a `switch` inside an `if`. Swimmers would add a third block of the same shape, and the loop that prints the week would sink even deeper.
+
+## How the pattern fits
+
+Backup jobs created one object per run. Here, a new one is needed for *every day*, so the factory method takes a parameter.
+
+- The **product** is the record `Workout`. It doesn't have to be an interface: the subclasses return the same type with different contents.
+- The **creator** is `WeekPlanner`, with an abstract `workoutFor(String day)`.
+- The **concrete creators** are `RunningPlanner` and `StrengthPlanner`.
+
+## Your task
+
+1. Make `WeekPlanner` abstract, and add `protected abstract Workout workoutFor(String day);`.
+2. Let `print` call it once per day. Remove the `sport` field.
+3. Move each `switch` into a subclass: `RunningPlanner` and `StrengthPlanner`.
+4. Give `WeekPlanner` a constructor for the title, and let each subclass call it with its own.
+
+**Go further:** add a `BeginnerPlanner` that extends `RunningPlanner` and halves the minutes of every workout. How much code does it need?
+
+## What changed
+
+- **One `switch` per class.** Each planner answers one question: what do we do on this day?
+- **The week is printed in one place.** A change to the layout reaches every sport.
+- **The parameter keeps it flexible.** The planner asks again each day, and doesn't care how the answer is found.
+
+The cost is a class per sport. If the plans only differ in *data*, a `Map<String, Workout>` passed to one ordinary class does the job with less code. The factory method pays off once creating a workout takes logic, such as a longer run every fourth week.

@@ -1,0 +1,10 @@
+[Reminder] Dear Mr. Weber,
+  We haven't received your payment yet.
+  You can pay by card or bank transfer.
+  Please call us if you need more time.
+[Reminder] Dear Ms. Okoye,
+  We haven't received your payment yet.
+  You can pay by card or bank transfer.
+[Welcome] Dear Ms. Lind,
+  It's great to have you with us.
+  Your member card arrives next week.

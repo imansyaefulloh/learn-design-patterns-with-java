@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+A smart home has scenes. "Evening" dims the lamp, closes the blinds and turns on quiet music, all with one button.
+
+`SceneButtons` has a method for each scene, written in code. Residents would like to build their own scenes, but they can't write Java. And switching a scene *off* means doing the opposite of everything, so each scene needs a second method that has to match the first. Look closely at `eveningOff`: the blinds stay closed. Someone added them to only one of the two.
+
+## How the pattern fits
+
+- The **command** is a new interface, `Action`, with `run()` and `undo()`.
+- The **concrete commands** are `DimLamp`, `CloseBlinds` and `PlayMusic`.
+- The **macro command** is `Scene`: a command that contains other commands. It runs them in order, and undoes them in reverse.
+
+A scene is an `Action` itself, so a scene may contain another scene. If that reminds you of Composite, you're right. The two patterns work well together.
+
+## Your task
+
+1. Create `Action`, and a class for each of the three things a scene can do. `DimLamp` has to remember the brightness it found.
+2. Create `Scene`, which implements `Action` and holds a `List<Action>`.
+3. In `undo()`, go through the list backwards.
+4. Build the evening scene in `Main`, and run and undo it. Then delete `SceneButtons`.
+
+**Go further:** build a "Movie" scene that contains the evening scene and also turns the lamp off completely. Undo it. Is the lamp as bright as in the beginning?
+
+## What changed
+
+- **Off always matches on.** Each action knows its own opposite, so the blinds open again.
+- **Scenes are lists.** A settings page could build them from a few clicks.
+- **The order takes care of itself.** Undoing backwards means that each action finds things as it left them.
+
+The output has one more line than the starter's, for the blinds.
+
+Why does `DimLamp` remember the old brightness instead of going back to 100? Because the lamp may have been at 60 before. Undo should restore what *was*, not what is usual.

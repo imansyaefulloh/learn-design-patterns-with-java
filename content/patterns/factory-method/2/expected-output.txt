@@ -1,0 +1,10 @@
+Backup to USB disk
+  copied taxes.pdf
+  copied holiday.mp4
+  copied letters.zip
+  3 of 3 saved
+Backup to cloud account family
+  uploaded taxes.pdf
+  no room for holiday.mp4
+  uploaded letters.zip
+  2 of 3 saved

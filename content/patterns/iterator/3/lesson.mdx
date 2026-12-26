@@ -1,0 +1,36 @@
+export const version = 1;
+
+## Problem
+
+A calendar has dates that repeat, such as a choir practice every 14 days. `Calendar` answers two questions: what are the next three dates, and what is the first one after the holidays?
+
+A practice has no end date, so `Repeating` can't return "all dates". Instead, it creates a list of 100, just in case. Run the code. The two questions together calculated 200 dates, to print four. And one day, somebody will need date number 101.
+
+## How the pattern fits
+
+An iterator calculates the next element only when somebody asks. So it can describe a sequence that **never ends**.
+
+- The **iterable collection** is `Repeating`: a first date and a number of days between dates.
+- The **iterator** remembers only one date, the next one. `hasNext()` always returns `true`.
+- The **client** decides when to stop.
+
+## Your task
+
+1. Let `Repeating` implement `Iterable<LocalDate>`, and delete `dates()`.
+2. In the iterator, `next()` returns the current date and moves on by `days`.
+3. In `Calendar`, use `for` loops with a `return` or a counter that ends them.
+4. Compare the number of calculated dates in the output.
+
+**Go further:** add an optional last date to `Repeating`. Now `hasNext()` has a real job. Did `Calendar` have to change?
+
+## What changed
+
+- **Only what's needed is calculated.** The number 100, which nobody could explain, is gone.
+- **Questions far in the future work,** because there's no last element.
+- **The memory needed is one date,** however far you go.
+
+The last line of the output shows the difference.
+
+Be careful with an iterable that never ends. A loop without an exit runs forever, and so does collecting everything into a list. Mention it in the comment of the class.
+
+Java's streams offer the same idea: `Stream.iterate(first, date -> date.plusDays(14)).limit(3)`.

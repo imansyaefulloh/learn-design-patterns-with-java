@@ -11,7 +11,7 @@ export function App() {
     <Suspense fallback={<p className="p-6 text-muted-foreground">Loading…</p>}>
       <Routes>
         <Route path="/" element={<CatalogPage />} />
-        <Route path="/patterns/:slug" element={<LessonPage />} />
+        <Route path="/patterns/:slug/:example?" element={<LessonPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

@@ -1,0 +1,36 @@
+export const version = 1;
+
+## Problem
+
+Friends share the cost of an evening. Sometimes everyone pays the same, and sometimes everyone pays for what they ordered.
+
+`Bill` decides with a `boolean` called `equally`. Run the code and add up the first three shares: 33.33 three times is 99.99, but the bill was 100.00. One cent is missing. The fix belongs to only *one* way of splitting, but you have to make it in the middle of a method that contains both.
+
+And what does `true` mean in `print(true)`?
+
+## How the pattern fits
+
+- The **strategy** is a new interface, `Split`. It turns the list of orders into a list of shares.
+- The **concrete strategies** are `EqualSplit` and `SplitByOrder`.
+- The **context** is `Bill`. It prints the shares, however they were calculated.
+
+Unlike an order for sorting, a split has a rule that you can get wrong: **the shares must add up to the total**. That makes it worth a class with a name and a test.
+
+## Your task
+
+1. Create `Split` with `List<Integer> shares(List<Order> orders)`. All amounts are in cents.
+2. Write `SplitByOrder` and `EqualSplit`. In `EqualSplit`, give the leftover cents to the first people, one each.
+3. Replace the `boolean` parameter of `print` with a `Split`.
+4. Check that the equal shares now add up to 100.00.
+
+**Go further:** Kim has a birthday and pays nothing. Write a `BirthdaySplit` that takes a name and another `Split`, and shares Kim's part among the rest.
+
+## What changed
+
+- **The missing cent is found.** The fix is in `EqualSplit`, and the other way of splitting wasn't touched.
+- **The call explains itself.** Compare `print(true)` with `print(new EqualSplit())`.
+- **Each split can be tested alone,** without reading printed text.
+
+The first share is now 33.34, so the output differs from the starter's.
+
+A `boolean` parameter that selects between two behaviors is a common sign that a strategy is hiding. For two tiny behaviors, two methods with good names would do as well. The strategy wins when there will be more, or when somebody else makes the choice.

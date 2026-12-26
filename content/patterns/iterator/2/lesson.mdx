@@ -1,0 +1,33 @@
+export const version = 1;
+
+## Problem
+
+A theater stores its seats as a table: rows, and seats within a row. Some places in the table are `null`, because pillars stand there.
+
+`BoxOffice` counts the free seats and finds the best one. Both methods need two nested loops and a check for `null`. The check is easy to forget, and then the program crashes, but only in theaters with pillars.
+
+`seats()` also hands out the table itself. Any caller could overwrite a seat.
+
+## How the pattern fits
+
+- The **iterable collection** is `Theater`. It implements `Iterable<Seat>`.
+- The **iterator** walks through the rows and skips the pillars. Whoever uses it never sees a `null`.
+- The **client** is `BoxOffice`, with a plain `for` loop.
+
+The bank's iterator hid *where* the data came from. This one hides its *shape*, and the gaps in it.
+
+## Your task
+
+1. Let `Theater` implement `Iterable<Seat>`, and delete `seats()`.
+2. Write the iterator. It needs a row and a column. The hard part is finding the next real seat: put that into a small method, and call it at the start and after each seat.
+3. Simplify both methods in `BoxOffice` to one loop each.
+
+**Go further:** the best seats are in the middle. Add a second way to walk through the theater, `fromTheMiddle()`, which also returns an `Iterable<Seat>`.
+
+## What changed
+
+- **Pillars are handled once.** No caller can forget them.
+- **The table is private again.** Tomorrow it could become a list, and `BoxOffice` wouldn't notice.
+- **One collection can offer several walks,** as the **Go further** task shows.
+
+Writing an iterator by hand is good practice, but often there's a shorter way. Here, `Theater` could copy all real seats into a list once and return `list.iterator()`. For a few hundred seats that's perfectly fine.

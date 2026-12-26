@@ -1,0 +1,6 @@
+Seat: {Aunt Rosa=1}
+Seat: {Aunt Rosa=1, Uncle Finn=1}
+Seat: {Aunt Rosa=1, Uncle Finn=3}
+Undo: {Aunt Rosa=1, Uncle Finn=1}
+Undo: {Aunt Rosa=1}
+Redo: {Aunt Rosa=1, Uncle Finn=1}

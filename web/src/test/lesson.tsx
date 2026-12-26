@@ -3,6 +3,7 @@ import type { Lesson } from "@/features/lesson/lessons";
 
 /** A tiny lesson for component tests. */
 export const sampleLesson: Lesson = {
+  id: "strategy",
   slug: "strategy",
   version: 1,
   // Like a compiled MDX file, it uses the components it is given.

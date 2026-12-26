@@ -1,0 +1,35 @@
+export const version = 1;
+
+## Problem
+
+Someone plans the tables for a wedding, and moves guests around until everybody is happy. The planner has an undo button.
+
+`Planner` can undo exactly one step, because it remembers only the last move. Run the code. The second undo does nothing, and there's no redo at all: once undone, a good idea is lost.
+
+## How the pattern fits
+
+- The **originator** is `SeatingPlan`, with `save()` and `restore(…)`.
+- The **memento** is the record `Snapshot`, with an unmodifiable copy of the map.
+- The **caretaker** is a new class, `History`. It keeps **two stacks**: one for undo, one for redo.
+
+An undo takes a snapshot from the first stack and puts the *current* state on the second. A redo does the opposite. A new move clears the redo stack, because the future it belonged to no longer exists.
+
+## Your task
+
+1. Create `Snapshot` and give `SeatingPlan` the methods `save` and `restore`.
+2. Create `History` with two `Deque<Snapshot>`.
+3. Write `remember(Snapshot)`, which is called before each move, and clears the redo stack.
+4. Write `Snapshot undo(Snapshot current)` and `Snapshot redo(Snapshot current)`. If there's nothing to go back to, return `current`.
+5. Use it in `Planner`, and add a `redo()` method. Extend `Main` with one redo at the end.
+
+**Go further:** limit the history to 50 steps. Which end of the stack do you remove from?
+
+## What changed
+
+- **Undo goes back as far as you like,** and redo brings it back.
+- **`Planner` doesn't understand moves anymore.** It works the same if you add "remove guest" or "swap two tables".
+- **`History` knows nothing about weddings.** It could serve a drawing program.
+
+The output is longer than the starter's, because both undos work and there's a redo.
+
+You could also solve this with Command, where each move knows its own opposite. Snapshots are simpler and hard to get wrong, but they store everything each time. For a list of guests that's nothing. For a large photo, commands need far less memory.

@@ -1,0 +1,4 @@
+Day ticket, adult: $6.50
+Day ticket, student: $3.25
+Ten visits, adult: $50.00
+Ten visits, student: $25.00

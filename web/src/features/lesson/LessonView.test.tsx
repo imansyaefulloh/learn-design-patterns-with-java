@@ -1,9 +1,9 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCode, RunError, type RunResult } from "@/lib/runApi";
-import { readProgress, writeProgress } from "@/features/progress/progressStore";
+import { isDone, readProgress, writeProgress } from "@/features/progress/progressStore";
 import { sampleLesson } from "@/test/lesson";
 import { LessonView } from "./LessonView";
 import { findPattern, patterns, type Pattern } from "./patterns";
@@ -30,7 +30,9 @@ const success: RunResult = { status: "SUCCESS", stdout: "hi\n", stderr: "", exit
 const run = vi.mocked(runCode);
 const user = userEvent.setup();
 const editor = () => screen.getByRole("textbox");
-const show = () => render(<MemoryRouter><LessonView lesson={sampleLesson} pattern={strategy} /></MemoryRouter>);
+const show = (lesson = sampleLesson) =>
+  render(<MemoryRouter><LessonView lesson={lesson} pattern={strategy} /></MemoryRouter>);
+const secondExample = { ...sampleLesson, id: "strategy/2", diagramUrl: undefined };
 
 beforeEach(() => run.mockResolvedValue(success));
 afterEach(() => run.mockReset());
@@ -234,6 +236,66 @@ describe("LessonView", () => {
     expect(screen.getByText(/that was the last one/i)).toBeVisible();
   });
 
+  describe("examples", () => {
+    const examples = () => within(screen.getByRole("navigation", { name: "Examples" }));
+
+    it("links to all three and marks the open one", () => {
+      show(secondExample);
+      expect(examples().getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+        "/patterns/strategy", "/patterns/strategy/2", "/patterns/strategy/3",
+      ]);
+      expect(examples().getByRole("link", { name: /restaurant ranking/i })).toHaveAttribute("aria-current", "page");
+      expect(examples().getByRole("link", { name: /shipping prices/i })).not.toHaveAttribute("aria-current");
+    });
+
+    it("saves the code of each example separately", async () => {
+      const { unmount } = show();
+      await user.type(editor(), " first");
+      unmount();
+      const second = show(secondExample);
+      expect(editor()).toHaveValue("// my main");
+      await user.type(editor(), " second");
+      second.unmount();
+      show();
+      expect(editor()).toHaveValue("// my main first");
+      expect(readProgress("strategy/2")?.files?.[0]?.content).toBe("// my main second");
+    });
+
+    it("shows a finished example at once, and leaves the pattern itself unfinished", async () => {
+      show(secondExample);
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(examples().getByRole("link", { name: /done.*restaurant ranking/i })).toBeVisible();
+      expect(examples().getAllByRole("link", { name: /done/i })).toHaveLength(1);
+      expect(isDone("strategy")).toBe(false);
+    });
+
+    it("suggests the next unfinished example, until none is left", async () => {
+      writeProgress("strategy/2", { files: null, done: true, version: 1, updatedAt: "" });
+      const { unmount } = show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(screen.getByRole("link", { name: /^try another example/i })).toHaveAttribute("href", "/patterns/strategy/3");
+      unmount();
+      writeProgress("strategy/3", { files: null, done: true, version: 1, updatedAt: "" });
+      show();
+      expect(screen.queryByRole("link", { name: /^try another example/i })).not.toBeInTheDocument();
+    });
+
+    it("doesn't claim that everything is finished while this pattern's lesson isn't", async () => {
+      for (const { slug } of patterns) writeProgress(slug, { files: null, done: slug !== "strategy", version: 1, updatedAt: "" });
+      show(secondExample);
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(screen.queryByText(/that was the last one/i)).not.toBeInTheDocument();
+    });
+
+    it("links only to the sections an extra example has", () => {
+      show(secondExample);
+      const sections = within(screen.getByRole("navigation", { name: "Lesson sections" }));
+      expect(sections.getAllByRole("link").map((link) => link.textContent)).toEqual([
+        "Problem", "How it fits", "Your task", "What changed",
+      ]);
+    });
+  });
+
   describe("counting finished lessons", () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
     beforeEach(() => vi.stubGlobal("fetch", fetchMock));
@@ -259,6 +321,12 @@ describe("LessonView", () => {
       await user.click(screen.getByRole("button", { name: "Mark as done" }));
       expect(screen.getByRole("button", { name: "Done" })).toBeVisible();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("counts only the pattern's own lesson, not the extra examples", async () => {
+      show(secondExample);
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("asks for feedback once the lesson is done", async () => {

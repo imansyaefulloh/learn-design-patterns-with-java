@@ -8,30 +8,34 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
+/** Every pattern has its own lesson, plus extra examples in the folders 2 and 3. */
+const EXTRA_EXAMPLES = ["2", "3"];
+
 const SECTIONS = ["Problem", "Pattern idea", "Your task", "What changed", "When to use it, and when not to"];
+const EXTRA_SECTIONS = ["Problem", "How the pattern fits", "Your task", "What changed"];
 const FILE_NAME = /^[A-Z][A-Za-z0-9_]{0,94}\.java$/;
 const MAX_FILES = 20;
 const MAX_BYTES = 64 * 1024;
 
 /** Returns one message per problem, or an empty list if the lesson is fine. */
-export async function checkLesson(folder: string): Promise<string[]> {
-  const name = basename(folder);
-  const missing = ["lesson.mdx", "diagram.svg", "expected-output.txt"]
+export async function checkLesson(folder: string, name = basename(folder)): Promise<string[]> {
+  const extra = name.includes("/");
+  const missing = ["lesson.mdx", ...(extra ? [] : ["diagram.svg"]), "expected-output.txt"]
     .filter((file) => !existsSync(join(folder, file)))
     .map((file) => `${name}/${file}: file is missing`);
-  const text = missing.length === 0 || existsSync(join(folder, "lesson.mdx")) ? checkText(folder, name) : [];
+  const text = existsSync(join(folder, "lesson.mdx")) ? checkText(folder, name, extra) : [];
   const code = await Promise.all([checkCode(folder, name, "starter"), checkCode(folder, name, "solution")]);
   return [...missing, ...text, ...code.flat()];
 }
 
-function checkText(folder: string, name: string): string[] {
+function checkText(folder: string, name: string, extra: boolean): string[] {
   const text = readFileSync(join(folder, "lesson.mdx"), "utf8");
   const errors: string[] = [];
   if (!/^export const version = [1-9]\d*;$/m.test(text)) errors.push(`${name}/lesson.mdx: missing "export const version"`);
-  if (!/<Diagram\s+alt="[^"]+"/.test(text)) errors.push(`${name}/lesson.mdx: missing diagram, or it has no description`);
+  if (!extra && !/<Diagram\s+alt="[^"]+"/.test(text)) errors.push(`${name}/lesson.mdx: missing diagram, or it has no description`);
   const headings = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
   let position = 0;
-  for (const section of SECTIONS) {
+  for (const section of extra ? EXTRA_SECTIONS : SECTIONS) {
     const found = headings.indexOf(section, position);
     if (found === -1) errors.push(`${name}/lesson.mdx: missing or misplaced section "${section}"`);
     else position = found + 1;
@@ -75,14 +79,15 @@ if (import.meta.main) {
   const root = join(import.meta.dirname, "../../content/patterns");
   const chosen = process.argv.slice(2);
   const slugs = chosen.length > 0 ? chosen : readdirSync(root);
-  const waiting = [...slugs];
+  const examples = slugs.flatMap((slug) => [slug, ...EXTRA_EXAMPLES.map((number) => `${slug}/${number}`)]);
+  const waiting = [...examples];
   const errors: string[] = [];
   const worker = async () => {
-    for (let slug = waiting.shift(); slug; slug = waiting.shift()) errors.push(...(await checkLesson(join(root, slug))));
+    for (let id = waiting.shift(); id; id = waiting.shift()) errors.push(...(await checkLesson(join(root, id), id)));
   };
   await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
 
   for (const error of errors) console.error(error);
-  console.log(`${slugs.length} lessons checked, ${errors.length} problems found`);
+  console.log(`${examples.length} examples checked, ${errors.length} problems found`);
   process.exitCode = errors.length > 0 ? 1 : 0;
 }

@@ -1,0 +1,29 @@
+export const version = 1;
+
+## Problem
+
+A small game has a settings menu and a sound player. The menu changes the volume, and the player uses it.
+
+Run the code. The player turns the volume down to 20, and the music still plays at 70. `SettingsMenu` and `SoundPlayer` each create their own `Settings`, so there are two volumes in one game.
+
+## How the pattern fits
+
+- The **singleton** is `Settings`. The game has one set of settings, just as the office had one ticket roll.
+- This time, use Java's shortest form: an **enum with one value**. Java guarantees that an enum value exists exactly once, even when several threads start at the same moment.
+
+## Your task
+
+1. Change `class Settings` into `enum Settings` with the single value `INSTANCE`.
+2. In both classes, remove the `settings` field and use `Settings.INSTANCE`.
+3. Run the code. The music should now play at 20.
+
+**Go further:** do it without a singleton. Create one ordinary `Settings` object in `Main`, and pass it to both constructors. Which version would you rather test?
+
+## What changed
+
+- **There is one volume.** `new Settings()` doesn't compile for an enum, so nobody can create a second one by accident.
+- **It takes very little code.** No private constructor, no static method.
+
+The price is the usual one. The constructor of `SoundPlayer` no longer tells you that it depends on the settings, and a test that changes the volume changes it for every test after it.
+
+That's why the **Go further** version is often the better one. "The game needs only one" isn't a reason for a singleton by itself. Create one, and pass it to whoever needs it.

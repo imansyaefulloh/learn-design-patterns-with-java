@@ -1,0 +1,10 @@
+Welcome to the food tour!
+  Taste the cheese at the market
+  Try the soup at the harbor
+Goodbye, and come back soon!
+Welcome to the old town tour!
+  Climb the city wall
+  Visit the clock tower
+  Cross the stone bridge
+  Take a break
+Goodbye, and come back soon!

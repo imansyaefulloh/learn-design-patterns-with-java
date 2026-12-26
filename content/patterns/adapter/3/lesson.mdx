@@ -1,0 +1,32 @@
+export const version = 1;
+
+## Problem
+
+An office still uses `OldPhoneBook`, a class from another company. You read it by position, starting at **1**, and `entryCount()` tells you where to stop. Each entry is a line of text such as `Mina;555-0141`.
+
+`PhoneList` does two simple things with it: print everybody, and find a number. Both methods repeat the same strange loop, and both split the text. Start at 0 by mistake, and the program crashes.
+
+## How the pattern fits
+
+You don't always need an interface of your own. Java already has one for "something you can go through": `Iterable`. Whatever implements it works with the `for` loop.
+
+- The **target** is `Iterable<Contact>`, from the standard library.
+- The **adaptee** is `OldPhoneBook`.
+- The **adapter** is a new class, `PhoneBookAdapter`. It turns positions and text into a series of `Contact` objects.
+
+## Your task
+
+1. Create a record `Contact` with a name and a number.
+2. Create `PhoneBookAdapter`, which implements `Iterable<Contact>` and holds an `OldPhoneBook`.
+3. In `iterator()`, return an `Iterator` that starts at entry 1 and stops after `entryCount()`.
+4. Give `PhoneList` an `Iterable<Contact>`, and use plain `for` loops.
+
+**Go further:** pass `List.of(new Contact("Test", "1"))` to `PhoneList`. It works, because a list is an `Iterable` too. That's a very cheap way to test it.
+
+## What changed
+
+- **The strange counting is in one class.** Nobody else can start at the wrong number.
+- **`PhoneList` is about contacts,** not about semicolons.
+- **You gained more than you wrote.** Everything that accepts an `Iterable` now accepts the old phone book.
+
+Before you invent an interface for an adapter, look for one that people already know: `Iterable`, `Comparator`, `Runnable` or `Supplier`. Familiar types make your class easy to use.

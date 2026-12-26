@@ -1,0 +1,6 @@
+Lumo sensor: motion
+Lumo lamp in the kitchen: on, warm white
+Lumo sensor: motion
+Lumo lamp in the hall: on, warm white
+Nordhus sensor: somebody is here
+Nordhus lamp in the meeting room: on, 80%

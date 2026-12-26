@@ -1,0 +1,11 @@
+Open: the locker is empty
+Store: parcel stored
+Store: there is a parcel inside already
+Open: wrong code
+Open: here is your parcel
+Store: parcel stored
+Open: wrong code
+Open: wrong code
+Open: wrong code
+Open: too many attempts, please call support
+Open: the locker is blocked
