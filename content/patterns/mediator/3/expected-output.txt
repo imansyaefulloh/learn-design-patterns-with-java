@@ -1,3 +1,4 @@
 Friday: Tomas works for Ella
 Saturday: Dario works for Priya
-Sunday: nobody can work for Tomas
+Sunday: Tomas works for Ella
+Wednesday: nobody can work for Tomas
