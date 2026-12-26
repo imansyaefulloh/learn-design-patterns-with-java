@@ -1,0 +1,48 @@
+export const version = 1;
+
+## Problem
+
+A stadium shows a map with 50,000 seats. Each seat knows its row and number, and has a category that describes its color, price and view.
+
+Run the code and look at the last line: 50,000 seats, and **50,000 category objects**. But there are only three categories. Every seat in the middle carries its own identical copy of "Middle, blue, The best overview".
+
+One seat map like this is no problem for a modern computer. But a ticket shop keeps many events in memory at once, for thousands of visitors. Then it matters that half of all those objects are duplicates.
+
+## Pattern idea
+
+**Flyweight** saves memory by *sharing* the parts that many objects have in common. To find them, sort the fields into two groups:
+
+- **Different for each object:** the row and the number. This is called *extrinsic* state, and stays outside the shared object.
+- **The same for many objects:** name, price, color and description. This is the *intrinsic* state, and moves into a shared object.
+
+<Diagram alt="Two seats in row 1 share a single Front category object. A seat in row 11 uses the shared Middle category object." />
+
+- The **flyweight** is the shared object, `SeatCategory`. It must be *immutable*. A change made through one seat would show up in thousands of others.
+- The **flyweight factory** is `SeatCategories`. It makes sure that everyone gets the same objects.
+
+## Your task
+
+1. Create a class `SeatCategories` that holds one `SeatCategory` object for each of the three categories.
+2. Add a method `forRow(int row)` that returns the right one.
+3. Use it in `Seat`, so that `Seat` never calls `new SeatCategory`.
+4. Check that no field of `SeatCategory` can change after it's created.
+
+The last line should now report 3 category objects. Everything else stays the same.
+
+**Go further:** suppose each event has its own prices, loaded from a file. Three constants no longer work. Change `SeatCategories` so that it keeps a `Map` and creates each category when it's first needed.
+
+## What changed
+
+- **50,000 category objects became 3.** Only that line differs from the starter's output.
+- **`Seat` is easier to read.** It no longer contains the category rules.
+- **Prices live in one place,** which is worth having even if memory doesn't matter.
+
+You've used this pattern many times. Java shares equal text constants, and `Integer.valueOf(5)` always returns the same object.
+
+## When to use it, and when not to
+
+**Use it when** all of these are true: you have a very large number of objects, they really use too much memory, and most of their data repeats. Map tiles, characters in a text editor and particles in a game are typical.
+
+**Skip it when** you only *suspect* a memory problem. Measure first, with a profiler. For a few hundred objects, sharing gains nothing you'd notice.
+
+**Never share something that can change.** If one seat needs its own color, give that seat a different category, and leave the shared one alone.

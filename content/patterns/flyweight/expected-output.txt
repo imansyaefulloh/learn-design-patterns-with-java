@@ -1,0 +1,4 @@
+Row 1, seat 1: Front, gold, Close to the action
+Row 100, seat 500: Back, gray, Good value
+Value of all tickets: $2550000
+Seats: 50000, category objects: 3

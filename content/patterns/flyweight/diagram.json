@@ -1,0 +1,14 @@
+{
+  "boxes": [
+    { "id": "s1", "col": 0, "row": 0, "title": "Seat", "lines": ["row 1, number 1"] },
+    { "id": "s2", "col": 0, "row": 1, "title": "Seat", "lines": ["row 1, number 2"] },
+    { "id": "s3", "col": 0, "row": 2, "title": "Seat", "lines": ["row 11, number 1"] },
+    { "id": "front", "col": 2, "row": 0, "title": "SeatCategory", "lines": ["Front, gold"] },
+    { "id": "middle", "col": 2, "row": 2, "title": "SeatCategory", "lines": ["Middle, blue"] }
+  ],
+  "arrows": [
+    { "from": "s1", "to": "front", "type": "uses", "label": "shared" },
+    { "from": "s2", "to": "front", "type": "uses", "label": "shared" },
+    { "from": "s3", "to": "middle", "type": "uses" }
+  ]
+}
