@@ -31,7 +31,7 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
   const editable = source === "yours";
 
   return (
-    <div className="flex h-full flex-col bg-editor">
+    <div className="flex h-full flex-col bg-editor [scrollbar-color:#4a6488_transparent] scheme-dark">
       <div role="tablist" aria-label="Code version" className="flex gap-1 bg-[#0d1a2c] px-2 pt-2">
         {sources.map(({ id, label }) => (
           <button

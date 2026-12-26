@@ -1,0 +1,24 @@
+# Settings shared by development and production.
+# Always combine this with compose.dev.yaml or compose.prod.yaml.
+name: learn-design-patterns
+
+services:
+  api:
+    environment:
+      RUNNER_URL: http://runner:8081
+    networks: [web, private]
+    depends_on: [runner]
+
+  runner:
+    environment:
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-ldp-sandbox:local}
+    # The Docker socket effectively grants root on the host. Only this service
+    # gets it, and it is reachable only from the api.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [private]
+
+networks:
+  web:
+  private:
+    internal: true

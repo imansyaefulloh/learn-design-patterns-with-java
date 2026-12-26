@@ -6,3 +6,35 @@ An interactive site for learning all 22 design patterns in Java. Each lesson sta
 
 - [Specification](docs/SPEC.md)
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md)
+
+## Run it locally
+
+You need Docker. The first start takes a few minutes, because it downloads dependencies.
+
+```bash
+docker build -t ldp-sandbox:local sandbox
+docker compose -f compose.yaml -f compose.dev.yaml up --build
+```
+
+Then open http://localhost:5173. Changes to `web/`, `content/` and `server/*/src` appear without a restart.
+
+To run learner code under gVisor locally, install it, copy `.env.example` to `.env`, and set `SANDBOX_RUNTIME=runsc`.
+
+## Run the tests
+
+```bash
+sandbox/test.sh                                   # sandbox image
+cd server && ./mvnw verify                        # api and runner, needs Docker and Java 21
+cd web && npm ci && npm test                      # web app
+cd web && npm run check:lessons                   # every lesson, needs Java 21
+```
+
+## How it fits together
+
+| Part | Job |
+|---|---|
+| `web/` | React app: catalog, lessons, editor. Progress stays in the browser |
+| `content/patterns/` | One folder per lesson: text, diagram, starter and solution |
+| `server/api/` | Public API: checks submissions and queues runs |
+| `server/runner/` | Private service: starts one throwaway container per run |
+| `sandbox/` | The image that compiles and runs learner code, with no network |

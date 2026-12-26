@@ -1,0 +1,15 @@
+# Runs one service from mounted source and restarts it when a source file changes.
+FROM docker:29-cli AS docker
+
+FROM eclipse-temurin:21-jdk
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+WORKDIR /app
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+COPY api/pom.xml api/
+COPY runner/pom.xml runner/
+RUN ./mvnw -q -B dependency:go-offline
+COPY api api
+COPY runner runner
+COPY dev-run.sh /usr/local/bin/dev-run
+ENTRYPOINT ["/usr/local/bin/dev-run"]

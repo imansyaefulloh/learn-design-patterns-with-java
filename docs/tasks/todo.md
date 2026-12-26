@@ -93,65 +93,65 @@ Protect the runner from bursts and report service health.
 **Verify:** `./mvnw -pl api verify`, including a test with 13 simultaneous requests and a slow fake runner.
 **Depends on:** T8 · **Size:** M · **Files:** `server/api/`: `RunQueue`, `HealthController`, `RunService`, tests
 
-### [ ] T10: Scaffold the web app
+### [x] T10: Scaffold the web app
 Set up React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router and Vitest.
-- [ ] `/` and `/patterns/:slug` show placeholder pages.
-- [ ] Every frontend command in the spec exists, except `test:e2e` and `check:lessons`.
-- [ ] TypeScript runs in strict mode, and lint rejects `any`.
+- [x] `/` and `/patterns/:slug` show placeholder pages.
+- [x] Every frontend command in the spec exists, except `test:e2e` and `check:lessons`.
+- [x] TypeScript runs in strict mode, and lint rejects `any`.
 
 **Verify:** `cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run build`
 **Depends on:** T1 · **Size:** M · **Files:** `web/` configuration, `src/App.tsx`, two page files
 
-### [ ] T11: Add the development Compose setup
+### [x] T11: Add the development Compose setup
 Start everything locally with one command and live reload.
-- [ ] The spec's development commands start all services, and `/api/health` works through the Vite proxy.
-- [ ] A frontend edit appears without a restart, and a backend edit restarts that service.
-- [ ] Only web and api are reachable, and only on `127.0.0.1`.
+- [x] The spec's development commands start all services, and `/api/health` works through the Vite proxy.
+- [x] A frontend edit appears without a restart, and a backend edit restarts that service.
+- [x] Only web and api are reachable, and only on `127.0.0.1`.
 
 **Verify:** start the stack, run `curl localhost:5173/api/health`, edit a file on each side, and check `docker compose ps` for ports.
 **Depends on:** T9, T10 · **Size:** M · **Files:** `compose.yaml`, `compose.dev.yaml`, `.env.example`, `web/vite.config.ts`
 
-### [ ] T12: Define the lesson format
+### [x] T12: Define the lesson format
 Load lessons from `content/patterns/<slug>/`, starting with a short draft of Strategy.
-- [ ] Metadata covers title, category, summary, order and version. A missing field fails the build or tests.
-- [ ] The app can load the explanation, starter files and solution files for `strategy`.
-- [ ] All 22 patterns are listed with category and order. Unwritten ones are marked as not available yet.
+- [x] Metadata covers title, category, summary, order and version. A missing field fails the build or tests.
+- [x] The app can load the explanation, starter files and solution files for `strategy`.
+- [x] All 22 patterns are listed with category and order. Unwritten ones are marked as not available yet.
 
 **Verify:** `npm test` covers the loader, and `npm run build` succeeds.
 **Depends on:** T10 · **Size:** M · **Files:** `web/src/features/lesson/lessons.ts`, its test, `web/src/features/lesson/patterns.ts`, `web/vite.config.ts`, `content/patterns/strategy/`
 
-### [ ] T13: Add the lesson checker
+### [x] T13: Add the lesson checker
 Write `npm run check:lessons`.
-- [ ] It compiles and runs every starter and solution with Java 21, and compares solution output with `expected-output.txt`.
-- [ ] It fails if a required section, diagram or file is missing, or if a file breaks the run API's input rules.
-- [ ] Errors name the lesson and file.
+- [x] It compiles and runs every starter and solution with Java 21, and compares solution output with `expected-output.txt`.
+- [x] It fails if a required section, diagram or file is missing, or if a file breaks the run API's input rules.
+- [x] Errors name the lesson and file.
 
 **Verify:** it passes on a valid sample, and fails clearly on samples with a compile error, wrong output and a missing section.
 **Depends on:** T12 · **Size:** S · **Files:** `web/scripts/check-lessons.ts`, its test
 
-### [ ] T14: Build the lesson page layout
+### [x] T14: Build the lesson page layout
 Show the explanation, code and output panes together.
-- [ ] At 1280×800, all three panes and the Run button are visible without scrolling the page.
-- [ ] Panes can be resized, and explanation and output scroll on their own.
-- [ ] An unknown lesson shows a helpful "not found" page.
+- [x] At 1280×800, all three panes and the Run button are visible without scrolling the page.
+- [x] Panes can be resized, and explanation and output scroll on their own.
+- [x] An unknown lesson shows a helpful "not found" page.
 
 **Verify:** `npm test`, then check `/patterns/strategy` in a browser at 1280×800.
 **Depends on:** T12 · **Size:** M · **Files:** `web/src/pages/LessonPage.tsx`, `web/src/features/lesson/`: `LessonLayout.tsx`, `Explanation.tsx`, tests
 
-### [ ] T15: Add the code editor with file tabs
+### [x] T15: Add the code editor with file tabs
 Edit the starter files with Java highlighting.
-- [ ] Switching tabs keeps each file's edits.
-- [ ] Keyboard users can leave the editor, and the page tells them how.
-- [ ] The editor loads only on lesson pages, not on the catalog.
+- [x] Switching tabs keeps each file's edits.
+- [x] Keyboard users can leave the editor, and the page tells them how.
+- [x] The editor loads only on lesson pages, not on the catalog.
 
 **Verify:** `npm test`, a keyboard check in the browser, and separate editor files in the `npm run build` output.
 **Depends on:** T14 · **Size:** M · **Files:** `web/src/features/lesson/`: `CodeEditor.tsx`, `FileTabs.tsx`, `useWorkspace.ts`, tests
 
-### [ ] T16: Run code from the page
+### [x] T16: Run code from the page
 Connect the Run button to the API.
-- [ ] Run and Ctrl/Cmd+Enter execute the current code, and Run is disabled meanwhile.
-- [ ] Each run status, plus "too many runs", "server busy" and "can't connect", has its own plain-language message with a test.
-- [ ] Screen readers announce when a run starts and finishes.
+- [x] Run and Ctrl/Cmd+Enter execute the current code, and Run is disabled meanwhile.
+- [x] Each run status, plus "too many runs", "server busy" and "can't connect", has its own plain-language message with a test.
+- [x] Screen readers announce when a run starts and finishes.
 
 **Verify:** `npm test`, then run a valid program, a compile error and an infinite loop in the development stack.
 **Depends on:** T11, T15 · **Size:** M · **Files:** `web/src/lib/runApi.ts`, `web/src/features/lesson/`: `OutputPane.tsx`, `useRun.ts`, tests
@@ -183,46 +183,46 @@ Add jobs for the sandbox and Compose files.
 
 ## Phase 4: One complete lesson
 
-### [ ] T19: Show and run the solution
+### [x] T19: Show and run the solution
 Add the **Your code** and **Solution** tabs.
-- [ ] The solution is read-only, and viewing it never changes the learner's code.
-- [ ] Run executes whichever is showing, and the output says which one ran.
+- [x] The solution is read-only, and viewing it never changes the learner's code.
+- [x] Run executes whichever is showing, and the output says which one ran.
 
 **Verify:** `npm test`, then edit code, view and run the solution, and switch back in the browser.
 **Depends on:** T16 · **Size:** M · **Files:** `web/src/features/lesson/`: `CodePane.tsx`, `useWorkspace.ts`, `OutputPane.tsx`, tests
 
-### [ ] T20: Add and delete files
+### [x] T20: Add and delete files
 Let learners create the new classes a pattern needs.
-- [ ] Invalid or duplicate names show a clear message, using the same rules as the API.
-- [ ] `Main.java` can't be deleted, and deleting any other file asks for confirmation.
-- [ ] A new class can be added and used in a successful run.
+- [x] Invalid or duplicate names show a clear message, using the same rules as the API.
+- [x] `Main.java` can't be deleted, and deleting any other file asks for confirmation.
+- [x] A new class can be added and used in a successful run.
 
 **Verify:** `npm test`, then add and run a new class in the browser.
 **Depends on:** T16 · **Size:** S · **Files:** `web/src/features/lesson/`: `FileTabs.tsx`, `fileRules.ts`, tests
 
-### [ ] T21: Save code in the browser
+### [x] T21: Save code in the browser
 Store work under `ldp:v1:<slug>`.
-- [ ] Edits save within 1 second and are restored after a reload.
-- [ ] Damaged saved data falls back to the starter code without crashing.
-- [ ] If storage is full or blocked, the lesson works and shows a notice.
+- [x] Edits save within 1 second and are restored after a reload.
+- [x] Damaged saved data falls back to the starter code without crashing.
+- [x] If storage is full or blocked, the lesson works and shows a notice.
 
 **Verify:** `npm test`, including blocked, full and damaged storage, then reload in the browser.
 **Depends on:** T20 · **Size:** M · **Files:** `web/src/features/progress/progressStore.ts`, its test, `web/src/features/lesson/useWorkspace.ts`, `web/src/components/StorageNotice.tsx`
 
-### [ ] T22: Add reset, done and lesson updates
+### [x] T22: Add reset, done and lesson updates
 Finish the lesson controls.
-- [ ] Reset asks for confirmation, then restores the starter code and keeps the done mark.
-- [ ] Done can be switched on and off, and survives a reload.
-- [ ] When a lesson's version changes, the learner's code is kept and a reset is offered.
+- [x] Reset asks for confirmation, then restores the starter code and keeps the done mark.
+- [x] Done can be switched on and off, and survives a reload.
+- [x] When a lesson's version changes, the learner's code is kept and a reset is offered.
 
 **Verify:** `npm test`, then raise the Strategy version and confirm the offer appears.
 **Depends on:** T21 · **Size:** M · **Files:** `web/src/features/lesson/`: `LessonActions.tsx`, `UpdateNotice.tsx`, `useWorkspace.ts`, `progressStore.ts`, tests
 
-### [ ] T23: Build the catalog page
+### [x] T23: Build the catalog page
 List all 22 patterns by category.
-- [ ] Each group shows its patterns in order, with summaries and done marks.
-- [ ] Overall progress reads like "4 of 22 done".
-- [ ] Unwritten lessons are labeled "Coming soon" and can't be opened.
+- [x] Each group shows its patterns in order, with summaries and done marks.
+- [x] Overall progress reads like "4 of 22 done".
+- [x] Unwritten lessons are labeled "Coming soon" and can't be opened.
 
 **Verify:** `npm test`, then mark Strategy as done and see it on the catalog.
 **Depends on:** T22 · **Size:** M · **Files:** `web/src/pages/CatalogPage.tsx`, `web/src/components/PatternCard.tsx`, tests
