@@ -1,0 +1,11 @@
+{
+  "boxes": [
+    { "id": "part", "col": 1, "row": 0, "kind": "interface", "title": "CoursePart", "lines": ["minutes()", "print(indent)"] },
+    { "id": "lesson", "col": 0, "row": 1, "title": "Lesson" },
+    { "id": "section", "col": 2, "row": 1, "title": "Section", "lines": ["many CourseParts"] }
+  ],
+  "arrows": [
+    { "from": "lesson", "to": "part", "type": "implements" },
+    { "from": "section", "to": "part", "type": "implements" }
+  ]
+}

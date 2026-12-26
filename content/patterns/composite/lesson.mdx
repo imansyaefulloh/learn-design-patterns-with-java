@@ -1,0 +1,47 @@
+export const version = 1;
+
+## Problem
+
+A photography course contains modules, and modules contain lessons. `Course` adds up the minutes and prints an overview.
+
+The code knows the exact shape of a course: two levels, no more. You can see it in the nested loops, and in the odd `extraLessons` list, which exists only because one lesson doesn't belong to a module.
+
+Now the author wants to split "Light" into two smaller parts, "Outdoors" and "Studio". There's no place for them. `Module` can only hold lessons, so you'd need a `SubModule` class, another loop in `minutes()`, and another two in `print()`. And the next author will ask for one level more.
+
+## Pattern idea
+
+**Composite** gives single items and groups *the same interface*. A group holds a list of that interface, so it can contain items, other groups, or a mix.
+
+<Diagram alt="Lesson and Section both implement the CoursePart interface. A Section holds many CourseParts, which can be lessons or more sections." />
+
+- The **component** is the shared interface, `CoursePart`.
+- A **leaf** is a single item with nothing inside, `Lesson`.
+- The **composite** is a group, `Section`. It answers a question by asking each of its parts and combining the answers.
+
+A section doesn't need to know what its parts are. It asks for their minutes, and if a part is itself a section, that one asks *its* parts. The structure takes care of the levels, so your code doesn't have to.
+
+## Your task
+
+1. Create a `CoursePart` interface with `int minutes()` and `void print(String indent)`.
+2. Make `Lesson` implement it.
+3. Create `Section` with a title and a `List<CoursePart>`. Both its methods should be one short loop or stream.
+4. Notice that a course is just a section. Replace `Module` *and* `Course` with `Section`.
+5. Build the same course in `Main`. The final project can now sit next to the modules.
+
+**Go further:** split "Light" into "Outdoors" and "Studio". You should only have to change `Main`.
+
+## What changed
+
+- **Any depth works,** with no extra loops.
+- **Three concepts became two.** `Module`, `Course` and the `extraLessons` list are all just `Section`.
+- **Each class handles only itself.** `Lesson` prints one line. `Section` prints its own line and passes the rest on.
+
+Something was lost too. The compiler used to guarantee that a course contains modules. Now it accepts a lesson at any level. If such rules matter to you, you have to check them yourself.
+
+## When to use it, and when not to
+
+**Use it when** your data is a tree, and you want to treat one item and a whole group the same way. Files and folders, menus, page layouts and company departments all look like this.
+
+**Skip it when** the levels are fixed and really different. A `House` with `Rooms` isn't improved by calling both a "part".
+
+**Keep the interface honest.** Don't add a method like `add(part)` to the shared interface if a lesson could only answer it with an exception. Put it on the group alone.
