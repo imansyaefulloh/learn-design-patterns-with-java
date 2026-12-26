@@ -1,37 +1,28 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { violations } from "./violations";
 
-const code = (page: Page) => page.getByRole("group", { name: /code$/ });
-
-test("the messy code turns into a pattern by itself, once it can be seen", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 600 });
-  await page.goto("/");
-  await expect(code(page)).toHaveAccessibleName("Messy code");
-  await page.waitForTimeout(2500);
-  await expect(code(page)).toHaveAccessibleName("Messy code"); // Still below the screen.
-  await code(page).evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(code(page)).toHaveAccessibleName("With Strategy code");
-});
-
-test("the messy code stays where a visitor put it", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Messy", exact: true }).click();
-  await page.waitForTimeout(2500);
-  await expect(code(page)).toHaveAccessibleName("Messy code");
-});
-
 for (const width of [320, 390, 768, 1024, 1280, 1600]) {
-  test(`all code in the refactoring fits at ${width} px, and nothing below it moves`, async ({ page }) => {
+  test(`messy and fixed code are together at ${width} px, and nothing below them moves`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    const bottom = async () => page.getByRole("region", { name: /You understand a pattern/ }).evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
-    const before = await bottom();
-    for (const name of ["Add drone delivery", "With Strategy", "Messy"]) {
-      await page.getByRole("button", { name, exact: true }).click();
-      expect(await code(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-      expect(await bottom()).toBe(before);
-      expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+    const place = async (name: string) => (await page.getByRole("group", { name }).boundingBox()) ?? { x: 0, y: 0, width: 0 };
+    const [messy, strategy] = [await place("Messy"), await place("With Strategy")];
+    if (width >= 1024) expect(strategy.x).toBeGreaterThan(messy.x + messy.width);
+    else expect(strategy.y).toBeGreaterThan(messy.y);
+
+    const next = page.getByRole("region", { name: /You understand a pattern/ });
+    const top = () => next.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const before = await top();
+    await page.getByRole("button", { name: "Add drone delivery" }).click();
+    expect(await top()).toBe(before);
+    if (width >= 1024) {
+      // Side by side, all code is visible without scrolling sideways.
+      for (const name of ["Messy", "With Strategy"]) {
+        expect(await page.getByRole("group", { name }).getByRole("region").evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
+      }
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect((await violations(page)).map(({ id }) => id)).toEqual([]);
   });
 }
 
@@ -122,7 +113,6 @@ test("nothing on the landing page moves when the system asks for less motion", a
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Add drone delivery" }).click();
-  await page.getByRole("button", { name: "With Strategy" }).click();
   expect(await page.evaluate(() => document.getAnimations().filter((animation) => !(animation instanceof CSSTransition)).length)).toBe(0);
   const visible = await page.locator(".reveal, .grow-in, .arrive").evaluateAll((all) => all.every((element) => getComputedStyle(element).opacity === "1"));
   expect(visible).toBe(true);

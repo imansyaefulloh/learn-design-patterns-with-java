@@ -9,6 +9,8 @@
   color-scheme: light;
   /* On amber and white, whatever the theme. */
   --ink: #13233a;
+  --way-standard: #5aa9ff;
+  --way-express: #4fd1b5;
   --background: #f4f7fa;
   --foreground: #13233a;
   --card: #ffffff;
@@ -105,6 +107,8 @@
   --color-structural-fill: var(--structural-fill);
   --color-behavioral-fill: var(--behavioral-fill);
   --color-ink: var(--ink);
+  --color-way-standard: var(--way-standard);
+  --color-way-express: var(--way-express);
   --color-editor: var(--editor);
   --color-editor-deep: var(--editor-deep);
   --color-editor-line: var(--editor-line);
@@ -189,8 +193,9 @@
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
     .edited { animation: edited 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
     @keyframes edited { from { opacity: 0; translate: -14px; } }
-    .new-class { animation: new-class 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
-    @keyframes new-class { from { opacity: 0; scale: 0.85; } }
+    /* The rules flow from the messy side to the other one. */
+    .ribbons { animation: flow 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+    @keyframes flow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }

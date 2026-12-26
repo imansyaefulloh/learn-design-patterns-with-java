@@ -87,8 +87,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The top shows one small program, messy or with Strategy. Switching moves each rule from its place in one version to its place in the other. It happens once by itself, as soon as the program is on screen, unless the visitor was faster or the system asks for reduced motion.
-- **Add drone delivery** makes the same change to both versions: three edits in one, a new class in the other. Nothing on the home page runs code. The lessons do.
+- The top shows one small program twice, side by side: messy, and with Strategy. Each way to ship has a color, and ribbons connect every messy line with its place in the new classes. Below 1024 px, the two are stacked without ribbons.
+- **Add drone delivery** makes the same change to both: three scattered edits in one, a new class in the other. Nothing on the home page runs code. The lessons do.
 - All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows.
 - Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. None of it runs when the system asks for reduced motion.
 - One practice question can be answered on the page. Like the practice page, it never calls an answer wrong.
