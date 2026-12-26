@@ -71,7 +71,7 @@ Do these in this order:
    | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 design-patterns.imans.dev` |
 
    Compare the last one with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the VPS before you trust it. Then delete the two key files from your computer.
-3. **Settings > Rules:** protect `main`. Require a pull request, and these checks: `web`, `server`, `lessons`, `sandbox`, `compose`, `e2e`.
+3. **Settings > Rules:** protect `main` (done on 26 December 2026). Require a pull request, and these checks: `web`, `server`, `lessons`, `sandbox`, `compose`, `e2e`.
 4. **Settings > Secrets and variables > Actions > Variables:** set `DEPLOY_ENABLED` to `true`. Until then, the deploy workflow does nothing. Setting it before step 1 would allow releases without approval.
 
 ### 5. First release
@@ -108,7 +108,7 @@ SANDBOX_IMAGE=$(docker inspect learn-design-patterns-runner-1 --format '{{range 
 
 ## Release
 
-Merge to `main`. When CI has passed, the Deploy workflow builds the images and waits. Approve it under **Actions**. If the new version doesn't become healthy, the VPS returns to the previous one and the workflow fails.
+Merge `dev` into `main`. When CI has passed, the Deploy workflow builds the images and waits. Approve it under **Actions**. If the new version doesn't become healthy, the VPS returns to the previous one and the workflow fails.
 
 ## Go back to an earlier version
 

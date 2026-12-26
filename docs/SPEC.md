@@ -217,7 +217,7 @@ GitHub Actions runs both pipelines.
 | **e2e** | Starts the stack with production settings and runs Playwright |
 | **compose** | Validates both Compose setups |
 
-`main` is protected: changes arrive by pull request, and all jobs must pass before merging.
+Work happens on feature branches, which are merged into `dev`. The owner checks `dev` by hand and then merges it into `main`. `main` is protected: changes arrive by pull request, and all jobs must pass before merging. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### CD: after CI passes on `main`
 
