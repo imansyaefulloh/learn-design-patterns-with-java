@@ -13,9 +13,9 @@ export function App() {
   const [loader] = useState(() => new LessonLoader());
   const { shown, switching } = useShownLocation(loader);
 
-  /** Starts loading a lesson when the pointer or the keyboard reaches a link to it. */
+  /** Starts loading a page when the pointer or the keyboard reaches a link to it. */
   function preload({ target }: SyntheticEvent) {
-    const link = (target as Element).closest<HTMLAnchorElement>('a[href^="/patterns/"]');
+    const link = (target as Element).closest<HTMLAnchorElement>('a[href^="/patterns/"], a[href^="/practice"]');
     if (link) void loader.prepare(link.pathname);
   }
 
@@ -30,11 +30,19 @@ export function App() {
       <Routes location={shown}>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/patterns/:slug/:example?" element={<LessonPage loader={loader} />} />
+        <Route path="/practice/:number?" element={loader.Practice ? <loader.Practice /> : <LoadingFailed />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
   );
 }
+
+const LoadingFailed = () => (
+  <main className="p-6">
+    <h1 className="text-xl font-semibold">Practice</h1>
+    <p className="mt-2">The questions couldn't be loaded. Check your connection and reload the page.</p>
+  </main>
+);
 
 /** Follows the address, but stays on the current page until the next one is ready. */
 function useShownLocation(loader: LessonLoader) {

@@ -23,6 +23,9 @@ export function DoneBar({ lesson }: { lesson: Lesson }) {
           Try another example: {example.title}
         </Link>
       )}
+      <Link to="/practice" className="font-medium underline underline-offset-4 hover:text-white">
+        Practice choosing patterns
+      </Link>
       <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className="ml-auto text-on-dark-muted underline underline-offset-4 hover:text-white">
         Give feedback
       </a>

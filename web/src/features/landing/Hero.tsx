@@ -18,6 +18,7 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
         </span>
         <nav aria-label="Main" className="flex gap-6 text-sm font-medium">
           <a href="#patterns" className="underline-offset-4 hover:underline">Patterns</a>
+          <Link to="/practice" className="underline-offset-4 hover:underline">Practice</Link>
           <a href="#questions" className="underline-offset-4 hover:underline">Questions</a>
           <a href={REPOSITORY_URL} className="underline-offset-4 hover:underline">GitHub</a>
         </nav>

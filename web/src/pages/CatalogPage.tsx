@@ -3,6 +3,7 @@ import { Hero } from "@/features/landing/Hero";
 import { LessonSteps } from "@/features/landing/LessonSteps";
 import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
+import { PracticeInvitation } from "@/features/landing/PracticeInvitation";
 import { Questions } from "@/features/landing/Questions";
 import { availableSlugs } from "@/features/lesson/lessons";
 import { isDone, isStarted } from "@/features/progress/progressStore";
@@ -26,6 +27,7 @@ export function CatalogPage() {
         <Hero next={nextLesson(availableSlugs)} />
         <LessonSteps />
         <PatternLibrary statusOf={statusOf} />
+        <PracticeInvitation />
         <Questions />
       </main>
       <footer className="bg-editor-deep text-on-dark-muted dark-area">

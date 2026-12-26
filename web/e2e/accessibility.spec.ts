@@ -1,13 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/patterns/strategy"]) {
+for (const path of ["/", "/patterns/strategy", "/practice"]) {
   for (const width of [375, 1024, 1280]) {
     test(`${path} works at ${width} px without accessibility problems`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      if (path !== "/") await expect(page.getByRole("tabpanel").getByRole("textbox")).toBeVisible();
+      if (path.startsWith("/patterns")) await expect(page.getByRole("tabpanel").getByRole("textbox")).toBeVisible();
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const { violations } = await new AxeBuilder({ page }).analyze();
