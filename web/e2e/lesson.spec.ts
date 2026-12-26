@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const editor = (page: Page) => page.getByRole("tabpanel").getByRole("textbox");
@@ -15,6 +16,13 @@ async function replaceCode(page: Page, code: string) {
   }, code);
 }
 
+/** For tests about how a result is shown. Real runs are limited to a few per minute, also for tests. */
+async function answerRunsWith(page: Page, result: { status: string; stdout?: string; stderr?: string }) {
+  await page.route("**/api/runs", (route) =>
+    route.fulfill({ json: { stdout: "", stderr: "", exitCode: 0, durationMs: 900, truncated: false, ...result } }),
+  );
+}
+
 const main = (body: string) => `public class Main { public static void main(String[] args) { ${body} } }`;
 
 test("a learner opens a lesson, edits, runs, compares, finishes, and finds it all again", async ({ page }) => {
@@ -24,6 +32,7 @@ test("a learner opens a lesson, edits, runs, compares, finishes, and finds it al
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(output(page)).toContainText("Your code finished");
   await expect(output(page)).toContainText("my own version");
+  await expect(output(page)).toContainText("Line 1 differs from the solution's output.");
 
   await page.getByRole("tab", { name: "Solution" }).click();
   await expect(editor(page)).toContainText("ShippingMethod");
@@ -67,6 +76,7 @@ test("a compile error is marked in the editor, and its message leads there", asy
 
 test("on a phone, choosing an error scrolls up to the line", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
+  await answerRunsWith(page, { status: "COMPILE_ERROR", stderr: "Main.java:1: error: incompatible types\n1 error\n" });
   await page.goto("/patterns/strategy");
   await replaceCode(page, main('int x = "no";'));
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -75,6 +85,8 @@ test("on a phone, choosing an error scrolls up to the line", async ({ page }) =>
 });
 
 test("the output is compared with the solution's", async ({ page }) => {
+  const solution = readFileSync(new URL("../../content/patterns/memento/2/expected-output.txt", import.meta.url), "utf8");
+  await answerRunsWith(page, { status: "SUCCESS", stdout: solution.replace(/keys \[\]\n$/, "keys [cave key]\n") });
   await page.goto("/patterns/memento/2");
   await expect(editor(page)).toBeVisible();
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -84,11 +96,10 @@ test("the output is compared with the solution's", async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 
-  await page.goto("/patterns/strategy");
-  await expect(editor(page)).toBeVisible();
+  await answerRunsWith(page, { status: "SUCCESS", stdout: solution });
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(output(page).getByRole("status")).toContainText("Your output matches the solution's.");
-  await expect(output(page)).toContainText("The starter already prints this.");
+  await expect(output(page).locator("mark")).toHaveCount(0);
 });
 
 test("an endless loop is stopped and explained", async ({ page }) => {
