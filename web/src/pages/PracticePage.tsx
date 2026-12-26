@@ -2,8 +2,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { JavaCode } from "@/components/JavaCode";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import { Answer, Text } from "@/features/practice/Answer";
+import { PracticeEnd } from "@/features/practice/PracticeEnd";
 import { questions, titleOf } from "@/features/practice/questions";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -34,12 +35,17 @@ export function PracticePage() {
     <>
       <title>{`Which pattern fits? Question ${position} | Learn Design Patterns with Java`}</title>
       <meta name="description" content="Practice recognizing design patterns: read a short piece of Java code and choose the pattern that fits." />
-      <header className="border-b border-editor-line bg-editor-deep py-2 pr-3 pl-6 text-sm font-medium text-on-dark dark-area">
-        <Link to="/" className="inline-flex items-center gap-2.5 rounded-md py-1.5 hover:text-white">
-          <Logo /> All patterns
-        </Link>
-      </header>
+      <SiteHeader />
       <main className="mx-auto max-w-6xl px-6 py-8 lg:py-10">
+        {/* Which questions were answered, not how. */}
+        <div aria-hidden className="mb-5 flex gap-1">
+          {questions.map(({ id }, index) => (
+            <span
+              key={id}
+              className={`h-1.5 flex-1 rounded-sm transition-colors duration-300 ${index === position - 1 ? "bg-amber" : answers[id] ? "bg-primary" : "bg-border"}`}
+            />
+          ))}
+        </div>
         <p className="text-sm font-medium text-muted-foreground">Question {position} of {questions.length}</p>
         <h1 ref={heading} tabIndex={-1} className="mt-1 text-3xl font-semibold tracking-tight">Which pattern fits?</h1>
         <div className="mt-6 grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
@@ -68,7 +74,7 @@ export function PracticePage() {
                         setAnswers({ ...answers, [question.id]: pattern });
                         setJustAnswered(question.id);
                       }}
-                      className="min-h-12 rounded-md border border-input bg-card px-4 py-2 text-left font-medium transition-colors hover:border-foreground"
+                      className="press min-h-12 rounded-md border border-input bg-card px-4 py-2 text-left font-medium hover:border-foreground"
                     >
                       {titleOf(pattern)}
                     </button>
@@ -76,11 +82,7 @@ export function PracticePage() {
                 </div>
               </div>
             )}
-            {last && chosen && (
-              <p className="mt-6">
-                That was the last question. <Link to="/" className="font-medium underline underline-offset-4">See all patterns</Link>
-              </p>
-            )}
+            {last && chosen && <PracticeEnd answers={answers} />}
             <nav aria-label="Questions" className="mt-8 flex justify-between gap-3">
               {position > 1 && (
                 <Link to={`/practice/${position - 1}`} aria-label="Previous question" className={step}>

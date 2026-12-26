@@ -67,7 +67,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution or Compare tab, or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
 - Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and **Continue with** moves on to the next pattern once that one is done. The home page counts all three.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
-- The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
+- The header links to the practice page and the diagram guide, as on every page, and to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
 - **Compare** shows the learner's code and the solution side by side, both read-only, one file at a time and matched by name. It covers the explanation while it's open. On narrow screens, one version is below the other. Differing lines get a soft background, never red or green, because different isn't wrong. Indentation and empty lines don't count. Run still runs the learner's code.
@@ -77,7 +77,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - A mark moves along with its line, and disappears once that line is edited. The next run replaces all marks.
 - When the learner's code ran to the end, its output is compared with the solution's. The page says that it matches, or highlights the first line that differs. It never says "correct", because output can't show whether the pattern was used. If the untouched starter already matches, the page says so.
 - Reset asks for confirmation, then restores the starter code.
-- Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
+- Below 1024 px wide, a fixed bar switches between **Read** and **Code**. Code fills the screen with the editor, Run and output, and Read returns to where the learner stopped. Long coding sessions on a phone are still not a goal.
 
 ### Home page (`/`)
 
@@ -94,7 +94,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - There are 25 questions, one per pattern plus three where no pattern is needed. One is shown at a time.
 - A question shows a short piece of Java code, what is about to change, and four choices in alphabetical order.
 - The answer explains all four choices and links to the lesson. A second choice that can be defended is marked "Also reasonable". The page never calls a choice wrong.
-- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place.
+- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place, and a bar shows which questions were answered, but not how.
+- After the last question, the page lists the lessons of patterns the learner didn't recognize, and leads to the first question that is still open.
 - Scenarios are new, not taken from the lessons. `npm run check:lessons` compiles the code and checks that every pattern is covered.
 
 ### Diagram guide (`/diagrams`)
