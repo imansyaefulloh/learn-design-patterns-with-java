@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+`Invitation` describes an event: a title, start and end, a place *or* a video link, and maybe a guest limit. Fill it with setters, then print it.
+
+Run the code. The second invitation ends before it starts, and it has neither a place nor a link. Nobody noticed, because nobody could: after each setter, the object is only half finished, so no setter can check the whole.
+
+## How the pattern fits
+
+The flight search used a builder for readable options. Here it does a second job: it is the **one place where the finished object is checked**.
+
+- The **product** is `Invitation`, now without setters. If you hold one, it is valid.
+- The **builder** is `Invitation.Builder`. It may be incomplete, because that's its purpose.
+- `build()` is the gate between the two.
+
+## Your task
+
+1. Make all fields of `Invitation` `final` and remove the setters.
+2. Add a static nested class `Builder` with a method for each value. Each returns `this`.
+3. In `build()`, throw an `IllegalStateException` if the end isn't after the start, or if place and link are both missing.
+4. Use the builder in `Main`. For the second event, catch the exception and print its message.
+
+**Go further:** collect *all* problems in a list and report them together. Whoever fills in a form will thank you.
+
+## What changed
+
+- **A broken invitation can't exist.** The mistake shows up where it was made, not when a guest reads the text.
+- **Rules about several values have a home.** "The end is after the start" belongs to neither setter.
+- **The result is safe to share.** No one can change it after it was sent.
+
+The output is different from the starter's on purpose: the second event is now rejected.
+
+A constructor could check the same rules. It would be the better choice with three or four required values. The builder wins here because most values are optional.

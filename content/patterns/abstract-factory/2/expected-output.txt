@@ -1,0 +1,6 @@
+The sun burns above the dunes.
+  A giant scorpion with strength 5 blocks the way.
+  Behind it, you find a water bottle.
+Snow falls on the frozen lake.
+  A snow wolf with strength 7 blocks the way.
+  Behind it, you find a warm blanket.

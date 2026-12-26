@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+A game designer sets up one monster of each kind, and the game copies it to fill a wave. `Wave` does the copying.
+
+To copy a monster, `Wave` has to know every class, look inside, and call the right constructor. A new kind of monster means another `instanceof`. Forget it, and the game stops with "Don't know how to copy".
+
+Run the code. A quieter mistake is there as well: the original dragon was given 80 health, but its copies have 100. `Wave` forgot to copy a value that isn't in the constructor.
+
+## How the pattern fits
+
+In the exam example, sharing a list was the problem. Here it's about **types**: the code that copies should not need to know them.
+
+- The **prototype** is the abstract class `Monster`, with a `copy()` method.
+- The **concrete prototypes** are `Slime` and `Dragon`. Each knows its own fields, even the private ones.
+- The **client** is `Wave`. It calls `copy()` and gets the right kind back.
+
+## Your task
+
+1. Add `public abstract Monster copy();` to `Monster`.
+2. Give `Monster` a protected copy constructor, `Monster(Monster other)`, that copies `health`.
+3. Give `Slime` and `Dragon` a private copy constructor that calls `super(other)`, and implement `copy()` with it.
+4. Reduce `Wave.fill` to a loop that calls `copy()`.
+
+**Go further:** add a `Ghost` with a `visible` field. You should not have to open `Wave`.
+
+## What changed
+
+- **`Wave` knows no monster.** It can copy kinds that are written next year.
+- **Copies are complete.** Each class copies its own fields, and the parent takes care of the shared ones.
+- **A new kind can't be forgotten.** Without `copy()`, it doesn't compile.
+
+The remaining risk is a new *field*. If you add one, you must also add it to the copy constructor, and the compiler won't remind you. Keeping both constructors next to each other helps.

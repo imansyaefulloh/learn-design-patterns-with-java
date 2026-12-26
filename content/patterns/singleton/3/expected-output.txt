@@ -1,0 +1,4 @@
+Visitor reads: one point per letter, real words only.
+(Loading the word list...)
+Ada plays river: 5 points
+Tom plays rivre: 0 points

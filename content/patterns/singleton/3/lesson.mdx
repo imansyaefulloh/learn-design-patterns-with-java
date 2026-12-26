@@ -1,0 +1,32 @@
+export const version = 1;
+
+## Problem
+
+A word game checks whether words are real. The list of words is large and slow to load, and it never changes.
+
+Run the code and count the lines that say "Loading". The list is loaded for *every* player, and even for a visitor who only reads the rules and never checks a word.
+
+## How the pattern fits
+
+The settings needed one shared object because it *changes*. The word list needs one because it is *expensive*. So there's a second goal: load it only when somebody really needs it.
+
+- The **singleton** is `WordList`, with a private constructor and a static `getInstance()`.
+- A small nested class, `Holder`, keeps the instance. Java loads a class the first time it's used, so the list is created on the first call to `getInstance()`. Java also makes sure that only one thread does it.
+
+## Your task
+
+1. Make the constructor of `WordList` private.
+2. Add a private static nested class `Holder` with the constant `INSTANCE`.
+3. Add `public static WordList getInstance()`, which returns `Holder.INSTANCE`.
+4. In `WordGame`, remove the field and ask for the instance inside `play`.
+5. Run the code. "Loading" should appear once, and only after the rules were shown.
+
+**Go further:** put the instance directly into a constant of `WordList`, without `Holder`. When is the list loaded now? In this program you won't see a difference. Add a static method to `WordList` that doesn't need the words, and call it first.
+
+## What changed
+
+- **The list is loaded once,** however many players there are.
+- **Visitors don't pay for it.** Reading the rules loads nothing.
+- **No locks in your code.** The holder is safe with several threads because of how Java loads classes.
+
+This is one of the milder uses of a singleton. The object never changes, so sharing it can't cause surprises. You could still pass a `WordList` to the constructor of `WordGame`, and you should if you want to test the game with three words instead of thousands.

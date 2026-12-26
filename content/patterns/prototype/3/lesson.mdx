@@ -1,0 +1,31 @@
+export const version = 1;
+
+## Problem
+
+An office writes many similar letters. Each kind has a subject, a greeting and a few standard paragraphs, and the clerk adds the name and sometimes an extra sentence.
+
+`LetterDesk` builds every letter from nothing, in one method per kind. All wording is fixed in Java code. When the office wants to change a sentence, or add a third kind of letter, a programmer has to do it.
+
+## How the pattern fits
+
+Finished letters become the templates. This example adds a common companion of the pattern: a **registry**, a place where prototypes are stored by name.
+
+- The **prototype** is `Letter`, with a `copy()` method.
+- The **registry** is `LetterDesk`. It keeps one template per name and hands out copies, never the template itself.
+
+## Your task
+
+1. Add `copy()` to `Letter`. Think about which field must not be shared.
+2. Give `LetterDesk` a map of templates, and a method `addTemplate(String name, Letter template)`.
+3. Replace both methods with `Letter write(String template, String recipient)`. It copies the template and sets the recipient.
+4. In `Main`, set up the two templates first. Then write the letters.
+
+**Go further:** let `write` give a helpful message when a template doesn't exist, including the names that do.
+
+## What changed
+
+- **Templates are data.** They could come from a file or a settings page, without a new release.
+- **One method writes every kind of letter.** The number of templates no longer matters.
+- **Templates are protected.** Mr. Weber's extra sentence appears only in his letter, because `copy()` creates a new list.
+
+Would a record be simpler? Often, yes. If `Letter` never changed after creation, templates could be shared safely, and nobody would need a copy. Prototype is for objects that *do* change after copying.

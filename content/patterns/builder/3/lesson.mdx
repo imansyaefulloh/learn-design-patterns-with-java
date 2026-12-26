@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+A cookbook app creates recipes with ingredients and steps. `Recipe` takes two lists, and `Main` fills them.
+
+Run the code and compare the two pancake recipes. The second one should be a vegan *variation*. Instead, both now contain oat milk. The variation reused the list of the original, and the `Recipe` never made a copy.
+
+There's a smaller problem too. To read a recipe in the code, you have to match two lists, a title and a number of servings in your head.
+
+## How the pattern fits
+
+This builder **collects**. Its methods can be called many times, and each call adds something.
+
+- The **product** is `Recipe`, a record with unmodifiable lists.
+- The **builder** is `RecipeBuilder`. It owns the lists while they grow.
+- A second way to start, `RecipeBuilder.from(recipe)`, makes variations safe.
+
+## Your task
+
+1. Create `RecipeBuilder` with `serves`, `ingredient` and `step`. The last two add to a list.
+2. In `build()`, pass `List.copyOf(…)` of both lists to the recipe.
+3. Add a static method `from(Recipe recipe)`, which returns a builder with copies of the contents.
+4. Add `replaceIngredient(String old, String replacement)`, and use it for the vegan version.
+
+**Go further:** let `build()` refuse a recipe without steps, as in the invitation example.
+
+## What changed
+
+- **The original stays as it was.** `List.copyOf` cuts the connection to the builder and to other recipes.
+- **The code looks like a recipe.** Read `Main` aloud and you could start cooking.
+- **Variations are cheap.** Start from a finished recipe and change one thing.
+
+Notice that the builder stays usable after `build()`. Each call gives you a new, independent recipe. Without the copies, that would be the same bug again, just better hidden.
