@@ -98,9 +98,43 @@ describe("PracticePage", () => {
     expect(screen.getByRole("link", { name: "See all patterns" })).toHaveAttribute("href", "/");
   });
 
+  describe("at the end", () => {
+    const answerLast = async (name: string) => {
+      await open("/practice/25");
+      await choose(name);
+      return within(screen.getByRole("region", { name: "That was the last question" }));
+    };
+
+    it("lists the lessons that are worth another look, without a score", async () => {
+      const end = await answerLast("Memento");
+      expect(end.getByRole("link", { name: "Prototype" })).toHaveAttribute("href", "/patterns/prototype");
+      expect(end.getByText(/worth another look/i)).toBeVisible();
+      expect(document.body).not.toHaveTextContent(/score|wrong|\d+ ?%|points/i);
+    });
+
+    it("has nothing to list when every choice fit", async () => {
+      const end = await answerLast("Prototype");
+      expect(end.queryByText(/worth another look/i)).not.toBeInTheDocument();
+    });
+
+    it("leads to the first question that was skipped", async () => {
+      const end = await answerLast("Prototype");
+      expect(end.getByText(/24 questions are still open/)).toBeVisible();
+      expect(end.getByRole("link", { name: "Go to question 1" })).toHaveAttribute("href", "/practice/1");
+    });
+  });
+
   it.each(["/practice/0", "/practice/26", "/practice/x"])("shows the help page for %s", async (path) => {
     await open(path);
     expect(screen.getByRole("heading", { name: /page not found/i })).toBeVisible();
+  });
+
+  it.each(["/practice", "/diagrams"])("has the same links at the top of %s", async (path) => {
+    await open(path);
+    const links = within(screen.getByRole("navigation", { name: "Main" }));
+    expect(links.getByRole("link", { name: "Practice" })).toHaveAttribute("href", "/practice");
+    expect(links.getByRole("link", { name: "Diagrams" })).toHaveAttribute("href", "/diagrams");
+    expect(links.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toHaveLength(1);
   });
 
   it("can be found from the home page and from a finished lesson", async () => {

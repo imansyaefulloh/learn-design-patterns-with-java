@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { JavaCode } from "@/components/JavaCode";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import classUrl from "../../../content/guide/class.svg?url";
 import extendsUrl from "../../../content/guide/extends.svg?url";
 import implementsUrl from "../../../content/guide/implements.svg?url";
@@ -132,11 +132,7 @@ export function DiagramGuidePage() {
     <>
       <title>How to read the diagrams | Learn Design Patterns with Java</title>
       <meta name="description" content="What the boxes, lines and arrows in UML class diagrams mean, each with a small Java example." />
-      <header className="border-b border-editor-line bg-editor-deep py-2 pr-3 pl-6 text-sm font-medium text-on-dark dark-area">
-        <Link to="/" className="inline-flex items-center gap-2.5 rounded-md py-1.5 hover:text-white">
-          <Logo /> All patterns
-        </Link>
-      </header>
+      <SiteHeader />
       <main className="mx-auto max-w-4xl px-6 py-10">
         <h1 className="text-4xl font-semibold tracking-tight text-balance">How to read the diagrams</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
