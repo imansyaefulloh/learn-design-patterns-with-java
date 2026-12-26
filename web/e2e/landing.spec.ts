@@ -22,9 +22,58 @@ for (const width of [320, 390, 768, 1024, 1280, 1600]) {
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+    // Lines that are still fading in count as faint, so it may take a second look.
+    await expect.poll(() => names(page)).toEqual([]);
   });
 }
+
+test("the fixed half takes over when the Hero scrolls away", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  // How much of the screen is still messy.
+  const messy = () => page.locator(".hero-fixed").evaluate((half) => parseFloat(getComputedStyle(half).clipPath.split(" ").at(-1) ?? ""));
+  expect(await messy()).toBe(50);
+  await page.locator(".hero").evaluate((hero) => window.scrollTo({ top: hero.scrollHeight - 400, behavior: "instant" }));
+  await expect.poll(messy).toBeLessThan(35);
+});
+
+test("the messy letters fall into place at the button that fixes them", async ({ page }) => {
+  await page.goto("/");
+  const crooked = () => page.locator(".letter").evaluateAll((letters) => letters.filter((letter) => parseFloat(getComputedStyle(letter).rotate) !== 0 && getComputedStyle(letter).rotate !== "none").length);
+  await expect.poll(crooked).toBe(9);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From messy Java to design patterns");
+  await page.getByRole("link", { name: "Start with Strategy" }).hover();
+  await expect.poll(crooked).toBe(0);
+});
+
+test("a new line comes in at its own place, not across the others", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  const line = page.getByRole("region", { name: "With Strategy code" }).getByText("class Drone implements Shipping {");
+  const start = await line.evaluate((code) => {
+    const element = code.closest(".hero-line") as HTMLElement;
+    const animation = element.getAnimations().find((candidate) => (candidate as CSSAnimation).animationName === "edited");
+    if (!animation) return undefined;
+    animation.pause();
+    animation.currentTime = 0;
+    const first = element.getBoundingClientRect().top;
+    animation.finish();
+    return Math.abs(first - element.getBoundingClientRect().top);
+  });
+  expect(start).toBeLessThan(1);
+});
+
+test("every change in the Hero stays readable, and moves nothing below", async ({ page }) => {
+  await page.goto("/");
+  const below = () => page.getByRole("region", { name: /You understand a pattern/ }).evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+  const before = await below();
+  for (const name of ["Add drone delivery", "Stop express", "Raise a price"]) {
+    await page.getByRole("button", { name }).click();
+    await expect(page.getByRole("status").filter({ hasText: "With Strategy" })).toHaveCount(1);
+    expect(await below()).toBe(before);
+    await expect.poll(() => names(page)).toEqual([]);
+  }
+});
 
 test("a question on the landing page can be answered right there", async ({ page }) => {
   await page.goto("/");

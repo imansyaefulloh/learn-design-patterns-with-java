@@ -93,9 +93,9 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The top shows one small program twice, side by side: messy, and with Strategy. Each way to ship has a color, and ribbons connect every messy line with its place in the new classes. Below 1024 px, the two are stacked without ribbons.
-- **Add drone delivery** makes the same change to both: three scattered edits in one, a new class in the other. Nothing on the home page runs code. The lessons do.
-- Pointing at a line that belongs to one way to ship lights up that way on both sides.
+- The top is split in two: a warm half with a small messy program, and a cool half with the same program using Strategy. The headline runs across both. Each way to ship has a color, and streams connect every messy line with its place in the new classes. Below 1024 px, the halves are stacked without streams.
+- Visitors choose what has to change next. The messy side is edited one place after the other, the other side at once. One of the three changes is a tie, because no pattern helps with every change. Nothing on the home page runs code. The lessons do.
+- Pointing at a line that belongs to one way to ship lights up that way on both sides. When the top scrolls away, the fixed half covers the messy one.
 - A story shows what a lesson is like, with the shortened code of the Observer lesson. On wide screens, the code stays in place and turns from messy to fixed while the four steps scroll by. Below 1024 px, four buttons do the same. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
 - All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows. For visitors who don't know any names yet, six buttons with everyday problems leave the one or two patterns that help, and say when to use which.
 - Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.

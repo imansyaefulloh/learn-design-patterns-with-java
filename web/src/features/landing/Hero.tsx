@@ -8,12 +8,16 @@ import { SideBySide } from "./SideBySide";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
-  "inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
+  "fixes inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
 const link = "underline-offset-4 hover:text-white hover:underline";
+// The same columns as the code below.
+const halves = "lg:grid lg:grid-cols-2 lg:gap-x-24 xl:gap-x-32";
 
+/** Split in two: the messy half is warm, the fixed half is cool, and takes over when the Hero scrolls away. */
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
-    <div className="border-b border-editor-line bg-editor-deep text-on-dark dark-area">
+    <div className="hero relative isolate overflow-x-clip bg-half-messy text-on-dark dark-area">
+      <div aria-hidden className="hero-fixed absolute inset-0 -z-10 bg-half-fixed max-lg:hidden" />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <span className="flex items-center gap-3 text-lg font-semibold text-white [word-spacing:0.08em]">
           <Logo className="size-8" />
@@ -28,15 +32,16 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
         </nav>
         <ThemeSwitch className="-mr-2" />
       </header>
-      <div className="mx-auto max-w-6xl px-6 pt-8 pb-16 lg:pt-6 lg:pb-24">
-        <div className="text-center">
-          <h1 className="arrive mx-auto max-w-5xl text-[clamp(2.6rem,6.6vw,5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-white">
-            Learn design patterns by fixing <span className="squiggle whitespace-nowrap">messy Java</span>
-          </h1>
-          <p className="arrive mx-auto mt-6 max-w-xl text-lg leading-relaxed text-balance lg:max-w-none text-on-dark-muted">
-            Messy code works fine, until something has to change. Make one change below, and see what a pattern does for you.
+      <div className="mx-auto max-w-6xl px-6 pt-6 lg:pb-16">
+        <h1 className={`${halves} text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-white`}>
+          <span className="arrive block">From <span className="lg:block"><Messy>messy Java</Messy></span></span>{" "}
+          <span className="arrive block lg:pl-5">to design <span className="lg:block">patterns</span></span>
+        </h1>
+        <div className={`${halves} mt-8 items-center`}>
+          <p className="max-w-lg text-lg leading-snug text-on-dark-muted">
+            The code below works fine, until something has to change. Learn all 22 patterns by fixing code like it.
           </p>
-          <div className="arrive mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-lg:mt-6 lg:pl-5">
             {next ? (
               <Link to={`/patterns/${next.id}`} className={primary}>
                 {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
@@ -44,12 +49,21 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
             ) : (
               <a href="#patterns" className={primary}>Look back at the patterns</a>
             )}
-            {next && <a href="#patterns" className="text-lg font-medium text-white underline underline-offset-4 hover:decoration-2">See all 22</a>}
+            <p className="text-sm text-on-dark-muted">{next ? "Free, with no account." : "You've finished all of them. Well done!"}</p>
           </div>
-          <p className="mt-3 text-sm text-on-dark-muted">{next ? "Free, with no account." : "You've finished all of them. Well done!"}</p>
         </div>
-        <div className="mt-12 lg:mt-6"><SideBySide /></div>
+        <div className="mt-8"><SideBySide /></div>
       </div>
     </div>
+  );
+}
+
+/** Letters that lost their place. Pointing at them, or at the button that fixes things, puts them back. */
+function Messy({ children }: { children: string }) {
+  return (
+    <span className="squiggle messy whitespace-nowrap max-lg:mb-[0.14em]">
+      <span className="sr-only">{children}</span>
+      <span aria-hidden>{[...children].map((letter, index) => (letter === " " ? " " : <span key={index} className="letter">{letter}</span>))}</span>
+    </span>
   );
 }
