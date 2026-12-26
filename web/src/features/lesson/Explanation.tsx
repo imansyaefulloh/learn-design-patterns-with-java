@@ -1,10 +1,12 @@
-import { isValidElement, useRef, type ComponentProps } from "react";
+import { isValidElement, useMemo, useRef, type ComponentProps } from "react";
+import { flushSync } from "react-dom";
 import { JavaCode } from "@/components/JavaCode";
 import { PatternGlyph } from "@/components/PatternGlyph";
 import { ExampleNav } from "./ExampleNav";
 import type { Lesson } from "./lessons";
 import { categories, type Category, type Pattern } from "./patterns";
 import { SectionNav, exampleSections, lessonSections, sectionId } from "./SectionNav";
+import { WhatChanged, WhatChangedContext } from "./WhatChanged";
 
 const colors: Record<Category, string> = {
   creational: "text-creational bg-creational/8",
@@ -25,7 +27,17 @@ function CodeBlock({ children }: ComponentProps<"pre">) {
   return <pre tabIndex={0}>{typeof code === "string" ? <JavaCode code={code} /> : children}</pre>;
 }
 
-export function Explanation({ lesson, pattern, done }: { lesson: Lesson; pattern: Pattern; done: boolean }) {
+type Props = {
+  lesson: Lesson;
+  pattern: Pattern;
+  done: boolean;
+  /** Whether "What changed" is open. */
+  open: boolean;
+  onOpen: () => void;
+};
+
+export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
+  const whatChanged = useMemo(() => ({ open, onOpen }), [open, onOpen]);
   const pane = useRef<HTMLElement>(null);
   const Diagram = ({ alt }: { alt: string }) => (
     <div className="my-5 rounded-lg border p-4">
@@ -47,9 +59,16 @@ export function Explanation({ lesson, pattern, done }: { lesson: Lesson; pattern
         </div>
       </div>
       <ExampleNav lesson={lesson} done={done} />
-      <SectionNav pane={pane} sections={lesson.id === lesson.slug ? lessonSections : exampleSections} />
+      <SectionNav
+        pane={pane}
+        sections={lesson.id === lesson.slug ? lessonSections : exampleSections}
+        // Opened at once, so there is enough text to scroll to.
+        onJump={(id) => id === sectionId("What changed") && flushSync(onOpen)}
+      />
       <div className="lesson-text px-6 pb-16">
-        <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock }} />
+        <WhatChangedContext value={whatChanged}>
+          <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock, section: WhatChanged }} />
+        </WhatChangedContext>
       </div>
     </section>
   );

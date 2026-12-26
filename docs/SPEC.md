@@ -63,6 +63,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 ```
 
 - The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
+- **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution tab or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
 - Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and only that one decides whether the pattern counts as done.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
 - The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.

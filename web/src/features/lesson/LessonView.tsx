@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { Position } from "./CodeEditor";
 import { CodePane } from "./CodePane";
 import { findErrors, locate, type LocatedError } from "./compileErrors";
@@ -19,6 +19,8 @@ import { useWorkspace } from "./useWorkspace";
 export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Pattern }) {
   const workspace = useWorkspace(lesson);
   const [source, setSource] = useState<Source>("yours");
+  const [explained, setExplained] = useState(workspace.done);
+  const explain = useCallback(() => setExplained(true), []);
   const [selected, setSelected] = useState(MAIN_FILE);
   const [jump, setJump] = useState<Position>();
   const { state, run } = useRun();
@@ -46,7 +48,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
       {workspace.outdated && <UpdateNotice onReset={workspace.reset} onKeep={workspace.keepCode} />}
       <main className="flex min-h-0 flex-1 flex-col">
         <LessonLayout
-          explanation={<Explanation lesson={lesson} pattern={pattern} done={workspace.done} />}
+          explanation={<Explanation lesson={lesson} pattern={pattern} done={workspace.done} open={explained} onOpen={explain} />}
           code={
             <CodePane
               source={source}
@@ -56,7 +58,10 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
               jump={jump}
               onSelect={setSelected}
               onJumped={() => setJump(undefined)}
-              onSourceChange={setSource}
+              onSourceChange={(next) => {
+                setSource(next);
+                if (next === "solution") explain();
+              }}
               onEdit={workspace.edit}
               onAdd={workspace.add}
               onRemove={workspace.remove}
@@ -73,7 +78,10 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
                   workspace.reset();
                   setSource("yours");
                 }}
-                onToggleDone={workspace.toggleDone}
+                onToggleDone={() => {
+                  workspace.toggleDone();
+                  explain();
+                }}
               />
               {workspace.done && <DoneBar lesson={lesson} />}
             </>
