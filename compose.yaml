@@ -1,6 +1,5 @@
 # Settings shared by development and production.
 # Always combine this with compose.dev.yaml or compose.prod.yaml.
-name: learn-design-patterns
 
 services:
   api:

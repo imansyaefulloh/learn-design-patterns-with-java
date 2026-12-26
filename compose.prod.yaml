@@ -1,0 +1,74 @@
+# Production: prebuilt images, one local port, memory limits, and gVisor required.
+# Used by deploy/deploy.sh, which sets IMAGE_TAG to the commit being released.
+name: learn-design-patterns
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  web:
+    <<: *service
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/learn-design-patterns-with-java}/web:${IMAGE_TAG:?Set IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    # The server's own nginx handles HTTPS and forwards to this port.
+    ports: ["127.0.0.1:${HTTP_PORT:-3200}:8080"]
+    networks: [web]
+    mem_limit: 64m
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+
+  api:
+    <<: *service
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/learn-design-patterns-with-java}/api:${IMAGE_TAG}
+    build:
+      context: server
+      target: api
+    mem_limit: 512m
+    environment:
+      COUNTS_FOLDER: /data
+    volumes:
+      - lesson-counts:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  runner:
+    <<: *service
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/learn-design-patterns-with-java}/runner:${IMAGE_TAG}
+    build:
+      context: server
+      target: runner
+    mem_limit: 384m
+    environment:
+      SANDBOX_IMAGE: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/learn-design-patterns-with-java}/sandbox:${IMAGE_TAG}
+      SANDBOX_RUNTIME: runsc
+      SANDBOX_REQUIRE_GVISOR: "true"
+
+  # Never started. Listed so that its image is built and downloaded with the others.
+  sandbox:
+    profiles: [sandbox]
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/learn-design-patterns-with-java}/sandbox:${IMAGE_TAG}
+    build: sandbox
+
+volumes:
+  lesson-counts:

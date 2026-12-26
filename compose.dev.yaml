@@ -1,6 +1,8 @@
 # Development: live reload, and ports open on this machine only.
 #   docker build -t ldp-sandbox:local sandbox
 #   docker compose -f compose.yaml -f compose.dev.yaml up --build
+name: learn-design-patterns-dev
+
 services:
   web:
     image: node:26-alpine

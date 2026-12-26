@@ -1,0 +1,7 @@
+**
+!web/**
+!content/**
+!deploy/nginx/**
+**/node_modules
+**/dist
+**/coverage
