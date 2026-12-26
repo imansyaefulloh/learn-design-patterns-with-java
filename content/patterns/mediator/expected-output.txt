@@ -1,0 +1,7 @@
+Ana bids 100
+  Ben hears Ana's bid and is still interested
+  Caro hears Ana's bid and is still interested
+Caro bids 250
+  Ana hears Caro's bid and is still interested
+  Ben hears Caro's bid and gives up
+Ben can't bid 150, the highest bid is 250

@@ -1,0 +1,13 @@
+{
+  "boxes": [
+    { "id": "ana", "col": 0, "row": 0, "title": "Bidder", "lines": ["Ana"] },
+    { "id": "ben", "col": 2, "row": 0, "title": "Bidder", "lines": ["Ben"] },
+    { "id": "room", "col": 1, "row": 1, "title": "AuctionRoom", "lines": ["join(…)", "placeBid(…)"] },
+    { "id": "caro", "col": 1, "row": 2, "title": "Bidder", "lines": ["Caro"] }
+  ],
+  "arrows": [
+    { "from": "ana", "to": "room", "type": "uses" },
+    { "from": "ben", "to": "room", "type": "uses" },
+    { "from": "caro", "to": "room", "type": "uses" }
+  ]
+}

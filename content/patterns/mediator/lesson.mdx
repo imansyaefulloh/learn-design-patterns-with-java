@@ -1,0 +1,51 @@
+export const version = 1;
+
+## Problem
+
+Three people take part in an auction. When one of them bids, the others should hear it, and nobody may bid less than the highest bid.
+
+Run the code. Caro bids 250, and right after that Ben bids 150. It's accepted!
+
+In this version, every bidder keeps a list of all the others. `Main` has to introduce each pair in both directions, and one introduction is missing. So Ben never heard Caro's bid, and still thinks that 100 is the highest.
+
+You could add the missing line. But look at how this grows: three bidders need 6 introductions, and ten bidders need 90. On top of that, everyone keeps *their own* idea of the highest bid, and those can disagree, as you just saw.
+
+## Pattern idea
+
+A **Mediator** stands in the middle. The objects stop talking to each other directly. Each one talks to the mediator, and the mediator knows whom to tell and which rules apply.
+
+<Diagram alt="Three bidders, Ana, Ben and Caro, each connect only to the AuctionRoom in the middle." />
+
+- The **mediator** is `AuctionRoom`. It knows all participants, the highest bid and the rules.
+- The **colleagues** are the `Bidder` objects. Each knows only the room.
+
+Think of an airport tower. Pilots don't agree on the landing order among themselves. They all talk to the tower.
+
+## Your task
+
+1. Create `AuctionRoom` with a list of bidders and *one* `highestBid`.
+2. Give it a `join(String name, int limit)` method that creates a bidder, remembers it and returns it.
+3. Move the check and the loop from `Bidder.bid` into `AuctionRoom.placeBid(Bidder from, int amount)`.
+4. Reduce `Bidder` to its name, its limit and the room. Remove `meet` and `highestSeen`.
+5. Update `Main`. The introductions disappear.
+
+Ben's bid should now be refused.
+
+**Go further:** let the room close the auction. After `close()`, it announces the winner and refuses new bids. Do you need to change `Bidder`?
+
+## What changed
+
+- **The bug can't come back.** Whoever joins hears everything. This is why the output is different.
+- **There's one highest bid,** so nobody can disagree about it.
+- **Ten bidders need 10 connections,** where they needed 90 before.
+- **The rules are in one place,** and you can read them without jumping between objects.
+
+The risk has moved to the middle. Every new rule wants to live in `AuctionRoom`, and it can grow until nobody understands it. When that happens, split it.
+
+## When to use it, and when not to
+
+**Use it when** many objects affect each other in ways that follow common rules. Chat rooms and forms are typical, for example when ticking one box enables three other fields.
+
+**Skip it when** only two or three objects talk, and in one direction. A direct call is easier to follow.
+
+**Easy to confuse:** with Observer, an object announces something and doesn't care who listens. A mediator actively *coordinates*. It decides what happens next, and can also say no.
