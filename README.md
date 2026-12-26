@@ -2,7 +2,9 @@
 
 An interactive site for learning all 22 design patterns in Java. Each lesson starts with messy code. You read the explanation, edit the code, run it, and compare it with a solution, all on one page.
 
-**Status:** all 22 lessons are written. The site is not live yet.
+There are 66 lessons: every pattern has a main lesson and two extra examples. A practice page with 25 questions asks which pattern fits, and a short guide explains how to read the diagrams.
+
+**Status:** all lessons are written. The site is not live yet.
 
 - [Specification](docs/SPEC.md)
 - [Architecture, with diagrams](docs/architecture/README.md)
