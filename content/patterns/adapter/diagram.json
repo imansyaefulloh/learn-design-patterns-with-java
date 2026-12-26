@@ -1,0 +1,15 @@
+{
+  "boxes": [
+    { "id": "finder", "col": 0, "row": 0, "title": "QuoteFinder", "lines": ["findQuotes(…)"] },
+    { "id": "courier", "col": 1, "row": 0, "kind": "interface", "title": "Courier", "lines": ["quote(…)"] },
+    { "id": "bike", "col": 0, "row": 1, "title": "CityBike" },
+    { "id": "adapter", "col": 1, "row": 1, "title": "OldPostAdapter", "lines": ["quote(…)"] },
+    { "id": "client", "col": 2, "row": 1, "title": "OldPostClient", "lines": ["requestRate(…)"] }
+  ],
+  "arrows": [
+    { "from": "finder", "to": "courier", "type": "uses" },
+    { "from": "bike", "to": "courier", "type": "implements" },
+    { "from": "adapter", "to": "courier", "type": "implements" },
+    { "from": "adapter", "to": "client", "type": "uses" }
+  ]
+}

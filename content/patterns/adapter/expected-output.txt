@@ -1,0 +1,2 @@
+CityBike: 1500 cents, days: 1
+OldPost: 1650 cents, days: 6

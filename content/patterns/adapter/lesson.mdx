@@ -1,0 +1,51 @@
+export const version = 1;
+
+## Problem
+
+A shop compares delivery prices. `CityBike` fits in well: it takes grams and kilometers, and returns a `Quote`.
+
+The old postal service doesn't. Its library, `OldPostClient`, wants *kilograms* and a *zone*, and answers with text such as `OK|12.50|4`. You can't change that class, because it comes from someone else.
+
+So `QuoteFinder` does the translating, and look at what that did to it. Its real job is to collect quotes, which takes two lines. The other half of the method is about zones, splitting text, and turning dollars into cents.
+
+If a second part of the shop needs the old courier, it has to repeat all of that. If the text format changes, you have to find every copy.
+
+## Pattern idea
+
+An **Adapter** wraps an object with an awkward interface and offers the interface you actually want. It's the travel plug of programming: nothing changes in the wall, and nothing changes in your charger.
+
+<Diagram alt="QuoteFinder uses the Courier interface. CityBike and OldPostAdapter implement it. OldPostAdapter uses OldPostClient." />
+
+- The **target** is the interface that your code expects, here `Courier`.
+- The **adaptee** is the class that doesn't fit, `OldPostClient`.
+- The **adapter**, `OldPostAdapter`, implements the target, holds the adaptee, and translates in both directions: the question on the way in, the answer on the way out.
+
+## Your task
+
+1. Create a `Courier` interface. Decide what it returns when a courier can't deliver. An `Optional<Quote>` makes that case hard to overlook.
+2. Make `CityBike` implement it.
+3. Create `OldPostAdapter`, which implements `Courier` and receives an `OldPostClient` in its constructor. Move all the translation there.
+4. Let `QuoteFinder` receive a `List<Courier>` and treat every courier the same.
+5. Update `Main`.
+
+Don't touch `OldPostClient`.
+
+**Go further:** add a third courier whose class returns prices in whole dollars and delivery time in hours. What do you have to change outside the new adapter?
+
+## What changed
+
+- **`QuoteFinder` does one job.** It no longer knows about zones, kilograms or text.
+- **The translation lives in one place.** When the old courier changes its format, one class changes.
+- **Couriers are interchangeable.** You can test `QuoteFinder` with a made-up courier, without any library.
+
+The awkward code didn't disappear. It moved to a place where it's expected, and where nobody else has to read it.
+
+## When to use it, and when not to
+
+**Use it when** you need a class that you can't change, and its interface doesn't match the rest of your code. Libraries, old systems and other companies' services are the usual cases.
+
+**Skip it when** you own both sides. If you can simply change the awkward class, do that.
+
+**Keep adapters thin.** An adapter translates. When it starts to make business decisions, such as giving discounts, those belong somewhere else.
+
+**Easy to confuse:** a Decorator also wraps an object, but keeps the same interface and adds behavior. An Adapter changes the interface and adds nothing.
