@@ -38,7 +38,7 @@ cd web && npm run test:e2e                        # browser tests, needs a runni
 | Part | Job |
 |---|---|
 | `web/` | React app: catalog, lessons, editor. Progress stays in the browser |
-| `content/patterns/` | One folder per lesson: text, diagram, starter and solution |
+| `content/patterns/` | One folder per pattern: the lesson with text, diagram, starter and solution, and two extra examples in `2/` and `3/` |
 | `server/api/` | Public API: checks submissions and queues runs |
 | `server/runner/` | Private service: starts one throwaway container per run |
 | `sandbox/` | The image that compiles and runs learner code, with no network |

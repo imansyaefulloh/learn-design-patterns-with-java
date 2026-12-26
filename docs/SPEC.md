@@ -47,7 +47,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - Finds patterns by name or by what they do.
 - Explains how a lesson works and answers common questions. It makes no claims we can't prove, such as invented reviews or user numbers.
 
-### Lesson page (`/patterns/:slug`)
+### Lesson page (`/patterns/:slug`, extra examples at `/patterns/:slug/2` and `/3`)
 
 ```
 ┌──────────────────┬──────────────────────────────────┐
@@ -63,6 +63,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 ```
 
 - The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
+- Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and only that one decides whether the pattern counts as done.
 - The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
@@ -73,6 +74,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Lesson content
 
+Each pattern has one full lesson and two extra examples. An extra example shows the pattern in a different situation, or a different variant of it, and has four sections: **Problem**, **How the pattern fits**, **Your task** and **What changed**.
+
 Every lesson has the same five sections: **Problem**, **Pattern idea** (with an original diagram), **Your task**, **What changed** (a walkthrough of the solution), and **When to use it, and when not to**.
 
 - Text, code, scenarios and diagrams are original. Nothing is copied or closely paraphrased from refactoring.guru.
@@ -81,7 +84,7 @@ Every lesson has the same five sections: **Problem**, **Pattern idea** (with an 
 
 ### Saved progress
 
-Stored in `localStorage` under `ldp:v1:<slug>`: the learner's files, done state, whether that was counted, the lesson version and the last update time.
+Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time.
 
 - Edits save within 1 second of the last keystroke.
 - If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
@@ -299,7 +302,8 @@ web/                        React app
   src/lib/                  API client and utilities
   e2e/                      Playwright tests
   scripts/                  Lesson checker
-content/patterns/<slug>/    One folder per lesson
+content/examples.json       Titles of the examples
+content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
   diagram.svg               Original diagram
   starter/*.java            Messy code

@@ -17,7 +17,7 @@ export function PatternLibrary({ statusOf }: { statusOf: (slug: string) => Lesso
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
           <h2 id="patterns-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">All 22 patterns</h2>
-          <p className="mt-3 max-w-xl text-muted-foreground">Take them in any order. Each lesson takes 15 to 30 minutes.</p>
+          <p className="mt-3 max-w-xl text-muted-foreground">Take them in any order. Each one has a 15 to 30 minute lesson, and two more examples for practice.</p>
         </div>
         <label className="relative block w-full sm:w-80">
           <span className="sr-only">Search patterns</span>

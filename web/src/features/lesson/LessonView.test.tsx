@@ -264,7 +264,7 @@ describe("LessonView", () => {
     it("shows a finished example at once, and leaves the pattern itself unfinished", async () => {
       show(secondExample);
       await user.click(screen.getByRole("button", { name: "Mark as done" }));
-      expect(examples().getByRole("link", { name: /restaurant ranking.*done/i })).toBeVisible();
+      expect(examples().getByRole("link", { name: /done.*restaurant ranking/i })).toBeVisible();
       expect(examples().getAllByRole("link", { name: /done/i })).toHaveLength(1);
       expect(isDone("strategy")).toBe(false);
     });

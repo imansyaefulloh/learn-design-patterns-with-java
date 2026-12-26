@@ -74,3 +74,19 @@ test("section links move through the explanation and show where you are", async 
   await page.getByRole("region", { name: "Explanation" }).evaluate((pane) => pane.scrollTo({ top: 0, behavior: "instant" }));
   await expect(sections.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "location");
 });
+
+test("a learner switches between examples, and each keeps its own code", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await replaceCode(page, "// first example");
+  const examples = page.getByRole("navigation", { name: "Examples" });
+  await examples.getByRole("link", { name: /Splitting the bill/ }).click();
+  await expect(page).toHaveURL(/\/patterns\/strategy\/3$/);
+  await expect(editor(page)).toContainText("bill.print(true)");
+
+  await page.getByRole("tab", { name: "Solution" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page)).toContainText("Kim pays 33.34");
+
+  await page.goBack();
+  await expect(editor(page)).toContainText("// first example");
+});

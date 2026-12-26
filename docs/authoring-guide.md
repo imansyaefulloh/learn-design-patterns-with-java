@@ -16,9 +16,17 @@ Create `content/patterns/<slug>/`, using the slug from `web/src/features/lesson/
 
 The site picks up a new folder by itself.
 
+## Extra examples
+
+Every pattern has two more examples, in the folders `2` and `3` inside the pattern's folder. They contain the same files as a lesson, without a diagram. Their titles are in `content/examples.json`, in order, starting with the title of the lesson itself.
+
+An extra example must add something: another variant of the pattern, a typical mistake, or a shorter way in modern Java. Don't repeat the idea. Say how this case differs from the ones before.
+
+Use these four headings: **Problem**, **How the pattern fits** (the role of each class), **Your task** and **What changed** (including when not to do it this way).
+
 ## Sections
 
-Use these five headings, in this order:
+A lesson uses these five headings, in this order:
 
 1. **Problem:** what the program does, and which specific changes are painful. Point to real lines in the starter.
 2. **Pattern idea:** the idea in two or three sentences, the diagram, and the role of each class.
