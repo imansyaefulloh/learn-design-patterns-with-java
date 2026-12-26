@@ -65,7 +65,10 @@ export function useWorkspace(lesson: Lesson) {
     toggleDone: () => {
       // Totals are per pattern, so extra examples stay out of them.
       if (!progress.done && !progress.counted && lesson.id === lesson.slug) countLesson(lesson.slug);
-      update({ done: !progress.done, counted: true });
+      const change = { done: !progress.done, counted: true };
+      update(change);
+      // Saved at once, because the next lesson may show this mark right away.
+      setCanSave(writeProgress(lesson.id, { ...progress, ...change, updatedAt: new Date().toISOString() }));
     },
   };
 }

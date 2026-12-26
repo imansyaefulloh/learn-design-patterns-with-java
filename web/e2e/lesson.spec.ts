@@ -90,3 +90,31 @@ test("a learner switches between examples, and each keeps its own code", async (
   await page.goBack();
   await expect(editor(page)).toContainText("// first example");
 });
+
+test("switching examples never empties the page and keeps the size of the panes", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await expect(editor(page)).toBeVisible();
+  const separator = page.getByRole("separator", { name: "Resize explanation" });
+  await separator.focus();
+  await page.keyboard.press("ArrowRight");
+  const width = async () => (await page.getByRole("region", { name: "Explanation" }).boundingBox())?.width ?? 0;
+  const before = await width();
+
+  // Checks every frame while the examples change.
+  await page.evaluate(() => {
+    const state = window as unknown as { emptyFrames: number };
+    state.emptyFrames = 0;
+    const check = () => {
+      if (!document.querySelector(".cm-line") || !document.querySelector('[aria-label="Explanation"]')) state.emptyFrames++;
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+  const examples = page.getByRole("navigation", { name: "Examples" });
+  for (const name of [/Restaurant ranking/, /Splitting the bill/, /Shipping prices/]) {
+    await examples.getByRole("link", { name }).click();
+    await expect(examples.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+  }
+  expect(await page.evaluate(() => (window as unknown as { emptyFrames: number }).emptyFrames)).toBe(0);
+  expect(await width()).toBeCloseTo(before, 0);
+});
