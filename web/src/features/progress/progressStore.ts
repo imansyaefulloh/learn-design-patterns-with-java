@@ -5,6 +5,8 @@ export type Progress = {
   /** Null until the learner changes something, so they always get the latest starter code. */
   files: SourceFile[] | null;
   done: boolean;
+  /** Already added to the anonymous total, so marking it again adds nothing. */
+  counted?: boolean;
   /** The lesson version these files started from. */
   version: number;
   updatedAt: string;

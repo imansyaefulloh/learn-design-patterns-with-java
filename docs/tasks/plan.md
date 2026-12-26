@@ -149,10 +149,4 @@ Sizes: S is 1–2 files, M is 3–5. Generated scaffold files aren't counted. **
 
 ## Open Questions
 
-| # | Question | Needed by |
-|---|---|---|
-| 1 | Is an anonymous "lesson done" count plus a feedback link OK? This needs a small spec change, and one place to keep the totals. | T54 |
-| 2 | Is anything already using ports 80 and 443 on the VPS? | T31 (ideally T26) |
-| 3 | Which domain name will the site use? | T31 |
-| 4 | What does `uname -rm` print on the VPS? | T3 |
-| 5 | Which GitHub account and repository name, and is public OK? | T17 |
+None. The answers are in the [spec](../SPEC.md#settled-questions).

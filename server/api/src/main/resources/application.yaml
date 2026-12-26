@@ -13,3 +13,6 @@ queue:
   max-concurrent: 2
   max-waiting: 10
   max-wait: 15s
+
+counts:
+  folder: ${java.io.tmpdir}/ldp-counts

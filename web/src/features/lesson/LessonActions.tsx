@@ -2,6 +2,8 @@ import { Check, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "./ConfirmButton";
 
+const FEEDBACK_URL = "https://github.com/imansyaefulloh/learn-design-patterns-with-java/issues/new";
+
 type Props = {
   running: boolean;
   done: boolean;
@@ -29,7 +31,12 @@ export function LessonActions({ running, done, onRun, onReset, onToggleDone }: P
         action="Reset code"
         onConfirm={onReset}
       />
-      <Button size="sm" variant={done ? "secondary" : "outline"} aria-pressed={done} onClick={onToggleDone} className="ml-auto">
+      {done && (
+        <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className="ml-auto text-sm underline underline-offset-4">
+          Give feedback
+        </a>
+      )}
+      <Button size="sm" variant={done ? "secondary" : "outline"} aria-pressed={done} onClick={onToggleDone} className={done ? "" : "ml-auto"}>
         {done && <Check aria-hidden />}
         {done ? "Done" : "Mark as done"}
       </Button>

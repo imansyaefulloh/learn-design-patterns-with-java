@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { readProgress, writeProgress, type Progress } from "@/features/progress/progressStore";
+import { countLesson } from "@/lib/countLesson";
 import { sortFiles, type Lesson, type SourceFile } from "./lessons";
 
 const SAVE_DELAY_MS = 400;
@@ -9,7 +10,7 @@ export function useWorkspace(lesson: Lesson) {
   const [progress, setProgress] = useState<Progress>(() => {
     const saved = readProgress(lesson.slug);
     if (saved?.files) return saved;
-    return { files: null, done: saved?.done ?? false, version: lesson.version, updatedAt: "" };
+    return { files: null, done: saved?.done ?? false, counted: saved?.counted, version: lesson.version, updatedAt: "" };
   });
   const [canSave, setCanSave] = useState(true);
   const files = progress.files ?? lesson.starter;
@@ -61,6 +62,9 @@ export function useWorkspace(lesson: Lesson) {
     remove: (name: string) => updateFiles((current) => current.filter((file) => file.name !== name)),
     reset: () => update({ files: null, version: lesson.version }),
     keepCode: () => update({ version: lesson.version }),
-    toggleDone: () => update({ done: !progress.done }),
+    toggleDone: () => {
+      if (!progress.done && !progress.counted) countLesson(lesson.slug);
+      update({ done: !progress.done, counted: true });
+    },
   };
 }

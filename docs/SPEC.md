@@ -75,7 +75,7 @@ Every lesson has the same five sections: **Problem**, **Pattern idea** (with an 
 
 ### Saved progress
 
-Stored in `localStorage` under `ldp:v1:<slug>`: the learner's files, done state, the lesson version and the last update time.
+Stored in `localStorage` under `ldp:v1:<slug>`: the learner's files, done state, whether that was counted, the lesson version and the last update time.
 
 - Edits save within 1 second of the last keystroke.
 - If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
@@ -139,6 +139,15 @@ Error responses use Spring's `ProblemDetail` format. `GET /api/health` reports w
 
 **Input rules:** 1 to 20 files, 64 KB in total, unique names matching `[A-Z][A-Za-z0-9_]*\.java`, and no folders or packages.
 
+### Lesson count API
+
+Totals only. No identifier, IP address or time is stored, so nobody can be recognized from them.
+
+- `POST /api/lessons/{slug}/done` adds one to a lesson's total and returns `204`. Unknown lessons get `404`.
+- `GET /api/lessons/done` returns `{"total": 3, "lessons": {"strategy": 2, "observer": 1}}`.
+
+The browser sends this once per lesson, the first time it is marked as done, and remembers that in `counted`. If it fails, the learner notices nothing. Totals are kept in one small file on a Docker volume, so no database is needed.
+
 ### Limits
 
 Starting values. All are configurable, and must be tested on the VPS before launch.
@@ -173,7 +182,8 @@ If gVisor can't run on the VPS, falling back to Docker's default runtime needs t
 
 - No accounts, cookies or third-party trackers.
 - Submitted code is never logged or stored after the run.
-- nginx access logs contain IP addresses and are deleted after 14 days.
+- This project's nginx logs only shortened IP addresses, such as `203.0.113.0`. The VPS's own nginx, which handles HTTPS for all sites there, keeps its existing log settings.
+- Lesson totals are anonymous.
 
 ## Environments
 
@@ -185,7 +195,7 @@ Three Compose files: `compose.yaml` holds what both environments share, and one 
 | **`/api` routing** | Vite proxy | nginx |
 | **Backend** | Source mounted, restarts on change | Prebuilt images |
 | **Images** | Built locally | Pulled from GitHub Container Registry by commit SHA |
-| **Open ports** | Web and api, on `127.0.0.1` only | nginx only |
+| **Open ports** | Web and api, on `127.0.0.1` only | nginx only, on `127.0.0.1:3200`, behind the VPS's own nginx |
 | **Sandbox runtime** | gVisor if installed, otherwise Docker's default | gVisor required |
 | **Restart, memory limits, log rotation** | Off | On |
 
@@ -407,8 +417,8 @@ export function OutputPane({ state }: { state: RunState }) {
 
 ### Six months after launch
 
-- [ ] At least 25 people the author doesn't know have each marked 3 or more lessons as done. (Proposed number; see question 1.)
-- [ ] At least 5 of them say it was clearer than reading alone.
+- [ ] Lessons have been marked as done at least 75 times in total.
+- [ ] At least 5 people the author doesn't know say it was clearer than reading alone.
 
 ## Out of Scope (Deferred)
 
@@ -433,10 +443,12 @@ export function OutputPane({ state }: { state: RunState }) {
 | Traffic spikes slow the VPS's other apps | Two concurrent runs, a short queue, CPU and memory caps |
 | A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main`, owner approval, pinned actions |
 
-## Open Questions
+## Settled Questions
 
-1. **How should success be measured without accounts?** Progress stays in the browser, so you couldn't see whether anyone finished a lesson. *Recommendation:* send an anonymous "lesson done" count with no identifier, and add a short feedback link. That gives totals per lesson, not per person, so the six-month target would become a total, such as 75 lessons completed.
-2. **Is something already using ports 80 and 443 on the VPS?** If so, this project's nginx should sit behind it on a local port. If not, it handles HTTPS itself.
-3. **What domain name will the site use?** Needed for HTTPS and the deployment guide, but it doesn't block development.
-4. **Which Linux kernel and CPU type does the VPS have?** gVisor needs Linux 5.9+ on x86_64 or ARM64. `uname -rm` shows both.
-5. **Which GitHub account and repository name should be used, and is public OK?** *Recommendation:* a public repository named `learn-design-pattern-with-java`. If it's private, check that your GitHub plan supports required approvals and branch protection, and the VPS will need credentials to pull.
+Answered by the owner on 2026-12-26, or checked directly.
+
+1. **Measuring success:** an anonymous count of finished lessons, plus a feedback link.
+2. **Ports on the VPS:** its own nginx already serves other sites on 80 and 443. This project sits behind it on `127.0.0.1:3200`.
+3. **Domain:** `design-patterns.imans.dev`, which already points to the VPS.
+4. **VPS system:** Linux 7.0 on x86_64, with gVisor already registered in Docker.
+5. **Repository:** `imansyaefulloh/learn-design-patterns-with-java` on GitHub, public.

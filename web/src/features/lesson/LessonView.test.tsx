@@ -193,4 +193,39 @@ describe("LessonView", () => {
       expect(screen.queryByText(/lesson has been updated/i)).not.toBeInTheDocument();
     });
   });
+
+  describe("counting finished lessons", () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      fetchMock.mockClear();
+    });
+
+    it("counts a lesson once, however often it is marked", async () => {
+      const { unmount } = show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      unmount();
+      show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith("/api/lessons/strategy/done", expect.objectContaining({ method: "POST" }));
+    });
+
+    it("doesn't bother the learner when counting fails", async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(screen.getByRole("button", { name: "Done" })).toBeVisible();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("asks for feedback once the lesson is done", async () => {
+      show();
+      expect(screen.queryByRole("link", { name: /feedback/i })).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(screen.getByRole("link", { name: /feedback/i })).toHaveAttribute("href", expect.stringContaining("github.com"));
+    });
+  });
 });
