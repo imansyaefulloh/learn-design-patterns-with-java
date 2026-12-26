@@ -136,7 +136,7 @@ function Code({ children }: { children: string }) {
 }
 
 const heading = "text-2xl font-semibold tracking-tight";
-const picture = "flex items-center justify-center rounded-lg border bg-card p-4";
+const picture = "flex items-center justify-center rounded-lg border bg-card p-4 dark:bg-background";
 
 /** Explains the symbols of the class diagrams in the lessons. */
 export function DiagramGuidePage() {
