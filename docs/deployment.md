@@ -76,7 +76,9 @@ Do these in this order:
 
 ### 5. First release
 
-Run the **Deploy** workflow by hand with the latest commit SHA from `main`. New packages on GitHub are private, so the first release stops with "Could not download". On your profile, open **Packages** and make `web`, `api`, `runner` and `sandbox` public. Then run the failed job again.
+Run the **Deploy** workflow by hand with the latest commit SHA from `main`. The first upload of each image can fail with "denied", right after GitHub has created its package. Run the failed job again until all four are uploaded. On 26 December 2026 that took three attempts.
+
+Before you approve the release, open **Packages** on your profile and check that `web`, `api`, `runner` and `sandbox` are public. If one is private, the server can't download it, and the release stops with "Could not download".
 
 ### 6. Turn on the site
 
