@@ -28,7 +28,14 @@ export function sectionId(heading: string): string {
 /** Distance from the top of the pane at which a heading counts as reached. */
 const REACHED = 120;
 
-export function SectionNav({ pane, sections }: { pane: RefObject<HTMLElement | null>; sections: typeof lessonSections }) {
+type Props = {
+  pane: RefObject<HTMLElement | null>;
+  sections: typeof lessonSections;
+  /** Called before moving to a section, so that it can be opened. */
+  onJump: (id: string) => void;
+};
+
+export function SectionNav({ pane, sections, onJump }: Props) {
   const [current, setCurrent] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -51,6 +58,7 @@ export function SectionNav({ pane, sections }: { pane: RefObject<HTMLElement | n
   // Without adding to the browser's history, so Back still leaves the lesson.
   function jump(event: MouseEvent, id: string) {
     event.preventDefault();
+    onJump(id);
     const heading = document.getElementById(id);
     heading?.scrollIntoView();
     heading?.focus({ preventScroll: true });

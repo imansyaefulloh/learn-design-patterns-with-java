@@ -131,6 +131,34 @@ test("section links move through the explanation and show where you are", async 
   await expect(sections.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "location");
 });
 
+test("the explanation of the solution opens with its section link", async ({ page }) => {
+  await page.goto("/patterns/strategy/2");
+  const pane = page.getByRole("region", { name: "Explanation" });
+  const text = pane.locator("section > div").last();
+  await expect(page.getByRole("button", { name: "Show the explanation" })).toBeVisible();
+  await expect(text.getByRole("listitem").first()).not.toBeVisible();
+  await page.getByRole("link", { name: "What changed" }).click();
+  await expect(text.getByRole("listitem").first()).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "What changed" })).toBeFocused();
+});
+
+for (const width of [1280, 390]) {
+  test(`opening the solution at ${width} px doesn't move what the learner is looking at`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/patterns/strategy");
+    await expect(editor(page)).toBeVisible();
+    // Below the closed section: the last section on wide screens, the editor on phones.
+    const watched = width > 1000 ? page.getByText("Skip it when").first() : page.getByRole("tab", { name: "Solution" });
+    await watched.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const top = async () => (await watched.boundingBox())?.y ?? 0;
+    const before = await top();
+    await page.getByRole("tab", { name: "Solution" }).click();
+    await expect(page.getByRole("button", { name: "Show the explanation" })).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(Math.abs((await top()) - before)).toBeLessThan(2);
+  });
+}
+
 test("a learner switches between examples, and each keeps its own code", async ({ page }) => {
   await page.goto("/patterns/strategy");
   await replaceCode(page, "// first example");

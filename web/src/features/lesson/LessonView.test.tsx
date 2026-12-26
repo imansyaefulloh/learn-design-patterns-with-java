@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCode, RunError, type RunResult } from "@/lib/runApi";
 import { isDone, readProgress, writeProgress } from "@/features/progress/progressStore";
 import { sampleLesson } from "@/test/lesson";
+import { loadLesson } from "./lessons";
 import { LessonView } from "./LessonView";
 import { findPattern, patterns, type Pattern } from "./patterns";
 
@@ -178,6 +179,83 @@ describe("LessonView", () => {
       await user.click(screen.getByRole("button", { name: "Run" }));
       expect(await screen.findByText("hi")).toBeVisible();
       expect(status()).not.toHaveTextContent(/matches|differs/);
+    });
+  });
+
+  describe("the explanation of the solution", () => {
+    const text = () => screen.getByText("Each rule has its own class.");
+    const button = () => screen.queryByRole("button", { name: "Show the explanation" });
+
+    it("is closed at first, while its heading and the other sections are visible", () => {
+      show();
+      expect(text()).not.toBeVisible();
+      expect(button()).toBeVisible();
+      expect(screen.getByText(/try the task first/i)).toBeVisible();
+      expect(screen.getByRole("heading", { name: "What changed" })).toBeVisible();
+      expect(screen.getByText("Use it when rules vary.")).toBeVisible();
+    });
+
+    it("opens with its button and moves the focus to the heading", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Show the explanation" }));
+      expect(text()).toBeVisible();
+      expect(button()).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "What changed" })).toHaveFocus();
+    });
+
+    it("opens with its section link, but not with the others", async () => {
+      show();
+      await user.click(screen.getByRole("link", { name: "When to use it" }));
+      expect(text()).not.toBeVisible();
+      await user.click(screen.getByRole("link", { name: "What changed" }));
+      expect(text()).toBeVisible();
+    });
+
+    it("opens with the solution, and stays open afterwards", async () => {
+      show();
+      await user.click(screen.getByRole("tab", { name: "Solution" }));
+      expect(text()).toBeVisible();
+      await user.click(screen.getByRole("tab", { name: "Your code" }));
+      expect(text()).toBeVisible();
+    });
+
+    it("opens when the lesson is marked as done, and stays open if that is undone", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(text()).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      expect(text()).toBeVisible();
+    });
+
+    it("is open in a finished lesson", () => {
+      writeProgress("strategy", { files: null, done: true, version: 1, updatedAt: "" });
+      show();
+      expect(text()).toBeVisible();
+    });
+
+    it("stays closed while the learner edits and runs", async () => {
+      show();
+      await user.type(editor(), "!");
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(await screen.findByText("hi")).toBeVisible();
+      expect(text()).not.toBeVisible();
+    });
+
+    it("opens when the browser's page search finds it", () => {
+      show();
+      const closed = text().closest("[hidden]");
+      expect(closed).toHaveAttribute("hidden", "until-found");
+      act(() => void closed?.dispatchEvent(new Event("beforematch", { bubbles: true })));
+      expect(text()).toBeVisible();
+    });
+
+    it.each(["strategy", "strategy/2"])("closes exactly that section in the real lesson %s", async (id) => {
+      show(await loadLesson(id));
+      const closed = document.querySelector("[hidden='until-found']");
+      expect(closed?.textContent?.length).toBeGreaterThan(200);
+      expect(closed?.querySelector("h2")).toBeNull();
+      expect(closed?.closest("section")?.querySelector("h2")).toHaveTextContent("What changed");
+      expect(screen.getByRole("heading", { name: "Your task" }).closest("section")).toBe(screen.getByRole("region", { name: "Explanation" }));
     });
   });
 
