@@ -1,0 +1,11 @@
+{
+  "boxes": [
+    { "id": "a", "col": 0, "row": 0, "title": "Passports desk" },
+    { "id": "b", "col": 0, "row": 1, "title": "Permits desk" },
+    { "id": "one", "col": 2, "row": 0, "title": "TicketDispenser", "lines": ["static INSTANCE", "getInstance()", "nextNumber()"] }
+  ],
+  "arrows": [
+    { "from": "a", "to": "one", "type": "uses", "label": "same object" },
+    { "from": "b", "to": "one", "type": "uses", "label": "same object" }
+  ]
+}

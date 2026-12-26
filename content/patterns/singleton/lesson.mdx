@@ -1,0 +1,58 @@
+export const version = 1;
+
+## Problem
+
+A public office has several service desks and one waiting room. Every visitor gets a number, and a screen calls the numbers one by one.
+
+Run the code. Ana and Ben *both* get number 1.
+
+The reason is in `ServiceDesk`: each desk creates its own `TicketDispenser`, so each one starts counting from the beginning. The office needs all desks to use **the same** dispenser. Nothing in the code says so, and nothing stops the next person from writing `new TicketDispenser()` again.
+
+## Pattern idea
+
+A **Singleton** is a class that allows only one instance of itself and gives everyone a way to reach it.
+
+<Diagram alt="The passports desk and the permits desk both use the same single TicketDispenser object." />
+
+It takes three things:
+
+- A **private constructor**, so no other class can use `new`.
+- A **static field** that holds the one instance.
+- A **static method**, usually called `getInstance()`, that returns it.
+
+Java creates the static field when the class is first used, and guarantees that this happens only once, even with many threads.
+
+This is the best-known pattern, and also the most criticized one. Learn how it works here, and read the last section before you use it.
+
+## Your task
+
+1. Give `TicketDispenser` a private constructor. See how `ServiceDesk` stops compiling. That's the protection you want.
+2. Add a `private static final` field that holds the single instance.
+3. Add `getInstance()`.
+4. Use it in `ServiceDesk`, and remove the desk's own dispenser.
+
+The three visitors should now get the numbers 1, 2 and 3.
+
+**Go further:** solve the same problem *without* a singleton. Create one ordinary `TicketDispenser` in `Main` and pass it to both desks through their constructor. Which version would you rather test?
+
+## What changed
+
+- **Numbers are unique,** so the output now differs from the starter.
+- **A second dispenser is impossible.** The compiler enforces it.
+- **`nextNumber()` became `synchronized`.** Once an object is shared by everyone, two threads may call it at the same time. A singleton doesn't solve that for you.
+
+There's also a loss. From outside, `ServiceDesk` no longer shows that it needs a dispenser. You only find out by reading the method body.
+
+## When to use it, and when not to
+
+**Use it when** a second instance would be a real error, *and* passing the object around isn't practical. Those cases are rarer than they seem.
+
+**Know what it costs:**
+
+- **Hidden connections.** Any line of code anywhere can reach the object, so it's hard to know who depends on it.
+- **Awkward tests.** The state survives from one test to the next. A test that expects number 1 fails if another test ran first.
+- **A decision that's hard to undo.** The day the office opens a second waiting room, "only one" stops being true.
+
+**Prefer this instead:** create one object when the program starts, and pass it to whoever needs it. You still have a single instance, but every class shows what it uses. Frameworks such as Spring do exactly this for you.
+
+If you do need a singleton, an `enum` with a single value is the shortest safe way to write one in Java.
