@@ -23,6 +23,29 @@ A facade can hide more than the steps. It can also offer **one clear way to fail
 3. Handle all three kinds of failure there, and stop at the first one.
 4. Let `Studio` print only the message.
 
+<Hints>
+<Hint>
+
+The three tools report problems in three different ways. `SoundTool` throws an exception, `Transcriber` returns `null`, and `Feed` returns a number. `Studio` handles only two of them. Which one does it forget?
+
+</Hint>
+<Hint>
+
+Turn each kind of failure into the same `Result`, and return at once:
+
+```java
+String transcript = transcriber.transcribe(title);
+if (transcript == null) {
+    return new Result(false, title + ": not published, nobody is speaking");
+}
+// add it to the feed, and check the number that comes back
+```
+
+For the first tool, return the `Result` inside the `catch` block.
+
+</Hint>
+</Hints>
+
 **Go further:** a missing transcript is annoying, but maybe it shouldn't stop an episode. Change the facade so that it publishes anyway and mentions the problem. Does `Studio` have to change?
 
 ## What changed

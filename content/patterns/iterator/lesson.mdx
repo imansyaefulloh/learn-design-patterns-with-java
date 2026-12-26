@@ -33,6 +33,29 @@ An iterator finds the next element only when somebody asks for it. So it can eve
 
 The dates should stay the same. Only the number of calculated dates goes down.
 
+<Hints>
+<Hint>
+
+A list has to know all its dates before you can use it. An iterator only has to know one: the date it will hand out next. What does `next()` have to do so that the *following* call gives a different date?
+
+</Hint>
+<Hint>
+
+The tricky part is the order in `next()`. You have to return the old date, but move on before you leave the method:
+
+```java
+public LocalDate next() {
+    LocalDate date = upcoming;
+    // move "upcoming" on, and count this date
+    return date;
+}
+```
+
+`upcoming` is a field of `DateIterator` that starts with `first`.
+
+</Hint>
+</Hints>
+
 **Go further:** add an optional last date to `Repeating`. Now `hasNext()` has a real job. Did `Calendar` have to change?
 
 ## What changed

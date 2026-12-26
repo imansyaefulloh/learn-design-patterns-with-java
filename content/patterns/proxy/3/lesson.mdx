@@ -23,6 +23,31 @@ This is the third common kind of proxy: a **placeholder** that creates the real 
 3. Use `LazyChapter` in `Main`.
 4. Check the output: one download, and playing chapter 2 again doesn't repeat it.
 
+<Hints>
+<Hint>
+
+The download happens in the constructor of `RecordedChapter`. So the question is *when* somebody calls `new RecordedChapter(…)`. The list of contents only needs the titles, and `LazyChapter` can answer that by itself.
+
+</Hint>
+<Hint>
+
+Keep the real chapter in a field that's empty at first:
+
+```java
+private RecordedChapter chapter;
+
+@Override
+public void play() {
+    if (chapter == null) {
+        // now it's really needed
+    }
+    chapter.play();
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** when chapter 2 starts, listeners will probably want chapter 3 next. Where would you put code that prepares it in advance?
 
 ## What changed

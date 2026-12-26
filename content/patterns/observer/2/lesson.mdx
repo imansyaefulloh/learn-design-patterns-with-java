@@ -23,6 +23,30 @@ Turn it around. The sensor knows best when its value changes, so it should speak
 3. In `Main`, connect the devices: `sensor.onChange(pump::react)`, and the same for the phone.
 4. Delete `Garden` and the method `read()`.
 
+<Hints>
+<Hint>
+
+`Garden` remembers the last value because it has to ask again and again. The sensor knows right away when there's a new value. So the `last` field and the comparison move into `MoistureSensor`.
+
+</Hint>
+<Hint>
+
+The sensor stops early if nothing has changed:
+
+```java
+public void measure(int moisture) {
+    if (moisture == last) {
+        return;
+    }
+    // remember the value, then tell every listener
+}
+```
+
+Nobody asks the sensor any more, so the line in `Main` that counts the questions can go too.
+
+</Hint>
+</Hints>
+
 **Go further:** let `onChange` return a `Runnable` that removes the listener again. Lambdas are hard to remove otherwise. Why?
 
 ## What changed

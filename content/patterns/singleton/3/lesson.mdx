@@ -21,6 +21,27 @@ The settings needed one shared object because it *changes*. The word list needs 
 4. In `WordGame`, remove the field and ask for the instance inside `play`.
 5. Run the code. "Loading" should appear once, and only after the rules were shown.
 
+<Hints>
+<Hint>
+
+Java loads a nested class only when it's used for the first time. A constant inside `Holder` is therefore not created when `WordList` is loaded, but when somebody asks `Holder` for it.
+
+</Hint>
+<Hint>
+
+Only `getInstance()` touches the holder:
+
+```java
+private static class Holder {
+    private static final WordList INSTANCE = new WordList();
+}
+```
+
+In `WordGame`, call `WordList.getInstance()` inside `play`. If you keep the instance in a field, the list is loaded as soon as the game is created.
+
+</Hint>
+</Hints>
+
 **Go further:** put the instance directly into a constant of `WordList`, without `Holder`. When is the list loaded now? In this program you won't see a difference. Add a static method to `WordList` that doesn't need the words, and call it first.
 
 ## What changed

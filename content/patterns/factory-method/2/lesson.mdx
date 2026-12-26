@@ -25,6 +25,30 @@ The steps of a backup never change. Only the *place* does, so creating the place
 3. Create `DiskBackup` and `CloudBackup`. Each one only overrides `openStorage()`.
 4. Use them in `Main`. The output should stay the same.
 
+<Hints>
+<Hint>
+
+After the `if` chain at its start, `run` never looks at `target` again. It only uses `storage`. So the loop, the size check and the printed lines can stay exactly as they are.
+
+</Hint>
+<Hint>
+
+A subclass takes over one branch of the old `if`, and nothing else:
+
+```java
+public class DiskBackup extends BackupJob {
+    @Override
+    protected Storage openStorage() {
+        // the storage that "disk" used to create
+    }
+}
+```
+
+The numbers and names, such as `2000`, move into the subclasses too.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `TestStorage` with room for 10 MB, and a matching job. Check that large files are skipped, without a disk or an account.
 
 ## What changed

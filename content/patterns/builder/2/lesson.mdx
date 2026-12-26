@@ -21,6 +21,31 @@ The flight search used a builder for readable options. Here it does a second job
 3. In `build()`, throw an `IllegalStateException` if the end isn't after the start, or if place and link are both missing.
 4. Use the builder in `Main`. For the second event, catch the exception and print its message.
 
+<Hints>
+<Hint>
+
+While somebody is still filling in the values, the invitation is allowed to be incomplete. Only one method knows that everything has been said: `build()`. That's why the checks belong there, and not into the single steps.
+
+</Hint>
+<Hint>
+
+Check first, then create the object:
+
+```java
+public Invitation build() {
+    if (endHour <= startHour) {
+        throw new IllegalStateException(title + " must end after it starts");
+    }
+    // the same for a missing place and link
+    return new Invitation(this);
+}
+```
+
+The quiz night breaks both rules, so the order of the checks decides which message you see.
+
+</Hint>
+</Hints>
+
 **Go further:** collect *all* problems in a list and report them together. Whoever fills in a form will thank you.
 
 ## What changed

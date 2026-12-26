@@ -30,6 +30,30 @@ It works like asking a question at an office: "I can't approve that, but I'll as
 4. Three of the rules differ only in a limit and a name. Write *one* class, `Approver`, for all of them.
 5. Build the chain in `Main` and delete `ExpenseDesk`.
 
+<Hints>
+<Hint>
+
+Each `else` in `ExpenseDesk` means "somebody else has to decide". In the chain, this becomes a call to the next step. The last `else` is different, because there's nobody left to ask. That's the case where `next` is `null`.
+
+</Hint>
+<Hint>
+
+All steps share the way to the next one, so it belongs in `ApprovalStep`:
+
+```java
+protected String passOn(Expense expense) {
+    if (next == null) {
+        // the answer from the last else
+    }
+    return next.decide(expense);
+}
+```
+
+In `Main`, build the chain from the end. Create the finance team first with `null` as its next step, then the team lead with finance as the next step, and so on.
+
+</Hint>
+</Hints>
+
 **Go further:** add a department head who approves up to $2,000. Then build a second, shorter chain for a team without a team lead.
 
 ## What changed

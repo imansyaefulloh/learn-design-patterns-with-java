@@ -21,6 +21,30 @@ The stadium needed a separate class, `SeatCategories`, to hold its three shared 
 3. Create the record `Placed(PieceType type, String square)`, and use it instead of `Piece`.
 4. Run the code and compare the number of drawings.
 
+<Hints>
+<Hint>
+
+A white rook on a1 and one on h1 differ only in their square. The name, the value and the drawing are the same for all white rooks. So only the square has to be stored for each piece.
+
+</Hint>
+<Hint>
+
+Java runs the constructor of an `enum` once for each value. So this creates only one drawing per type:
+
+```java
+public enum PieceType {
+    WHITE_ROOK("white rook", 5),
+    BLACK_PAWN("black pawn", 1);
+
+    // three fields, and a constructor that creates the drawing
+}
+```
+
+The file name is made from the title, as in the old constructor of `Piece`.
+
+</Hint>
+</Hints>
+
 **Go further:** add the other ten types. How many drawings are there now, and does it matter how many games you load?
 
 ## What changed

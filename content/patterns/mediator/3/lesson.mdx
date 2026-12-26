@@ -23,6 +23,31 @@ The auction room refused bids, and the home control reacted to events. This medi
 4. Simplify `Main`. No nurse has to be introduced to another one. The output should still be the same.
 5. Now make it fair. Let the planner count how often each nurse has helped, for example in a `Map<Nurse, Integer>`, and choose the free nurse with the lowest count.
 
+<Hints>
+<Hint>
+
+The search needs a list of all nurses, and the planner is the only one that should have it. A nurse can pass itself on with `this`: once in the constructor, to join the plan, and again in `swap`, to say who's asking.
+
+</Hint>
+<Hint>
+
+For the fair version, don't stop at the first free nurse. Remember the best one so far:
+
+```java
+Nurse best = null;
+for (Nurse nurse : nurses) {
+    if (nurse == asking || !nurse.canWork(day)) {
+        continue;
+    }
+    // is this nurse better than the best one so far?
+}
+```
+
+If `best` is still `null` after the loop, nobody is free. Otherwise, add 1 to that nurse's count.
+
+</Hint>
+</Hints>
+
 **Go further:** nobody should work more than two extra shifts. Which classes do you have to change?
 
 ## What changed

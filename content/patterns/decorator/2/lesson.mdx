@@ -21,6 +21,29 @@ For the parcel, the order only mattered for the price of the insurance. Here it 
 3. Build both rooms in `Main`. The team room should print what it printed before.
 4. For the family room, shorten first and add the name last.
 
+<Hints>
+<Hint>
+
+The innermost formatter works first, and the outermost one last. In the old class, the text was shortened *after* the name was added, so the name used up some of the 20 characters. Which formatter has to be on the outside?
+
+</Hint>
+<Hint>
+
+Each decorator lets `inner` work first, then changes the result:
+
+```java
+@Override
+public String format(String sender, String text) {
+    String result = inner.format(sender, text);
+    // shorten the result if it's too long
+}
+```
+
+For the family room, start with `new PlainText()` and wrap it three times: hide the rude words, shorten, add the name.
+
+</Hint>
+</Hints>
+
 **Go further:** add a decorator that counts messages. It returns the text unchanged. Does its position matter?
 
 ## What changed

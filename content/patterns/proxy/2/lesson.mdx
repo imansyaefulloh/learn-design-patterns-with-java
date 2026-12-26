@@ -23,6 +23,29 @@ The exchange-rate proxy saved work. This one **guards**: it decides whether a ca
 3. Let both pages take a `Files`, and remove the check from `ProfilePage`.
 4. In `Main`, give each page the guarded files of its user.
 
+<Hints>
+<Hint>
+
+`ProfilePage` checks the rule, `SearchPage` forgets it. If the check sits in front of the files, no page can forget it, because no page can reach the files without it.
+
+</Hint>
+<Hint>
+
+The proxy asks the rule first, and only then the real files:
+
+```java
+@Override
+public String read(String employee) {
+    // may this user read the file? Then ask the real files.
+    return "(not allowed)";
+}
+```
+
+You find the condition in the old `ProfilePage`. In `Main`, Leo and Mara each need a `GuardedFiles` of their own, but both can share the same `StaffFiles`.
+
+</Hint>
+</Hints>
+
 **Go further:** let the proxy print a line for every refused attempt. Which other class has to change?
 
 ## What changed

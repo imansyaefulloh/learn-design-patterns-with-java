@@ -35,6 +35,27 @@ The word *implementation* can mislead. It doesn't mean "the class that implement
 4. Write `OutageAlert` and `ReminderAlert`. Neither may mention email or text messages.
 5. Combine them freely in `Main`, and delete the four old classes.
 
+<Hints>
+<Hint>
+
+Put `OutageEmail` and `OutageText` next to each other. The words are the same, only the layout differs. Then compare `OutageEmail` and `ReminderEmail`: now the layout is the same, and the words differ. Each of these two differences becomes its own group of classes.
+
+</Hint>
+<Hint>
+
+An alert knows *what* to say, a channel knows *how* to show it. They meet in one line:
+
+```java
+public void send() {
+    channel.deliver(title(), body());
+}
+```
+
+`OutageAlert` only has to return its title and its body. It passes the channel on with `super(channel)`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `ChatChannel`. Send both kinds of alert through it, and count your new classes.
 
 ## What changed

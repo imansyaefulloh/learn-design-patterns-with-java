@@ -23,6 +23,29 @@ Unlike an order for sorting, a split has a rule that you can get wrong: **the sh
 3. Replace the `boolean` parameter of `print` with a `Split`.
 4. Check that the equal shares now add up to 100.00.
 
+<Hints>
+<Hint>
+
+Divide 10000 cents by 3, and you get 3333 with 1 cent left over. The old code dropped that cent. The `%` operator tells you how many cents are left. Who pays them?
+
+</Hint>
+<Hint>
+
+There are always fewer leftover cents than people, so nobody pays more than one extra:
+
+```java
+int share = total / orders.size();
+int leftover = total % orders.size();
+for (int i = 0; i < orders.size(); i++) {
+    // the first "leftover" people pay one cent more
+}
+```
+
+`Bill` then prints `shares.get(i)` next to the person of `orders.get(i)`.
+
+</Hint>
+</Hints>
+
 **Go further:** Kim has a birthday and pays nothing. Write a `BirthdaySplit` that takes a name and another `Split`, and shares Kim's part among the rest.
 
 ## What changed

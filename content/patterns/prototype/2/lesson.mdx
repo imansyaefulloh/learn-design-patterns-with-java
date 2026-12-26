@@ -23,6 +23,31 @@ In the exam example, sharing a list was the problem. Here it's about **types**: 
 3. Give `Slime` and `Dragon` a private copy constructor that calls `super(other)`, and implement `copy()` with it.
 4. Reduce `Wave.fill` to a loop that calls `copy()`.
 
+<Hints>
+<Hint>
+
+Run the code and compare the health of the dragons. The young dragon has 80, its copies have 100. `copyOf` forgets the health, because it builds each monster from scratch. The class that owns a field is the best place to copy it.
+
+</Hint>
+<Hint>
+
+Each class copies its own fields and leaves the rest to the class above:
+
+```java
+private Slime(Slime other) {
+    super(other); // copies the health
+    this.color = other.color;
+}
+
+@Override
+public Slime copy() {
+    // one line that uses this constructor
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** add a `Ghost` with a `visible` field. You should not have to open `Wave`.
 
 ## What changed

@@ -26,6 +26,29 @@ The repeating dates were easy to calculate. Here, getting the next element can m
 
 The output should stay exactly the same, *including* the lines about loading pages. Finding the first shop should still stop after page 0.
 
+<Hints>
+<Hint>
+
+You need a new page in two cases: at the very beginning, and when you've used up the current page. An *empty* page is something else. It means that there's nothing more to come, so don't load another one after it.
+
+</Hint>
+<Hint>
+
+`hasNext()` loads if it has to, and only then answers:
+
+```java
+public boolean hasNext() {
+    // No page yet, or this one is used up and wasn't empty?
+    // Then load the next page, and start at position 0.
+    return index < current.size();
+}
+```
+
+A second call finds a page with something left in it, so it changes nothing. In `next()`, call `hasNext()` first.
+
+</Hint>
+</Hints>
+
 **Go further:** write a report that prints the largest transaction. How many lines does it take now?
 
 ## What changed

@@ -24,6 +24,31 @@ An undo takes a snapshot from the first stack and puts the *current* state on th
 4. Write `Snapshot undo(Snapshot current)` and `Snapshot redo(Snapshot current)`. If there's nothing to go back to, return `current`.
 5. Use it in `Planner`, and add a `redo()` method. Extend `Main` with one redo at the end.
 
+<Hints>
+<Hint>
+
+When you undo, the present becomes something you may want to come back to. So before `undo` returns the last snapshot, it has to put the current one on the *redo* stack. For `redo`, it's exactly the other way around.
+
+</Hint>
+<Hint>
+
+One step back looks like this. Here, `undo` is also the name of the stack:
+
+```java
+public Snapshot undo(Snapshot current) {
+    if (undo.isEmpty()) {
+        return current;
+    }
+    // keep the current one for redo
+    return undo.pop();
+}
+```
+
+In `Planner`, three things happen in one line: `plan.restore(history.undo(plan.save()))`.
+
+</Hint>
+</Hints>
+
 **Go further:** limit the history to 50 steps. Which end of the stack do you remove from?
 
 ## What changed

@@ -22,6 +22,33 @@ The setters are a problem of their own: any class could call `setHealth(9999)`.
 4. Replace the setters of `Hero` with methods that say what happens: `enter(String newRoom)`, `take(String key)` and `fall()`. Use them in `Game`.
 5. Remove the getters. Nobody needs them now.
 
+<Hints>
+<Hint>
+
+Run the code. After the fall, the hero still has the cave key, because `Game` only saves the health and the room. If the hero saves itself, `Game` doesn't have to know what belongs to a hero.
+
+</Hint>
+<Hint>
+
+The set of keys has to be copied twice, once in each direction:
+
+```java
+public Checkpoint save() {
+    return new Checkpoint(health, room, Set.copyOf(keys));
+}
+
+public void restore(Checkpoint checkpoint) {
+    health = checkpoint.health;
+    room = checkpoint.room;
+    // a new HashSet with the saved keys
+}
+```
+
+`Set.copyOf` returns a set that can't change. If the hero used it directly, picking up the next key would fail.
+
+</Hint>
+</Hints>
+
 **Go further:** keep a list of checkpoints, one per room, and let the player choose. Does `Hero` have to change?
 
 ## What changed

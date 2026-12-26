@@ -22,6 +22,27 @@ A composite doesn't have to be a tree of *things*. It can be a tree of **rules**
 4. In `Main`, build the first search from lambdas and groups. The first line of output must stay the same.
 5. Add the search that was impossible before: (at most 700 dollars and a balcony) or (at least 80 m² and a garden).
 
+<Hints>
+<Hint>
+
+`AllOf` can stop as soon as one rule says no. `AnyOf` can stop as soon as one says yes. In both cases, think about what it means if the loop reaches its end.
+
+</Hint>
+<Hint>
+
+A group is a rule too, so you can put one group into another:
+
+```java
+Rule first = new AllOf(List.of(
+        apartment -> apartment.rent() <= 900,
+        new AnyOf(List.of(balcony, garden))));
+```
+
+Here `balcony` is a `Rule` such as `Apartment::balcony`. For the new search, it's the other way around: an `AnyOf` on the outside, with two `AllOf` groups in it.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `Not` rule that turns the answer around. Is it a leaf or a composite?
 
 ## What changed

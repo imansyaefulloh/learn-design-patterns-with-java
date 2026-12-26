@@ -23,6 +23,28 @@ The museum had a flat list. Here the elements contain each other, so a visitor *
 3. Write `Calculate`, which is a `FormulaVisitor<Integer>`, and `Print`, which is a `FormulaVisitor<String>`.
 4. Add an operation that didn't exist before: `CountOperations`. A sum or product counts as one, plus whatever is on both sides.
 
+<Hints>
+<Hint>
+
+A sum contains two formulas, and it doesn't know what kind they are. The visitor doesn't have to know either. It can send itself on to both sides with `accept(this)`.
+
+</Hint>
+<Hint>
+
+Calculating a sum means calculating both sides first:
+
+```java
+@Override
+public Integer visitSum(Sum sum) {
+    return sum.left().accept(this) + sum.right().accept(this);
+}
+```
+
+`Print` works in the same way, but puts text between the two sides. `CountOperations` adds 1 for the sum itself. A single number isn't an operation, so it counts as 0.
+
+</Hint>
+</Hints>
+
 **Go further:** `Print` puts brackets around every sum. Leave them out when they aren't needed, as around the outermost sum.
 
 ## What changed

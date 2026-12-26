@@ -31,6 +31,31 @@ A facade doesn't lock anything away. Code with special needs, such as a monthly 
 
 Bruno should now get his reminder.
 
+<Hints>
+<Hint>
+
+Compare `Website` and `PhoneDesk` line by line. The steps are the same, but one of the two forgets something. Put the complete version into `VisitBooking`.
+
+</Hint>
+<Hint>
+
+The facade does the work and reports how it went. It doesn't print anything for the patient:
+
+```java
+public boolean book(String patient, String doctor, String time) {
+    if (!calendar.isFree(doctor, time)) {
+        return false;
+    }
+    // find the patient, reserve, open the invoice, schedule the reminder
+    return true;
+}
+```
+
+Now `calendar`, `records`, `billing` and `reminders` are fields of `VisitBooking`. The website and the phone desk only keep a `VisitBooking`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `cancel` method. Which systems need to know about a canceled visit, and in what order?
 
 ## What changed

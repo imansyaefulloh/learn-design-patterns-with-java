@@ -34,6 +34,29 @@ This is the best-known pattern, and also the most criticized one. Learn how it w
 
 The three visitors should now get the numbers 1, 2 and 3.
 
+<Hints>
+<Hint>
+
+Nobody outside can call `new TicketDispenser()` any more. But the class itself still can. So the single object has to be created inside `TicketDispenser`, and it has to exist without another object. Which keyword makes a field belong to the class?
+
+</Hint>
+<Hint>
+
+The field is filled once, when the class is used for the first time. The method only returns it:
+
+```java
+private static final TicketDispenser INSTANCE = new TicketDispenser();
+
+public static TicketDispenser getInstance() {
+    // no "new" here
+}
+```
+
+In `ServiceDesk`, call `TicketDispenser.getInstance()` where the desk used its own dispenser.
+
+</Hint>
+</Hints>
+
 **Go further:** solve the same problem *without* a singleton. Create one ordinary `TicketDispenser` in `Main` and pass it to both desks through their constructor. Which version would you rather test?
 
 ## What changed

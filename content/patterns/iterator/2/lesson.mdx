@@ -22,6 +22,35 @@ The repeating dates were calculated. These seats are stored, and the iterator hi
 2. Write the iterator. It needs a row and a column. The hard part is finding the next real seat: put that into a small method, and call it at the start and after each seat.
 3. Simplify both methods in `BoxOffice` to one loop each.
 
+<Hints>
+<Hint>
+
+It gets much easier with one rule: between two calls, `row` and `column` always point to a real seat, or `row` is past the last row. Then `hasNext()` only has to compare `row` with the number of rows.
+
+</Hint>
+<Hint>
+
+The small method moves on until the rule is true again:
+
+```java
+private void skipToSeat() {
+    while (row < seats.length) {
+        if (column == seats[row].length) {
+            // go to the start of the next row
+        } else if (seats[row][column] == null) {
+            // a pillar: go on
+        } else {
+            return;
+        }
+    }
+}
+```
+
+In `next()`, keep the seat in a variable, add 1 to `column`, and call `skipToSeat()` before you return the seat.
+
+</Hint>
+</Hints>
+
 **Go further:** the best seats are in the middle. Add a second way to walk through the theater, `fromTheMiddle()`, which also returns an `Iterable<Seat>`.
 
 ## What changed

@@ -21,6 +21,30 @@ Until now, one handler dealt with the whole request. Here, **everyone does a par
 3. Build the chain in `MachineSetup`, from the largest coin to the smallest.
 4. Let `ChangeMaker` hold only the first tube, and print the result.
 
+<Hints>
+<Hint>
+
+`give` contains the same block three times, only with other numbers. One such block is what a tube does. The amount that's left over goes to the next tube. What does the last tube do with it?
+
+</Hint>
+<Hint>
+
+A tube can't give more coins than it has, and doesn't need more than fit into the amount:
+
+```java
+public int pay(int cents) {
+    int used = Math.min(cents / value, coins);
+    // take the coins out, and print them if there are any
+    int rest = cents - used * value;
+    return next == null ? rest : next.pay(rest);
+}
+```
+
+In `MachineSetup`, create the tube for the 10s first, because the others need it as their next one.
+
+</Hint>
+</Hints>
+
 **Go further:** add a tube for 100 cents. Then put it in the wrong place on purpose. Is the change still correct? Is it still sensible?
 
 ## What changed

@@ -21,6 +21,32 @@ Backup jobs created one object per run. Here, a new one is needed for *every day
 3. Move each `switch` into a subclass: `RunningPlanner` and `StrengthPlanner`.
 4. Give `WeekPlanner` a constructor for the title, and let each subclass call it with its own.
 
+<Hints>
+<Hint>
+
+`print` asks "which sport?" in two places: once for the title, and then again for every day. The title is a plain text that never changes, so a constructor parameter is enough. The workout depends on the day, so it needs a method.
+
+</Hint>
+<Hint>
+
+Each subclass passes on its title and keeps its own `switch`:
+
+```java
+public class RunningPlanner extends WeekPlanner {
+    public RunningPlanner() {
+        super("Running week");
+    }
+
+    @Override
+    protected Workout workoutFor(String day) {
+        // return the running switch
+    }
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** add a `BeginnerPlanner` that extends `RunningPlanner` and halves the minutes of every workout. How much code does it need?
 
 ## What changed

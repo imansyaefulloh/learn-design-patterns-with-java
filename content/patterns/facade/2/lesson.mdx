@@ -22,6 +22,29 @@ At the clinic, the facade cured a forgotten step. Here nothing is broken yet. Th
 2. Move the steps and the calculation there. The order matters: read the old mileage before you record the new one.
 3. Reduce `FrontDesk` to a greeting, one call, and the total.
 
+<Hints>
+<Hint>
+
+Go through `returnCar` and ask about each line: is this about the customer, or about the car? The greeting and the total are for the customer. All the rest moves.
+
+</Hint>
+<Hint>
+
+`FrontDesk` doesn't need the fleet, the fuel gauge or the billing any more, only the facade:
+
+```java
+public void returnCar(String customer, String plate, int mileage) {
+    System.out.println("Welcome back, " + customer + "!");
+    int cents = carReturn.complete(plate, mileage);
+    // print the total as before
+}
+```
+
+If you record the new mileage first, the difference between old and new is always 0.
+
+</Hint>
+</Hints>
+
 **Go further:** write the `ReturnMachine` for the parking lot. It shows no greeting, just the amount. How many of the old classes does it mention?
 
 ## What changed

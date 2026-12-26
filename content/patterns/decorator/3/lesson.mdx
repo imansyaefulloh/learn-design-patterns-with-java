@@ -21,6 +21,28 @@ The first version uses inheritance. `HeroWithSword` extends `Hero`, and `HeroWit
 4. Add the ring, which the starter couldn't offer: it doubles the attack.
 5. In `Main`, let the hero find the gear one by one, by wrapping the same `Fighter` variable again.
 
+<Hints>
+<Hint>
+
+`Gear` passes all three questions on to the fighter it wraps, and changes nothing. A piece of gear only overrides the methods where it makes a difference. Which ones does a sword need?
+
+</Hint>
+<Hint>
+
+In a subclass of `Gear`, `super` gives you the answer of the wrapped fighter:
+
+```java
+@Override
+public int attack() {
+    return super.attack() + 5;
+}
+```
+
+In `Main`, wrap the same variable again each time: `runa = new Sword(runa);`. The ring doubles everything that's inside it, so it matters when it's found.
+
+</Hint>
+</Hints>
+
 **Go further:** give the hero two swords. What would it take to forbid that?
 
 ## What changed

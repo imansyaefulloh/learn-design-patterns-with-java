@@ -22,6 +22,28 @@ The report example separated content from looks. Here, both sides are about *mon
 3. Make `Ticket` abstract, with a `Customer` in the constructor. It needs `name()` and `normalCents()` from its subclasses, and can print itself.
 4. Reduce the four ticket classes to two, and update `Main`.
 
+<Hints>
+<Hint>
+
+Both student classes contain the same `/ 2`. So half the price isn't a rule about day tickets or ten visits. It's a rule about students. In the new version, the ticket knows the normal price, and the customer decides what to pay.
+
+</Hint>
+<Hint>
+
+In `Ticket`, both sides meet:
+
+```java
+public void print() {
+    int cents = customer.priceFor(normalCents());
+    // print the ticket's name, the customer's name, and the price
+}
+```
+
+Look into the old `Main` to see how the price is printed. `DayTicket` only returns its name and `650`.
+
+</Hint>
+</Hints>
+
 **Go further:** add seniors, who pay 2 dollars less, but never less than 1 dollar. Which files did you touch?
 
 ## What changed

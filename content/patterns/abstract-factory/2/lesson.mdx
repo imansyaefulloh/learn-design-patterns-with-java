@@ -22,6 +22,32 @@ Nothing in the code says that these three choices are one decision.
 3. Give `Level` a `World` instead of a name, and remove all three `switch` statements.
 4. Update `Main`, and check that the ice level now makes sense.
 
+<Hints>
+<Hint>
+
+Read only the `case "ice"` lines in the three `switch` statements. One of them doesn't have such a line. That's the mistake, and the compiler couldn't see it. What does the compiler say if a class that implements `World` leaves out a method?
+
+</Hint>
+<Hint>
+
+Everything about one world moves into one class, and `Level` only asks for it:
+
+```java
+public class IceWorld implements World {
+    @Override
+    public String weather() {
+        return "Snow falls on the frozen lake.";
+    }
+
+    // the enemy, and the treasure that was missing
+}
+```
+
+In `Level`, `weather()` becomes `world.weather()`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a jungle world. Then add a method `music()` to `World`. The compiler helps you with both. What does it point out each time?
 
 ## What changed

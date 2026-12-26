@@ -29,6 +29,29 @@ An **Adapter** wraps an object with an awkward interface and offers the interfac
 
 Don't touch `WallThermometer`. The output should stay the same.
 
+<Hints>
+<Hint>
+
+`Greenhouse` already contains the whole translation: look at the line that calculates `wall`. The adapter does the same work, but behind the two methods that every `Thermometer` has.
+
+</Hint>
+<Hint>
+
+The adapter keeps the old thermometer in a field and asks it again on each call:
+
+```java
+@Override
+public double celsius() {
+    double fahrenheit = thermometer.readValue() / 10.0;
+    // convert, then return
+}
+```
+
+Write `10.0`, not `10`. With two whole numbers, Java would drop everything after the decimal point.
+
+</Hint>
+</Hints>
+
 **Go further:** a colleague buys a thermometer that answers in Kelvin, through a method `double kelvin()`. Connect it without opening `Greenhouse`.
 
 ## What changed

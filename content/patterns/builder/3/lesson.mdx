@@ -24,6 +24,30 @@ This builder **collects**. Its methods can be called many times, and each call a
 4. Add `replaceIngredient(String old, String replacement)`.
 5. In `Main`, create the vegan version with `from`. Give it a new `title`, and replace the milk.
 
+<Hints>
+<Hint>
+
+The old `Main` changed the pancakes by accident, because both recipes shared one list. So watch every place where a list changes hands. `build()` hands out copies. What must `from` do with the lists it gets?
+
+</Hint>
+<Hint>
+
+`from` fills the lists that the new builder already has:
+
+```java
+public static RecipeBuilder from(Recipe recipe) {
+    RecipeBuilder builder = new RecipeBuilder(recipe.title()).serves(recipe.servings());
+    builder.ingredients.addAll(recipe.ingredients());
+    // the steps, in the same way
+    return builder;
+}
+```
+
+For the milk, look at `Collections.replaceAll(list, old, replacement)`.
+
+</Hint>
+</Hints>
+
 **Go further:** let `build()` refuse a recipe without steps, as in the invitation example.
 
 ## What changed

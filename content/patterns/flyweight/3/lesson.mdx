@@ -20,6 +20,28 @@ A record makes this very short. Two records with the same values are equal, so a
 2. In `get`, use `putIfAbsent` or `computeIfAbsent` to keep only the first of equal stations.
 3. Use it in `ReadingLoader`, and check the last line of the output.
 
+<Hints>
+<Hint>
+
+`Station` is a record, so two stations with the same values are equal, and a map finds one when you ask with the other. A `Set` would only tell you *that* it knows the station. The map can also give you the object it has stored.
+
+</Hint>
+<Hint>
+
+Create a station first, then ask whether there's an equal one already:
+
+```java
+public Station get(String name, String country, int altitude) {
+    Station station = new Station(name, country, altitude);
+    // return the one that's already known, or remember this one
+}
+```
+
+Be careful with `putIfAbsent`: it returns `null` when the station is new. `computeIfAbsent` always returns the station you need.
+
+</Hint>
+</Hints>
+
 **Go further:** use the text of the station as the key instead, and split it only when the key is new. What do you save?
 
 ## What changed

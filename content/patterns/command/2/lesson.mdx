@@ -23,6 +23,25 @@ The robot's commands were stored *after* they ran, to undo them. Here they are s
 4. In `Main`, cancel the steak, and then let the kitchen cook.
 5. In `cookAll`, make the desserts last. Give the interface a method that says whether an order can wait.
 
+<Hints>
+<Hint>
+
+A steak that's already cooked can't be cancelled. So the waiter shouldn't tell the cook to start, only write down what to do. How does the queue find the right order again? Two records with the same values are equal, so `remove` finds it.
+
+</Hint>
+<Hint>
+
+To cancel, create an equal order and remove it:
+
+```java
+boolean cancelled = queue.cancel(new CookDish(cook, dish, table));
+```
+
+For the desserts, give `KitchenOrder` a method such as `default boolean canWait() { return false; }`, and override it in `MakeDessert`. You can then sort with `Comparator.comparing(KitchenOrder::canWait)`, because `false` comes before `true`.
+
+</Hint>
+</Hints>
+
 **Go further:** print how many orders each table has in the queue, before anything is cooked. That's possible because an order is now an object you can look at.
 
 ## What changed

@@ -20,6 +20,30 @@ Finished letters become the templates. This example adds a common companion of t
 3. Replace both methods with `Letter write(String template, String recipient)`. It copies the template and sets the recipient.
 4. In `Main`, set up the two templates first. Then write the letters.
 
+<Hints>
+<Hint>
+
+A text such as `subject` can be shared, because a `String` never changes. A list can change. If a copy used the same list of paragraphs, an extra sentence for one person would show up in everybody's letter.
+
+</Hint>
+<Hint>
+
+Start with an empty letter, then add the contents:
+
+```java
+public Letter copy() {
+    Letter copy = new Letter(subject);
+    copy.paragraphs.addAll(paragraphs);
+    // and the recipient
+    return copy;
+}
+```
+
+`write` gets the template from the map with `templates.get(template)`. It must only change the copy, never the template itself.
+
+</Hint>
+</Hints>
+
 **Go further:** let `write` give a helpful message when a template doesn't exist, including the names that do.
 
 ## What changed

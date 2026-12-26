@@ -17,6 +17,29 @@ Run the code. Someone turns the volume down to 20 in the menu, and the music sti
 2. In both classes, remove the `settings` field and use `Settings.INSTANCE`.
 3. Run the code. The music should now play at 20.
 
+<Hints>
+<Hint>
+
+Java creates each value of an `enum` exactly once, and nobody can call `new` on it. So you don't have to write a private constructor or a `getInstance()` method.
+
+</Hint>
+<Hint>
+
+The values come first and end with a semicolon. After that, an `enum` can have fields and methods like any other class:
+
+```java
+public enum Settings {
+    INSTANCE;
+
+    private int volume = 70;
+
+    // the two methods stay as they are
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** do it without a singleton. Create one ordinary `Settings` object in `Main`, and pass it to both constructors. Which version would you rather test?
 
 ## What changed
