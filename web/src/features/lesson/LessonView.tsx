@@ -44,12 +44,13 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
   }
 
   return (
-    <div className="flex flex-col lg:h-dvh">
+    <div className="flex flex-col has-data-[pane=code]:h-dvh lg:h-dvh">
       <LessonHeader pattern={pattern} />
       {!workspace.canSave && <StorageNotice />}
       {workspace.outdated && <UpdateNotice onReset={workspace.reset} onKeep={workspace.keepCode} />}
       <main className="flex min-h-0 flex-1 flex-col">
         <LessonLayout
+          title={pattern.title}
           wideCode={view === "compare"}
           explanation={<Explanation lesson={lesson} pattern={pattern} done={workspace.done} open={explained} onOpen={explain} />}
           code={
