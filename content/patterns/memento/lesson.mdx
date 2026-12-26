@@ -1,0 +1,54 @@
+export const version = 1;
+
+## Problem
+
+Someone is planning a monthly budget. They save the plan, try out an expensive trip, and go back to the saved plan.
+
+Run the code. The third line should match the first. Instead, the trip is still there, and so is the note about the dream plan.
+
+There are two separate mistakes, and both happened in `Main`:
+
+- `savedAmounts` isn't a copy. It's *the same map*, so the trip was added to the "saved" plan too.
+- Nobody saved the note. Whoever wrote `Main` didn't think of it.
+
+It's no surprise. To save a plan from outside, `Main` has to know everything a plan consists of, and which parts need copying. Add a field to `BudgetPlan`, and every place that saves plans is wrong again. It also forces `BudgetPlan` to open up all its data through getters and setters.
+
+## Pattern idea
+
+With **Memento**, an object saves *itself*. It hands out a sealed package with its state. Others can store the package, but can't look inside. Later, the object takes it back and restores itself.
+
+<Diagram alt="VersionHistory uses BudgetPlan and keeps Version objects. BudgetPlan creates and reads Versions, whose contents are private." />
+
+- The **originator** is `BudgetPlan`. Only it knows what has to be saved.
+- The **memento** is `Version`, the sealed package.
+- The **caretaker** is `VersionHistory`. It decides *when* to save and restore, and never sees the contents.
+
+Java supports this well. A class nested inside `BudgetPlan` can have private fields that `BudgetPlan` can read, but nobody else can.
+
+## Your task
+
+1. Inside `BudgetPlan`, add a `public static class Version` with private fields and a private constructor.
+2. Add `save()`, which returns a new `Version`. Use `Map.copyOf`, so later changes can't reach it.
+3. Add `restore(Version version)`.
+4. Replace the getters and setters for the map with a single `setAmount(category, amount)`.
+5. Write `VersionHistory`, which keeps versions on a stack, and use it in `Main`.
+
+The third line should now match the first one.
+
+**Go further:** give each version a name, such as "before the trip", and let the history list them. Which class should hold the name?
+
+## What changed
+
+- **Going back really goes back,** including the note. The last line of the output shows it.
+- **Saving is complete by design.** If you add a field, you update `save` and `restore` in the same file.
+- **`BudgetPlan` no longer exposes its map.** Nobody can change it behind the plan's back.
+
+Think about memory, too. Each version is a full copy. For a small plan, that doesn't matter. For a large document saved at every keystroke, it does.
+
+## When to use it, and when not to
+
+**Use it when** you need to return to an earlier state, and the object shouldn't have to reveal its insides for that. Typical examples are undo, drafts, and trying something out before deciding.
+
+**Skip it when** the object is immutable. Then every old object already *is* a saved version. You just keep a reference to it.
+
+**Compare it with Command.** Both can provide undo. Command remembers *what was done* and reverses it. Memento remembers *how things were*. Use Memento when reversing is difficult, and Command when copies would be too large.

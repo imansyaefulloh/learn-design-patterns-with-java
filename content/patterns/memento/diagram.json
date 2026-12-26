@@ -1,0 +1,12 @@
+{
+  "boxes": [
+    { "id": "history", "col": 0, "row": 0, "title": "VersionHistory", "lines": ["save()", "goBack()"] },
+    { "id": "plan", "col": 2, "row": 0, "title": "BudgetPlan", "lines": ["save()", "restore(version)"] },
+    { "id": "version", "col": 1, "row": 1, "title": "Version", "lines": ["private contents"] }
+  ],
+  "arrows": [
+    { "from": "history", "to": "plan", "type": "uses" },
+    { "from": "history", "to": "version", "type": "uses", "label": "keeps" },
+    { "from": "plan", "to": "version", "type": "uses", "label": "creates, reads" }
+  ]
+}

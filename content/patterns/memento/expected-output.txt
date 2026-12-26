@@ -1,0 +1,3 @@
+{Food=400, Rent=900} (careful plan)
+{Food=400, Rent=900, Travel=700} (dream plan)
+{Food=400, Rent=900} (careful plan)
