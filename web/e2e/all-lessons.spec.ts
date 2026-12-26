@@ -4,7 +4,7 @@ import { patterns } from "../src/features/lesson/patterns.ts";
 
 test("the catalog links to all 22 lessons and describes itself", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('main a[href^="/patterns/"]')).toHaveCount(22);
+  await expect(page.locator('#patterns a[href^="/patterns/"]')).toHaveCount(22);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
 });
 
