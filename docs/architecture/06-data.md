@@ -7,6 +7,7 @@
 | Data | Where | Written by | Kept |
 |---|---|---|---|
 | A learner's code and done marks | The learner's browser (`localStorage`) | The React app | Until the learner clears the browser's data |
+| A chosen light or dark mode | The same browser, as `ldp:theme` | The React app | Until the choice matches the device again |
 | Totals of finished lessons | One file on the `lesson-counts` Docker volume | api | Until the volume is deleted |
 | Lessons and practice questions | Files in [`content/`](../../content), built into the site | Authors, through pull requests | As long as the release |
 
