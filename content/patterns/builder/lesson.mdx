@@ -33,10 +33,10 @@ This is the form you'll meet most in Java, in `HttpRequest.newBuilder()` for exa
 ## Your task
 
 1. Inside `FlightSearch`, add a `public static class Builder` with the same seven fields. Give the optional ones default values.
-2. Pass the two required values to the builder's constructor, so nobody can forget them.
+2. Pass the two required values to the builder's constructor, so nobody can forget them. Make that constructor private, and add a method to `FlightSearch` that calls it: `public static Builder between(String from, String to)`.
 3. Add one method for each option. Each one sets a value and ends with `return this;`.
 4. Add `build()`, and replace the three constructors of `FlightSearch` with a private one that takes the builder.
-5. Rewrite `Main` so each search can be read aloud.
+5. Rewrite `Main` so each search can be read aloud, starting with `FlightSearch.between("Lisbon", "Oslo")`.
 
 **Go further:** make `build()` refuse a search with no adults. Then add a "flexible dates" option and count how many existing calls you had to change.
 

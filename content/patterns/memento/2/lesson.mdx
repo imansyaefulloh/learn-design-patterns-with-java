@@ -11,7 +11,7 @@ The setters are a problem of their own: any class could call `setHealth(9999)`.
 ## How the pattern fits
 
 - The **originator** is `Hero`. Only the hero knows everything that belongs to a checkpoint.
-- The **memento** is `Checkpoint`, a small `final` class *inside* `Hero`. Its fields and constructor are private. `Hero` can still use them, because it's the enclosing class. Nobody else can. A record wouldn't work here, because everyone can read a record.
+- The **memento** is `Checkpoint`, a small `final` class *inside* `Hero`. Its fields and constructor are private. `Hero` can still use them, because it's the enclosing class. Nobody else can. A public record wouldn't hide anything, because everyone can read the values of a record.
 - The **caretaker** is `Game`. It keeps the checkpoint, and can't look inside.
 
 ## Your task
@@ -19,7 +19,8 @@ The setters are a problem of their own: any class could call `setHealth(9999)`.
 1. In `Hero`, add a `public static final class Checkpoint` with private final fields and a private constructor.
 2. Add `Checkpoint save()` and `void restore(Checkpoint checkpoint)`. Copy the set of keys.
 3. Let `Game` keep a single `Checkpoint` instead of three values.
-4. Remove the setters of `Hero`, and the getters nobody uses.
+4. Replace the setters of `Hero` with methods that say what happens: `enter(String newRoom)`, `take(String key)` and `fall()`. Use them in `Game`.
+5. Remove the getters. Nobody needs them now.
 
 **Go further:** keep a list of checkpoints, one per room, and let the player choose. Does `Hero` have to change?
 
@@ -27,6 +28,6 @@ The setters are a problem of their own: any class could call `setHealth(9999)`.
 
 - **The key is gone after the fall,** as it should be. The output differs from the starter's.
 - **New fields have one home.** Add coins to `Hero`, and you see `save` and `restore` right next to them.
-- **No setters.** The hero's health can't be changed from outside.
+- **No setters.** Other classes can let the hero fall, but they can't set the health to 9999.
 
 The budget plan showed why a copy must be complete. This example adds the second half: a memento should be **closed**. If others could read it, they would soon depend on what's inside, and you couldn't change the hero anymore.

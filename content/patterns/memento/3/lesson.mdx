@@ -12,6 +12,8 @@ Someone plans the tables for a wedding, and moves guests around until everybody 
 - The **memento** is the record `Snapshot`, with an unmodifiable copy of the map.
 - The **caretaker** is a new class, `History`. It keeps **two stacks**: one for undo, one for redo.
 
+The game's checkpoint was closed, so that nobody could look inside. A record is open: everyone can read it. That's a shortcut you can take here, because the plan is no secret and nobody can change the copy. `History` still never looks inside. If other classes might start to depend on the contents, use the closed form.
+
 An undo takes a snapshot from the first stack and puts the *current* state on the second. A redo does the opposite. A new move clears the redo stack, because the future it belonged to no longer exists.
 
 ## Your task

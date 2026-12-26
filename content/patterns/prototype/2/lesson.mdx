@@ -19,7 +19,7 @@ In the exam example, sharing a list was the problem. Here it's about **types**: 
 ## Your task
 
 1. Add `public abstract Monster copy();` to `Monster`.
-2. Give `Monster` a protected copy constructor, `Monster(Monster other)`, that copies `health`.
+2. Give `Monster` a protected copy constructor, `Monster(Monster other)`, that copies `health`. Add an empty `protected Monster()` as well. Java provides one only while a class has no other constructor, and the existing constructors of `Slime` and `Dragon` need it.
 3. Give `Slime` and `Dragon` a private copy constructor that calls `super(other)`, and implement `copy()` with it.
 4. Reduce `Wave.fill` to a loop that calls `copy()`.
 
@@ -31,4 +31,4 @@ In the exam example, sharing a list was the problem. Here it's about **types**: 
 - **Copies are complete.** Each class copies its own fields, and the parent takes care of the shared ones.
 - **A new kind can't be forgotten.** Without `copy()`, it doesn't compile.
 
-The remaining risk is a new *field*. If you add one, you must also add it to the copy constructor, and the compiler won't remind you. Keeping both constructors next to each other helps.
+The remaining risk is a new *field*. If it's `final`, like `heads`, the compiler reminds you to set it in the copy constructor. If it can change, like `health`, nothing reminds you, and the copy quietly gets the default value. That's the dragon's mistake again. Keeping both constructors next to each other helps.

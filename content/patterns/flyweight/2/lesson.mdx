@@ -12,7 +12,7 @@ Each `Piece` knows its square, and also its name, its value and a drawing. Run t
 - The **unique part** is the square. It stays outside, in a small record called `Placed`.
 - The **factory** makes sure that each type exists once. The number of types is small and known in advance, so an **enum** can do that. Java creates each value exactly once.
 
-In the stadium, a map stored the categories as they appeared. An enum is simpler, but only works when you know all types while you write the code.
+The stadium needed a separate class, `SeatCategories`, to hold its three shared objects. An enum does that by itself. It only works when you know all types while you write the code.
 
 ## Your task
 
