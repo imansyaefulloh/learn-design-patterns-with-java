@@ -1,0 +1,13 @@
+{
+  "boxes": [
+    { "id": "exhibit", "col": 0, "row": 0, "kind": "interface", "title": "Exhibit", "lines": ["accept(visitor)"] },
+    { "id": "visitor", "col": 2, "row": 0, "kind": "interface", "title": "ExhibitVisitor", "lines": ["visitPainting(…)", "visitStatue(…)"] },
+    { "id": "kinds", "col": 0, "row": 1, "title": "Kinds of exhibit", "lines": ["Painting", "Statue"] },
+    { "id": "tasks", "col": 2, "row": 1, "title": "Tasks", "lines": ["InsuranceValue", "CareTask"] }
+  ],
+  "arrows": [
+    { "from": "exhibit", "to": "visitor", "type": "uses", "label": "calls back" },
+    { "from": "kinds", "to": "exhibit", "type": "implements" },
+    { "from": "tasks", "to": "visitor", "type": "implements" }
+  ]
+}

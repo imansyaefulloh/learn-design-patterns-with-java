@@ -1,0 +1,60 @@
+export const version = 1;
+
+## Problem
+
+A museum owns paintings and statues. The insurance department needs their value, and the care team needs to know how to look after them.
+
+So `Painting` and `Statue` both have a `valueInDollars()` and a `careTask()` method. It seems natural, until you see where it leads:
+
+- The transport team wants packing instructions. The website wants descriptions. Each wish adds a method to *every* kind of exhibit.
+- `Painting` slowly fills up with insurance formulas, care rules and packing advice. None of that is what a painting *is*.
+- When the insurance formula changes, you have to look for its parts in several files.
+
+The kinds of exhibit hardly ever change. The things people want to *do* with them change all the time.
+
+## Pattern idea
+
+A **Visitor** moves each task out into its own class, with one method for each kind of object. The objects themselves need only one general method, `accept`, which lets any visitor in.
+
+<Diagram alt="The Exhibit interface has an accept method that calls back an ExhibitVisitor. Painting and Statue implement Exhibit. InsuranceValue and CareTask implement ExhibitVisitor." />
+
+- The **elements** are `Painting` and `Statue`.
+- The **visitor** interface has one method per kind: `visitPainting` and `visitStatue`.
+- Each **concrete visitor** is one complete task, such as `InsuranceValue`.
+
+The step that looks strange is `accept`. Why not call the visitor directly? In a loop, Java knows only that it has *some* `Exhibit`. The object itself knows exactly what it is. So you ask the object, and `Painting` answers by calling `visitPainting(this)`. This is called *double dispatch*.
+
+## Your task
+
+1. Create `ExhibitVisitor<R>` with `R visitPainting(Painting painting)` and `R visitStatue(Statue statue)`. `R` stands for the type of the result, because one task returns a number and another returns text.
+2. In `Exhibit`, replace `valueInDollars()` and `careTask()` with `<R> R accept(ExhibitVisitor<R> visitor);`.
+3. Implement `accept` in both records. Each is a single line.
+4. Move the formulas into `InsuranceValue` and the care rules into `CareTask`.
+5. Use both visitors in `Main`.
+
+**Go further:** add a `PackingInstructions` visitor. You shouldn't have to open `Painting` or `Statue`. Then add a `Photograph` exhibit, and see how much *that* takes.
+
+## What changed
+
+- **Each task is one file.** The insurance formula is easy to find and to test.
+- **New tasks don't touch the exhibits.**
+- **`Painting` and `Statue` hold only facts about themselves.**
+
+The second challenge shows the other side. A new *kind* of exhibit needs a new method in every visitor. The compiler finds all the places for you, but you do have to visit them.
+
+## When to use it, and when not to
+
+**Use it when** the kinds of objects are stable, and you keep adding new tasks for them. Tools that analyze program code are the classic example.
+
+**Skip it when** new kinds appear often, or when there are only a few tasks. Ordinary methods, as in the starter, are easier to understand.
+
+**Know the modern alternative.** Since Java 21, a `sealed` interface and a `switch` can do the same without `accept`:
+
+```java
+int value = switch (exhibit) {
+    case Painting p -> 1000 + 50 * p.ageInYears();
+    case Statue s -> 20 * s.weightInKg();
+};
+```
+
+If `Exhibit` is `sealed`, the compiler also reports forgotten kinds. In new Java code, this is usually the better choice. You'll still meet Visitor in many existing projects and libraries.
