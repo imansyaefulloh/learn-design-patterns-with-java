@@ -229,17 +229,19 @@ List all 22 patterns by category.
 
 ### [ ] T24: Finish the Strategy lesson and authoring guide
 Complete the model lesson, about calculating shipping costs, and write down how to make more.
-- [ ] All five sections, an original diagram, starter and solution are complete.
-- [ ] The guide covers structure, tone, code rules, originality and a review checklist.
+- [x] All five sections, an original diagram, starter and solution are complete.
+- [x] The guide covers structure, tone, code rules, originality and a review checklist.
 - [ ] Someone who knows Java basics can finish it in 15 to 30 minutes.
+
+**Status:** written. The owner still needs to work through the lesson as a learner.
 
 **Verify:** `npm run check:lessons`, then the owner works through the lesson as a learner.
 **Depends on:** T13, T19 · **Size:** M · **Files:** `content/patterns/strategy/`, `docs/authoring-guide.md`
 
-### [ ] T25: Support small screens and keyboards
-- [ ] Below 1024 px, panes stack and nothing scrolls sideways at 375 px, apart from code.
-- [ ] Every action works by keyboard with visible focus, including resizing panes and leaving the editor.
-- [ ] Automated accessibility checks report no serious problems on either page.
+### [x] T25: Support small screens and keyboards
+- [x] Below 1024 px, panes stack and nothing scrolls sideways at 375 px, apart from code.
+- [x] Every action works by keyboard with visible focus, including resizing panes and leaving the editor.
+- [x] Automated accessibility checks report no serious problems on either page.
 
 **Verify:** check both pages at 375, 1024 and 1280 px, complete a lesson without a mouse, and run axe.
 **Depends on:** T19, T22, T23 · **Size:** M · **Files:** `LessonLayout.tsx`, `CatalogPage.tsx`, `web/src/index.css`
@@ -250,20 +252,22 @@ Complete the model lesson, about calculating shipping costs, and write down how 
 
 ## Phase 5: Production
 
-### [ ] T26: Build the nginx image
+### [x] T26: Build the nginx image
 Serve the site and proxy the API.
-- [ ] Opening or reloading `/patterns/strategy` directly works, and assets are cached.
-- [ ] Rate and size limits return `429` and `413` as JSON the web app understands, based on the visitor's real IP address.
-- [ ] Security headers are set, search engines are told not to index the site yet, and the proxy waits long enough for a queued run (at least 30 seconds).
+- [x] Opening or reloading `/patterns/strategy` directly works, and assets are cached.
+- [x] Rate and size limits return `429` and `413` as JSON the web app understands, based on the visitor's real IP address.
+- [x] Security headers are set, search engines are told not to index the site yet, and the proxy waits long enough for a queued run (at least 30 seconds).
 
 **Verify:** build and start the image, then use `curl` to check the page, headers, an oversized request and 20 quick requests.
 **Depends on:** T9, T16 · **Size:** M · **Files:** `deploy/nginx/Dockerfile`, `deploy/nginx/nginx.conf`, `web/src/lib/runApi.ts`
 
 ### [ ] T27: Add the production Compose setup
 Run prebuilt images with production limits.
-- [ ] Only nginx has an open port. The runner is on a private network and is the only service with the Docker socket.
+- [x] Only nginx has an open port. The runner is on a private network and is the only service with the Docker socket.
 - [ ] Memory limits, restarts, health checks and log rotation match the spec, with logs kept for no more than 14 days.
-- [ ] The stack fails to start without gVisor, and CI validates this setup too.
+- [x] The stack fails to start without gVisor, and CI validates this setup too.
+
+**Status:** everything works except the age limit on logs. Docker limits them by size (30 MB per service), not by days.
 
 **Verify:** start it locally with gVisor, run a lesson, check `docker compose ps` for ports, and confirm the api container has no Docker socket.
 **Depends on:** T7, T26 · **Size:** M · **Files:** `compose.prod.yaml`, `server/Dockerfile`, `.env.example`, `.github/workflows/ci.yml`
@@ -277,11 +281,11 @@ Test the learner journey against the production setup.
 **Verify:** `npm run test:e2e` passes locally and in CI, 3 times in a row.
 **Depends on:** T17, T24, T25, T27 · **Size:** M · **Files:** `web/playwright.config.ts`, `web/e2e/lesson.spec.ts`, `.github/workflows/ci.yml`
 
-### [ ] T29: Write the deploy script
+### [x] T29: Write the deploy script
 Deploy one commit, and recover if it fails.
-- [ ] It accepts only a full commit SHA and rejects everything else.
-- [ ] It pulls every image, including the sandbox, before restarting anything.
-- [ ] If the health check fails, the previous version is restored and the script reports failure.
+- [x] It accepts only a full commit SHA and rejects everything else.
+- [x] It pulls every image, including the sandbox, before restarting anything.
+- [x] If the health check fails, the previous version is restored and the script reports failure.
 
 **Verify:** `deploy/test-deploy.sh` covers a good release, a broken release and malicious input such as `abc; rm -rf /`.
 **Depends on:** T27 · **Size:** S · **Files:** `deploy/deploy.sh`, `deploy/test-deploy.sh`
@@ -299,7 +303,9 @@ Build, wait for approval, then deploy.
 Set up the deploy user, SSH key, domain and HTTPS, then make the first release. Existing apps on the VPS stay untouched unless the owner agrees.
 - [ ] The site works over HTTPS, and certificates renew automatically.
 - [ ] The deploy key can only run the deploy script. Asking for a shell is refused.
-- [ ] The deployment guide covers setup, release, rollback and logs.
+- [x] The deployment guide covers setup, release, rollback and logs.
+
+**Status:** the guide is written. The setup itself waits for the owner.
 
 **Verify:** approve a release and open the site, run `ssh` with the deploy key, then release a deliberately broken version and watch it roll back.
 **Depends on:** T3, T30 · **Size:** S · **Files:** `docs/deployment.md`, `deploy/nginx/nginx.conf`
@@ -309,6 +315,8 @@ Confirm the limits on real hardware, at a quiet time.
 - [ ] With the server idle, 95% of starter runs finish within 5 seconds.
 - [ ] With 10 simultaneous runs, each gets a result or a clear busy message, and the other apps stay responsive.
 - [ ] Final limits are recorded in the spec.
+
+**Status:** `deploy/load-test.sh` is ready and works locally.
 
 **Verify:** `deploy/load-test.sh` reports the timings, with the VPS's CPU and memory watched during the run. The test must allow for the rate limit.
 **Depends on:** T31 · **Size:** S · **Files:** `deploy/load-test.sh`, `docs/SPEC.md`
@@ -333,55 +341,57 @@ The scenarios are proposals, chosen to avoid refactoring.guru's own examples as 
 
 ### Creational
 
-- [ ] **T33: Factory Method:** import jobs that each create the right file parser
-- [ ] **T34: Abstract Factory:** matching tax and invoice rules for each country
-- [ ] **T35: Builder:** a flight search with many optional filters
-- [ ] **T36: Prototype:** copying and adjusting exam templates
-- [ ] **T37: Singleton:** one shared ticket number dispenser, including why it's often a poor choice
+- [x] **T33: Factory Method:** import jobs that each create the right file parser
+- [x] **T34: Abstract Factory:** matching tax and invoice rules for each country
+- [x] **T35: Builder:** a flight search with many optional filters
+- [x] **T36: Prototype:** copying and adjusting exam templates
+- [x] **T37: Singleton:** one shared ticket number dispenser, including why it's often a poor choice
 
 **Checkpoint E:** [ ] owner reviews the creational lessons.
 
 ### Structural
 
-- [ ] **T38: Adapter:** using an old courier's API through a new shipping interface
-- [ ] **T39: Bridge:** alert types and delivery channels that vary separately
-- [ ] **T40: Composite:** total duration of a course made of modules and lessons
-- [ ] **T41: Decorator:** parcels with insurance, gift wrap and tracking
-- [ ] **T42: Facade:** booking a clinic visit across several systems
-- [ ] **T43: Flyweight:** a stadium seat map with thousands of similar seats
-- [ ] **T44: Proxy:** caching slow exchange rate lookups
+- [x] **T38: Adapter:** using an old courier's API through a new shipping interface
+- [x] **T39: Bridge:** alert types and delivery channels that vary separately
+- [x] **T40: Composite:** total duration of a course made of modules and lessons
+- [x] **T41: Decorator:** parcels with insurance, gift wrap and tracking
+- [x] **T42: Facade:** booking a clinic visit across several systems
+- [x] **T43: Flyweight:** a stadium seat map with thousands of similar seats
+- [x] **T44: Proxy:** caching slow exchange rate lookups
 
 **Checkpoint F:** [ ] owner reviews the structural lessons.
 
 ### Behavioral
 
-- [ ] **T45: Chain of Responsibility:** expense approval by amount
-- [ ] **T46: Command:** warehouse robot moves with undo
-- [ ] **T47: Iterator:** walking through paged transaction history
-- [ ] **T48: Mediator:** bidders in an auction room
-- [ ] **T49: Memento:** restoring earlier versions of a budget plan
-- [ ] **T50: Observer:** package tracking updates
-- [ ] **T51: State:** a library book moving between available, reserved and on loan
-- [ ] **T52: Template Method:** end-of-day reports for different stores
-- [ ] **T53: Visitor:** valuation and care reports for a museum collection
+- [x] **T45: Chain of Responsibility:** expense approval by amount
+- [x] **T46: Command:** warehouse robot moves with undo
+- [x] **T47: Iterator:** walking through paged transaction history
+- [x] **T48: Mediator:** bidders in an auction room
+- [x] **T49: Memento:** restoring earlier versions of a budget plan
+- [x] **T50: Observer:** package tracking updates
+- [x] **T51: State:** a library book moving between available, reserved and on loan
+- [x] **T52: Template Method:** end-of-day reports for different stores
+- [x] **T53: Visitor:** valuation and care reports for a museum collection
 
 **Checkpoint G:** [ ] owner reviews the behavioral lessons, and all 22 are available.
 
 ## Phase 7: Launch
 
-### [ ] T54: Measure completed lessons
-Blocked until open question 1 is answered. If the answer is yes, update the spec first, including where the totals are stored.
-- [ ] Marking a lesson as done adds to an anonymous total, with no identifier or IP address stored.
-- [ ] If counting fails, the learner notices nothing.
-- [ ] A feedback link is visible after finishing a lesson.
+### [x] T54: Measure completed lessons
+The owner agreed to an anonymous total and a feedback link.
+- [x] Marking a lesson as done adds to an anonymous total, with no identifier or IP address stored.
+- [x] If counting fails, the learner notices nothing.
+- [x] A feedback link is visible after finishing a lesson.
 
 **Verify:** `./mvnw verify` and `npm test`, then mark a lesson as done and see the total rise by one.
 **Depends on:** T22, T31 · **Size:** M · **Files:** `docs/SPEC.md`, one api controller and its test, `web/src/features/lesson/LessonActions.tsx`
 
 ### [ ] T55: Fix performance and accessibility gaps
-- [ ] Lighthouse scores at least 90 for performance and accessibility on desktop, for the catalog and one lesson.
-- [ ] Every page has a useful title and description.
-- [ ] No serious accessibility problems on any of the 22 lessons.
+- [x] Lighthouse scores at least 90 for performance and accessibility on desktop, for the catalog and one lesson.
+- [x] Every page has a useful title and description.
+- [x] No serious accessibility problems on any of the 22 lessons.
+
+**Status:** measured on the production stack on a development machine: 100 for performance and accessibility on both pages. Repeat it on the live site.
 
 **Verify:** run Lighthouse and axe against the live site.
 **Depends on:** T32, T33–T53 · **Size:** M · **Files:** depends on the findings

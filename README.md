@@ -2,9 +2,11 @@
 
 An interactive site for learning all 22 design patterns in Java. Each lesson starts with messy code. You read the explanation, edit the code, run it, and compare it with a solution, all on one page.
 
-**Status:** in development.
+**Status:** all 22 lessons are written. The site is not live yet.
 
 - [Specification](docs/SPEC.md)
+- [Writing a lesson](docs/authoring-guide.md)
+- [Deployment guide](docs/deployment.md)
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md)
 
 ## Run it locally
@@ -27,6 +29,7 @@ sandbox/test.sh                                   # sandbox image
 cd server && ./mvnw verify                        # api and runner, needs Docker and Java 21
 cd web && npm ci && npm test                      # web app
 cd web && npm run check:lessons                   # every lesson, needs Java 21
+cd web && npm run test:e2e                        # browser tests, needs a running production stack
 ```
 
 ## How it fits together
