@@ -12,11 +12,19 @@ const strategy = findPattern("strategy") as Pattern;
 
 // jsdom can't lay out CodeMirror, so a plain text box stands in for it. Playwright covers the real editor.
 vi.mock("./CodeEditor", () => ({
-  CodeEditor: ({ value, readOnly, label, onChange, onRun }: {
-    value: string; readOnly: boolean; label: string; onChange: (value: string) => void; onRun: () => void;
+  CodeEditor: ({ value, readOnly, label, errors, jump, onJumped, onChange, onRun }: {
+    value: string; readOnly: boolean; label: string; errors: { lineNow: number }[]; jump?: { line: number };
+    onJumped: () => void; onChange: (value: string) => void; onRun: () => void;
   }) => (
     <textarea
       aria-label={label}
+      data-error-lines={errors.map((error) => error.lineNow).join()}
+      ref={(box) => {
+        if (!box || !jump) return;
+        box.dataset.jumpedTo = String(jump.line);
+        box.focus();
+        onJumped();
+      }}
       value={value}
       readOnly={readOnly}
       onChange={(event) => onChange(event.target.value)}
@@ -102,6 +110,85 @@ describe("LessonView", () => {
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByText("The server is busy.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
+  });
+
+  describe("compile errors", () => {
+    const errors: RunResult = {
+      ...success, status: "COMPILE_ERROR", stdout: "", exitCode: 1,
+      stderr: "Order.java:1: error: ';' expected\n// my order\n   ^\nMain.java:1: error: cannot find symbol\n// my main\n^\n2 errors\n",
+    };
+    const orderError = () => screen.findByRole("button", { name: "Order.java:1: error: ';' expected" });
+    beforeEach(() => run.mockResolvedValue(errors));
+    async function showAndRun() {
+      show();
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      await orderError();
+    }
+
+    it("marks the line and the tab of each file", async () => {
+      await showAndRun();
+      expect(editor()).toHaveAttribute("data-error-lines", "1");
+      expect(screen.getByRole("tab", { name: "Main.java, 1 error" })).toBeVisible();
+      expect(screen.getByRole("tab", { name: "Order.java, 1 error" })).toBeVisible();
+    });
+
+    it("opens the file at the line when an error is chosen", async () => {
+      await showAndRun();
+      await user.click(await orderError());
+      expect(editor()).toHaveValue("// my order");
+      expect(editor()).toHaveAttribute("data-jumped-to", "1");
+      expect(editor()).toHaveFocus();
+    });
+
+    it("doesn't jump again when the learner comes back to that file", async () => {
+      await showAndRun();
+      await user.click(await orderError());
+      await user.click(screen.getByRole("tab", { name: /Main/ }));
+      await user.click(screen.getByRole("tab", { name: /Order/ }));
+      expect(editor()).not.toHaveAttribute("data-jumped-to");
+    });
+
+    it("removes a mark once its line is edited, and keeps the others", async () => {
+      await showAndRun();
+      await user.type(editor(), ";");
+      expect(editor()).toHaveAttribute("data-error-lines", "");
+      expect(screen.getByRole("tab", { name: "Main.java" })).toBeVisible();
+      expect(screen.getByRole("tab", { name: "Order.java, 1 error" })).toBeVisible();
+    });
+
+    it("doesn't mark the solution, but leads back to the learner's code", async () => {
+      await showAndRun();
+      await user.click(screen.getByRole("tab", { name: "Solution" }));
+      expect(editor()).toHaveAttribute("data-error-lines", "");
+      expect(screen.queryByRole("tab", { name: /error/ })).not.toBeInTheDocument();
+      await user.click(await orderError());
+      expect(editor()).toHaveValue("// my order");
+    });
+
+    it("clears everything after a run that works", async () => {
+      await showAndRun();
+      run.mockResolvedValue(success);
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(await screen.findByText("hi")).toBeVisible();
+      expect(screen.queryByRole("tab", { name: /error/ })).not.toBeInTheDocument();
+    });
+
+    it("shows an error in a deleted file as plain text", async () => {
+      await showAndRun();
+      await user.click(await orderError());
+      await user.click(screen.getByRole("button", { name: "Delete Order.java" }));
+      await user.click(screen.getByRole("button", { name: "Delete file" }));
+      expect(screen.queryByRole("button", { name: /Order\.java:1/ })).not.toBeInTheDocument();
+      expect(screen.getByText(/Order\.java:1: error/)).toBeVisible();
+    });
+
+    it("doesn't link file names that a running program prints", async () => {
+      run.mockResolvedValue({ ...errors, status: "RUNTIME_ERROR" });
+      show();
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(await screen.findByText(/Order\.java:1: error/)).toBeVisible();
+      expect(screen.queryByRole("button", { name: /Order\.java:1/ })).not.toBeInTheDocument();
+    });
   });
 
   describe("solution", () => {

@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
-import { useState } from "react";
 import { AddFile } from "./AddFile";
-import { CodeEditor } from "./CodeEditor";
+import { CodeEditor, type Position } from "./CodeEditor";
+import type { LocatedError } from "./compileErrors";
 import { ConfirmButton } from "./ConfirmButton";
 import { MAIN_FILE } from "./fileRules";
 import { FileTabs, tabId } from "./FileTabs";
@@ -11,6 +11,14 @@ import type { Source } from "./useRun";
 type Props = {
   source: Source;
   files: SourceFile[];
+  /** Name of the open file. */
+  selected: string;
+  /** Compile errors by file name. */
+  errors: ReadonlyMap<string, LocatedError[]>;
+  /** A place in the open file to go to. */
+  jump: Position | undefined;
+  onSelect: (name: string) => void;
+  onJumped: () => void;
   onSourceChange: (source: Source) => void;
   onEdit: (name: string, content: string) => void;
   onAdd: (name: string) => void;
@@ -23,8 +31,11 @@ const sources: { id: Source; label: string }[] = [
   { id: "solution", label: "Solution" },
 ];
 
-export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemove, onRun }: Props) {
-  const [selected, setSelected] = useState(MAIN_FILE);
+const NO_ERRORS: LocatedError[] = [];
+
+export function CodePane({
+  source, files, selected, errors, jump, onSelect, onJumped, onSourceChange, onEdit, onAdd, onRemove, onRun,
+}: Props) {
   // The selected file may be missing after a delete, a reset or a switch to the solution.
   const file = files.find((candidate) => candidate.name === selected) ?? files[0];
   if (!file) return null;
@@ -47,14 +58,14 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
         ))}
       </div>
       <div className="flex items-center border-b border-editor-line">
-        <FileTabs files={files} active={file.name} onSelect={setSelected} />
+        <FileTabs files={files} active={file.name} errors={errors} onSelect={onSelect} />
         {!editable && <span className="ml-auto shrink-0 px-4 text-xs text-on-dark-muted">One good solution, read-only</span>}
         {editable && (
           <AddFile
             files={files}
             onAdd={(name) => {
               onAdd(name);
-              setSelected(name);
+              onSelect(name);
             }}
           />
         )}
@@ -79,6 +90,9 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
           readOnly={!editable}
           label={editable ? file.name : `${file.name}, solution, read-only`}
           describedBy="editor-help"
+          errors={errors.get(file.name) ?? NO_ERRORS}
+          jump={jump}
+          onJumped={onJumped}
           onChange={(content) => onEdit(file.name, content)}
           onRun={onRun}
         />

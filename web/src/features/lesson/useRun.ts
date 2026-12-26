@@ -8,7 +8,7 @@ export type Source = "yours" | "solution";
 export type RunState =
   | { kind: "idle" }
   | { kind: "running"; source: Source }
-  | { kind: "finished"; source: Source; result: RunResult }
+  | { kind: "finished"; source: Source; /** The code as it was when it ran. */ files: SourceFile[]; result: RunResult }
   | { kind: "failed"; message: string };
 
 export function useRun() {
@@ -20,7 +20,7 @@ export function useRun() {
     active.current = true;
     setState({ kind: "running", source });
     try {
-      setState({ kind: "finished", source, result: await runCode(files) });
+      setState({ kind: "finished", source, files, result: await runCode(files) });
     } catch (error) {
       setState({ kind: "failed", message: error instanceof RunError ? error.message : "Something went wrong. Try again." });
     } finally {
