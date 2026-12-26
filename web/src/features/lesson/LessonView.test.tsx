@@ -1,8 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCode, RunError, type RunResult } from "@/lib/runApi";
+import { readProgress, writeProgress } from "@/features/progress/progressStore";
 import { sampleLesson } from "@/test/lesson";
 import { LessonView } from "./LessonView";
 
@@ -75,5 +76,121 @@ describe("LessonView", () => {
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByText("The server is busy.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
+  });
+
+  describe("solution", () => {
+    it("is read-only and leaves the learner's code alone", async () => {
+      show();
+      await user.type(editor(), " edited");
+      await user.click(screen.getByRole("tab", { name: "Solution" }));
+      expect(editor()).toHaveValue("// solved main");
+      expect(editor()).toHaveAttribute("readonly");
+      expect(screen.getByRole("tab", { name: "Discount.java" })).toBeVisible();
+      expect(screen.queryByRole("button", { name: /add file/i })).not.toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: "Your code" }));
+      expect(editor()).toHaveValue("// my main edited");
+    });
+
+    it("runs when showing, and the output says so", async () => {
+      show();
+      await user.click(screen.getByRole("tab", { name: "Solution" }));
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(run).toHaveBeenCalledWith(sampleLesson.solution);
+      expect(await screen.findByText(/the solution finished/i)).toBeVisible();
+    });
+  });
+
+  describe("files", () => {
+    it("adds a file, opens it, and includes it in the next run", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: /add file/i }));
+      await user.type(screen.getByLabelText(/file name/i), "Coupon{Enter}");
+      expect(screen.getByRole("tab", { name: "Coupon.java" })).toHaveAttribute("aria-selected", "true");
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(run.mock.calls[0]?.[0].map((file) => file.name)).toEqual(["Main.java", "Coupon.java", "Order.java"]);
+    });
+
+    it("explains a name that can't be used", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: /add file/i }));
+      await user.type(screen.getByLabelText(/file name/i), "Order{Enter}");
+      expect(screen.getByRole("alert")).toHaveTextContent("Order.java already exists.");
+    });
+
+    it("deletes a file only after confirmation, and never offers to delete Main.java", async () => {
+      show();
+      expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: "Order.java" }));
+      await user.click(screen.getByRole("button", { name: "Delete Order.java" }));
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.getByRole("tab", { name: "Order.java" })).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Delete Order.java" }));
+      await user.click(screen.getByRole("button", { name: "Delete file" }));
+      expect(screen.queryByRole("tab", { name: "Order.java" })).not.toBeInTheDocument();
+      expect(editor()).toHaveValue("// my main");
+    });
+  });
+
+  describe("progress", () => {
+    it("restores saved code when the learner comes back", async () => {
+      const { unmount } = show();
+      await user.type(editor(), " edited");
+      unmount();
+      show();
+      expect(editor()).toHaveValue("// my main edited");
+    });
+
+    it("saves within a second of the last edit, without leaving the page", async () => {
+      show();
+      await user.type(editor(), " edited");
+      await waitFor(() => expect(readProgress("strategy")?.files?.[0]?.content).toBe("// my main edited"), { timeout: 1000 });
+    });
+
+    it("works without storage and says that progress won't be saved", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+      show();
+      await user.type(editor(), " edited");
+      expect(await screen.findByText(/won't be saved/i)).toBeVisible();
+      expect(editor()).toHaveValue("// my main edited");
+      vi.restoreAllMocks();
+    });
+
+    it("resets the code after confirmation but keeps the done mark", async () => {
+      show();
+      await user.type(editor(), " edited");
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      await user.click(screen.getByRole("button", { name: "Reset code" }));
+      expect(editor()).toHaveValue("// my main");
+      expect(screen.getByRole("button", { name: "Done" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("can take the done mark back", async () => {
+      const { unmount } = show();
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      unmount();
+      expect(readProgress("strategy")?.done).toBe(false);
+    });
+
+    it("keeps old code when the lesson changed, and offers the new version", async () => {
+      const old = [{ name: "Main.java", content: "// old" }];
+      writeProgress("strategy", { files: old, done: false, version: 7, updatedAt: "" });
+      show();
+      expect(editor()).toHaveValue("// old");
+      expect(screen.getByText(/lesson has been updated/i)).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Keep my code" }));
+      expect(screen.queryByText(/lesson has been updated/i)).not.toBeInTheDocument();
+      expect(editor()).toHaveValue("// old");
+    });
+
+    it("gives the new starter code to someone who never edited the old one", () => {
+      writeProgress("strategy", { files: null, done: true, version: 7, updatedAt: "" });
+      show();
+      expect(editor()).toHaveValue("// my main");
+      expect(screen.queryByText(/lesson has been updated/i)).not.toBeInTheDocument();
+    });
   });
 });

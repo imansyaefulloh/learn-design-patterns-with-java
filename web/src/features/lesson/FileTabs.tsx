@@ -22,7 +22,7 @@ export function FileTabs({ files, active, onSelect }: Props) {
   }
 
   return (
-    <div role="tablist" aria-label="Files" className="flex overflow-x-auto" onKeyDown={moveWithArrows}>
+    <div role="tablist" aria-label="Files" className="flex min-w-0 overflow-x-auto" onKeyDown={moveWithArrows}>
       {files.map((file) => (
         <button
           key={file.name}
