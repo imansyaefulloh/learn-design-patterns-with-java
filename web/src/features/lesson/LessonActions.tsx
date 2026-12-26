@@ -33,7 +33,7 @@ export function LessonActions({ running, done, onRun, onReset, onToggleDone }: P
         variant="outline"
         aria-pressed={done}
         onClick={onToggleDone}
-        className="ml-auto border-input/60 bg-transparent text-on-dark shadow-none hover:bg-editor hover:text-white aria-pressed:border-code-string aria-pressed:text-code-string"
+        className="ml-auto border-input/60 bg-transparent text-on-dark shadow-none hover:bg-editor dark:bg-transparent dark:hover:bg-editor hover:text-white aria-pressed:border-code-string aria-pressed:text-code-string"
       >
         {done && <Check aria-hidden strokeWidth={3} />}
         {done ? "Done" : "Mark as done"}

@@ -7,6 +7,7 @@ import type { LocatedError } from "./compileErrors";
 import { ConfirmButton } from "./ConfirmButton";
 import { MAIN_FILE } from "./fileRules";
 import { FileTabs, tabId } from "./FileTabs";
+import { SchemePicker } from "./SchemePicker";
 import type { SourceFile } from "./lessons";
 import type { Source } from "./useRun";
 
@@ -53,20 +54,23 @@ export function CodePane({
   const open = pair?.name ?? file.name;
 
   return (
-    <div className="flex h-full flex-col bg-editor dark-area [scrollbar-color:#4a6488_transparent] scheme-dark">
-      <div role="tablist" aria-label="Code version" className="flex gap-1 bg-editor-deep px-3 py-2">
-        {views.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={view === id}
-            onClick={() => onViewChange(id)}
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-on-dark-muted transition-colors hover:text-white aria-selected:bg-editor-line aria-selected:text-white"
-          >
-            {label}
-          </button>
-        ))}
+    <div className="flex h-full flex-col bg-editor dark-area [scrollbar-color:var(--code-gutter)_transparent] scheme-dark">
+      <div className="flex items-center gap-2 bg-editor-deep px-3 py-2">
+        <div role="tablist" aria-label="Code version" className="flex gap-1">
+          {views.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              onClick={() => onViewChange(id)}
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-on-dark-muted transition-colors hover:text-white aria-selected:bg-editor-line aria-selected:text-white"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <SchemePicker />
       </div>
       <div className="flex items-center border-b border-editor-line">
         <FileTabs files={pairs ?? files} active={open} errors={pairs ? NO_MARKS : errors} notes={pairs && notesOf(pairs)} onSelect={onSelect} />

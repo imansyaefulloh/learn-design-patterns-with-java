@@ -158,7 +158,7 @@ export function DiagramGuidePage() {
             <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">{text}</p>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <div className={picture}><ThemedImage src={url} dark={dark} alt={alt} className="max-w-full" /></div>
-              <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-editor p-5 font-mono text-[13px] leading-[1.6] text-on-dark dark-area">
+              <pre tabIndex={0} className="code-area overflow-x-auto rounded-lg bg-editor p-5 font-mono text-[13px] leading-[1.6] text-on-dark dark-area">
                 <JavaCode code={code} />
               </pre>
             </div>

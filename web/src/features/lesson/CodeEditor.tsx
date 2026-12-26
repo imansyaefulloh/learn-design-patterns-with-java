@@ -29,34 +29,34 @@ type Props = {
 
 const theme = EditorView.theme(
   {
-    "&": { height: "100%", backgroundColor: "#13233a", color: "#e3ebf5", fontSize: "14px" },
+    "&": { height: "100%", backgroundColor: "var(--editor)", color: "var(--on-dark)", fontSize: "14px" },
     ".cm-scroller": { fontFamily: '"JetBrains Mono Variable", ui-monospace, monospace', lineHeight: "1.55" },
-    ".cm-gutters": { backgroundColor: "#13233a", color: "#8b9db5", border: "none" },
-    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#1b2f4c" },
-    ".cm-cursor": { borderLeftColor: "#ffb454" },
+    ".cm-gutters": { backgroundColor: "var(--editor)", color: "var(--code-gutter)", border: "none" },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--code-active)" },
+    ".cm-cursor": { borderLeftColor: "var(--code-cursor)" },
     "&.cm-focused": { outline: "2px solid #7ab8ff", outlineOffset: "-2px" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "#33507a !important" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--code-select) !important" },
     ".cm-lintRange-error": {
       backgroundImage: "none",
       textDecoration: "underline wavy #ff8a7d 1px",
       textUnderlineOffset: "4px",
       textDecorationSkipInk: "none",
     },
-    ".cm-tooltip": { backgroundColor: "#0d1a2c", color: "#e3ebf5", border: "1px solid #2b4263", borderRadius: "6px" },
+    ".cm-tooltip": { backgroundColor: "var(--editor-deep)", color: "var(--on-dark)", border: "1px solid var(--editor-line)", borderRadius: "6px" },
     ".cm-diagnostic": { padding: "8px 12px", fontSize: "13px", whiteSpace: "pre-wrap" },
     ".cm-diagnostic-error": { borderLeft: "3px solid #ff8a7d" },
-    ".cm-matchingBracket": { backgroundColor: "#33507a", color: "inherit" },
+    ".cm-matchingBracket": { backgroundColor: "var(--code-select)", color: "inherit" },
   },
   { dark: true },
 );
 
 const highlighting = HighlightStyle.define([
-  { tag: [tags.keyword, tags.modifier, tags.controlKeyword], color: "#ffb454" },
-  { tag: [tags.string, tags.character], color: "#a5dba0" },
-  { tag: [tags.number, tags.bool, tags.null], color: "#f2a6c0" },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "#9aabc2", fontStyle: "italic" },
-  { tag: [tags.typeName, tags.className, tags.annotation, tags.meta], color: "#8fd0ff" },
-  { tag: [tags.function(tags.variableName), tags.definition(tags.variableName)], color: "#e3ebf5" },
+  { tag: [tags.keyword, tags.modifier, tags.controlKeyword], color: "var(--code-keyword)" },
+  { tag: [tags.string, tags.character], color: "var(--code-string)" },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--code-number)" },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "var(--code-comment)", fontStyle: "italic" },
+  { tag: [tags.typeName, tags.className, tags.annotation, tags.meta], color: "var(--code-type)" },
+  { tag: [tags.function(tags.variableName), tags.definition(tags.variableName)], color: "var(--on-dark)" },
 ]);
 
 function toDiagnostics(errors: LocatedError[], doc: Text): Diagnostic[] {

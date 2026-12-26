@@ -4,7 +4,7 @@ const token =
 const colors: Record<string, string> = {
   comment: "text-code-comment italic",
   string: "text-code-string",
-  keyword: "text-amber",
+  keyword: "text-code-keyword",
   number: "text-code-number",
   type: "text-code-type",
 };
