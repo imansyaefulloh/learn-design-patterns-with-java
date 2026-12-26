@@ -14,8 +14,9 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
     // The color ends behind the demo, which connects it to the next section.
     <div className="bg-linear-to-b from-secondary from-[calc(100%-9rem)] to-card to-[calc(100%-9rem)] text-primary">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-        <span className="flex items-center gap-2.5 font-semibold">
-          <Logo arrow="stroke-behavioral" /> <span className="hidden sm:inline">Learn Design Patterns with Java</span>
+        <span className="flex items-center gap-3 text-lg font-semibold [word-spacing:0.08em]">
+          <Logo className="size-8" />
+          <span className="hidden sm:inline">Learn Design Patterns <span className="font-normal text-muted-foreground">with Java</span></span>
         </span>
         <nav aria-label="Main" className="flex gap-4 text-sm font-medium sm:gap-6">
           <a href="#patterns" className="underline-offset-4 hover:underline">Patterns</a>

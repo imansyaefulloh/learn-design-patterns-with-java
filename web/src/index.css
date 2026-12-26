@@ -32,6 +32,7 @@
   --on-dark: #e3ebf5;
   --on-dark-muted: #b4c3d6;
   --amber: #ffb454;
+  --logo-part: #f0912b;
   --danger-on-dark: #ffb4ab;
   --notice: #fff3dc;
   --code-type: #8fd0ff;
@@ -100,6 +101,7 @@
 @layer components {
   /* Buttons give way a little when pressed, and their arrows point the way. */
   .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
+  .logo-part { fill: var(--logo-part); }
   /* The wavy line that editors draw under a problem. */
   .squiggle { position: relative; display: inline-block; }
   .squiggle::after {
@@ -109,6 +111,9 @@
   .tile-arrow { opacity: 0; }
   .group:is(:hover, :focus-visible) > .tile-arrow { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
+    /* The part is swapped for another shape, which is what patterns are for. */
+    .logo-part { transform-origin: 22px 10px; transition: rx 0.3s cubic-bezier(0.3, 1.6, 0.6, 1), rotate 0.3s ease-out; }
+    :is(a, span):hover > .logo .logo-part { rx: 2px; rotate: 90deg; }
     .press:active:not(:disabled) { scale: 0.97; }
     .arrow { transition: translate 0.2s ease-out; }
     .press:hover .arrow { translate: 4px; }
