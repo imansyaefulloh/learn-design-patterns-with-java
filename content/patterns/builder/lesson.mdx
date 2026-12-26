@@ -1,0 +1,58 @@
+export const version = 1;
+
+## Problem
+
+A flight search has two required values, *from* and *to*, and five optional ones. `FlightSearch` handles that with three constructors.
+
+Open `Main` and try to read this line without looking anything up:
+
+```java
+new FlightSearch("Lisbon", "Oslo", 2, 1, false, true, 400)
+```
+
+Is that direct only, or with a checked bag? Two adults and one child, or the other way around? The compiler can't help either. Swap `false` and `true`, or `2` and `1`, and it still compiles, but searches for something else.
+
+It gets worse with every option:
+
+- To set only a price limit, you have to fill in four values you don't care about.
+- An eighth value means changing the longest constructor, and every call to it.
+- You can't add a constructor for each combination. Five options would give 32 of them.
+
+## Pattern idea
+
+A **Builder** collects the values one at a time, using methods with clear names. When you're finished, `build()` creates the object in one go.
+
+<Diagram alt="Main calls methods on Builder, such as adults and maxPrice. Its build method creates a FlightSearch." />
+
+- The **builder** holds the values so far, with sensible defaults. Each method returns the builder itself, so calls can be chained.
+- `build()` checks the values and creates the **product**, here `FlightSearch`.
+- The product stays *immutable*: once built, it can't change.
+
+This is the form you'll meet most in Java, in `HttpRequest.newBuilder()` for example. The original description of the pattern also has a *director*, a class that knows common recipes. It's optional, and you often won't need it.
+
+## Your task
+
+1. Inside `FlightSearch`, add a `public static class Builder` with the same seven fields. Give the optional ones default values.
+2. Pass the two required values to the builder's constructor, so nobody can forget them.
+3. Add one method for each option. Each one sets a value and ends with `return this;`.
+4. Add `build()`, and replace the three constructors of `FlightSearch` with a private one that takes the builder.
+5. Rewrite `Main` so each search can be read aloud.
+
+**Go further:** make `build()` refuse a search with no adults. Then add a "flexible dates" option and count how many existing calls you had to change.
+
+## What changed
+
+- **Every value has a name where it's used.** `.children(1)` can't be confused with `.adults(1)`.
+- **You mention only what matters.** The cheap search sets one option, not five.
+- **Checks have a natural home.** `build()` sees all the values together, before the object exists.
+- **A new option breaks nothing.** You add one field and one method.
+
+The cost is repetition: each field now appears in both classes. That's why people often generate builders with their editor.
+
+## When to use it, and when not to
+
+**Use it when** an object has more than about four values, many of them optional, or when several values share a type and are easy to mix up.
+
+**Skip it when** there are two or three values and all are required. A constructor or a record is shorter and just as clear: `new Point(3, 4)` needs no help.
+
+**Watch out for** required values hidden among the optional ones. If someone can forget a value and only learn about it when `build()` fails, move that value to the start, as `between` does here.

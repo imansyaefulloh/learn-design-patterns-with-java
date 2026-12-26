@@ -1,0 +1,11 @@
+{
+  "boxes": [
+    { "id": "main", "col": 0, "row": 0, "title": "Main" },
+    { "id": "builder", "col": 1, "row": 0, "title": "Builder", "lines": ["adults(count)", "maxPrice(dollars)", "build()"] },
+    { "id": "search", "col": 2, "row": 0, "title": "FlightSearch", "lines": ["describe()"] }
+  ],
+  "arrows": [
+    { "from": "main", "to": "builder", "type": "uses" },
+    { "from": "builder", "to": "search", "type": "uses" }
+  ]
+}
