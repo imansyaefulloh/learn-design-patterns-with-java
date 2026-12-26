@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
 import { REPOSITORY_URL } from "@/lib/links";
 import { HeroDemo } from "./HeroDemo";
-import type { NextLesson } from "./nextLesson";
+import type { NextLesson } from "@/features/progress/nextLesson";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
@@ -11,7 +11,7 @@ const primary =
 
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
-    <div className="bg-editor-deep text-on-dark [--ring:#7ab8ff]">
+    <div className="bg-editor-deep text-on-dark dark-area">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <span className="flex items-center gap-2.5 font-semibold text-white">
           <Logo /> <span className="hidden sm:inline">Learn Design Patterns with Java</span>

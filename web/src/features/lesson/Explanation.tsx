@@ -1,14 +1,54 @@
-import type { ComponentProps } from "react";
+import { isValidElement, useRef, type ComponentProps } from "react";
+import { JavaCode } from "@/components/JavaCode";
+import { PatternGlyph } from "@/components/PatternGlyph";
 import type { Lesson } from "./lessons";
+import { categories, type Category, type Pattern } from "./patterns";
+import { SectionNav, sectionId } from "./SectionNav";
+
+const colors: Record<Category, string> = {
+  creational: "text-creational bg-creational/8",
+  structural: "text-structural bg-structural/8",
+  behavioral: "text-behavioral bg-behavioral/8",
+};
+
+/** Can take focus, so a jump also moves keyboards and screen readers. */
+const Heading = ({ children }: ComponentProps<"h2">) => (
+  <h2 id={sectionId(String(children))} tabIndex={-1}>
+    {children}
+  </h2>
+);
 
 /** Long lines scroll sideways, so keyboards need a way to reach the block. */
-const CodeBlock = (props: ComponentProps<"pre">) => <pre tabIndex={0} {...props} />;
+function CodeBlock({ children }: ComponentProps<"pre">) {
+  const code = isValidElement<{ children?: unknown }>(children) ? children.props.children : undefined;
+  return <pre tabIndex={0}>{typeof code === "string" ? <JavaCode code={code} /> : children}</pre>;
+}
 
-export function Explanation({ lesson }: { lesson: Lesson }) {
-  const Diagram = ({ alt }: { alt: string }) => <img src={lesson.diagramUrl} alt={alt} className="my-5 w-full max-w-xl" />;
+export function Explanation({ lesson, pattern }: { lesson: Lesson; pattern: Pattern }) {
+  const pane = useRef<HTMLElement>(null);
+  const Diagram = ({ alt }: { alt: string }) => (
+    <div className="my-5 rounded-lg border p-4">
+      <img src={lesson.diagramUrl} alt={alt} className="mx-auto w-full max-w-xl" />
+    </div>
+  );
   return (
-    <section aria-label="Explanation" className="lesson-text h-full overflow-auto px-6 pt-2 pb-12" tabIndex={0}>
-      <lesson.Explanation components={{ Diagram, pre: CodeBlock }} />
+    <section ref={pane} aria-label="Explanation" className="lesson-pane relative h-full overflow-auto -outline-offset-2 max-lg:h-auto max-lg:overflow-visible" tabIndex={0}>
+      <div className="flex items-center gap-4 px-6 pt-6 pb-5">
+        <span className={`grid size-16 shrink-0 place-items-center rounded-md ${colors[pattern.category]}`}>
+          <PatternGlyph slug={pattern.slug} className="size-10" />
+        </span>
+        <div>
+          <p className={`text-sm font-medium ${colors[pattern.category].split(" ")[0]}`}>
+            {categories.find(({ id }) => id === pattern.category)?.title}
+          </p>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight">{pattern.title}</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{pattern.summary}</p>
+        </div>
+      </div>
+      <SectionNav pane={pane} />
+      <div className="lesson-text px-6 pb-16">
+        <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock }} />
+      </div>
     </section>
   );
 }

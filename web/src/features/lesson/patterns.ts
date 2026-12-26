@@ -42,3 +42,10 @@ export const patterns: Pattern[] = [
 export function findPattern(slug: string | undefined): Pattern | undefined {
   return patterns.find((pattern) => pattern.slug === slug);
 }
+
+/** The available lessons just before and after this one. */
+export function neighbors(slug: string, available: ReadonlySet<string>): { previous?: Pattern; next?: Pattern } {
+  const open = patterns.filter((pattern) => available.has(pattern.slug));
+  const index = open.findIndex((pattern) => pattern.slug === slug);
+  return { previous: open[index - 1], next: open[index + 1] };
+}

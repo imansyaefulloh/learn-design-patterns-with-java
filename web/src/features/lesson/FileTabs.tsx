@@ -22,7 +22,7 @@ export function FileTabs({ files, active, onSelect }: Props) {
   }
 
   return (
-    <div role="tablist" aria-label="Files" className="flex min-w-0 overflow-x-auto" onKeyDown={moveWithArrows}>
+    <div role="tablist" aria-label="Files" className="flex min-w-0 overflow-x-auto px-1" onKeyDown={moveWithArrows}>
       {files.map((file) => (
         <button
           key={file.name}
@@ -33,7 +33,7 @@ export function FileTabs({ files, active, onSelect }: Props) {
           aria-controls="editor-panel"
           tabIndex={file.name === active ? 0 : -1}
           onClick={() => onSelect(file.name)}
-          className="shrink-0 border-b-2 border-transparent px-3 py-2 font-mono text-xs text-[#b4c3d6] outline-offset-[-2px] hover:text-white aria-selected:border-[#ffb454] aria-selected:text-white"
+          className="shrink-0 border-b-2 border-transparent px-3 py-2.5 font-mono text-xs text-on-dark-muted outline-offset-[-2px] hover:text-white aria-selected:border-amber aria-selected:text-white"
         >
           {file.name}
         </button>

@@ -25,7 +25,7 @@ export function AddFile({ files, onAdd }: { files: SourceFile[]; onAdd: (name: s
 
   if (!open) {
     return (
-      <button type="button" aria-label="Add file" title="Add file" onClick={() => setOpen(true)} className="p-2 text-[#b4c3d6] hover:text-white">
+      <button type="button" aria-label="Add file" title="Add file" onClick={() => setOpen(true)} className="p-2 text-on-dark-muted hover:text-white">
         <Plus aria-hidden className="size-4" />
       </button>
     );
@@ -39,16 +39,16 @@ export function AddFile({ files, onAdd }: { files: SourceFile[]; onAdd: (name: s
         aria-label="File name"
         aria-invalid={error !== ""}
         placeholder="Order.java"
-        className="w-40 rounded border border-[#5f7898] bg-[#0d1a2c] px-2 py-1 font-mono text-xs text-white placeholder:text-[#8b9db5]"
+        className="w-40 rounded border border-[#5f7898] bg-editor-deep px-2 py-1 font-mono text-xs text-white placeholder:text-[#8b9db5]"
       />
-      <button type="submit" className="rounded bg-[#ffb454] px-2 py-1 text-xs font-semibold text-[#13233a]">
+      <button type="submit" className="rounded bg-amber px-2 py-1 text-xs font-semibold text-primary">
         Add
       </button>
-      <button type="button" onClick={close} className="px-1 text-xs text-[#b4c3d6] underline">
+      <button type="button" onClick={close} className="px-1 text-xs text-on-dark-muted underline">
         Cancel
       </button>
       {error && (
-        <p role="alert" className="w-full text-xs text-[#ffb4ab]">
+        <p role="alert" className="w-full text-xs text-danger-on-dark">
           {error}
         </p>
       )}

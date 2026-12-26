@@ -6,6 +6,7 @@ import { afterEach, beforeEach } from "vitest";
 const inBrowser = typeof window !== "undefined";
 
 if (inBrowser) {
+  Element.prototype.scrollIntoView = () => {}; // Missing in jsdom.
   // Always the narrow layout: the resizable panes need real sizes, which jsdom doesn't have.
   window.matchMedia = (query) =>
     Object.assign(new EventTarget(), {

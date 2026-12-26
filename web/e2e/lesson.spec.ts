@@ -61,3 +61,16 @@ test("explanation, editor, Run and output fit on a 1280 by 800 screen", async ({
   await expect(output(page)).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
 });
+
+test("section links move through the explanation and show where you are", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  const sections = page.getByRole("navigation", { name: "Lesson sections" });
+  const heading = page.getByRole("heading", { name: "Your task" });
+  await expect(heading).not.toBeInViewport();
+  await sections.getByRole("link", { name: "Your task" }).click();
+  await expect(heading).toBeInViewport();
+  await expect(sections.getByRole("link", { name: "Your task" })).toHaveAttribute("aria-current", "location");
+
+  await page.getByRole("region", { name: "Explanation" }).evaluate((pane) => pane.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(sections.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "location");
+});

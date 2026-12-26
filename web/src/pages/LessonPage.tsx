@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { availableSlugs, loadLesson, type Lesson } from "@/features/lesson/lessons";
+import { LessonHeader } from "@/features/lesson/LessonHeader";
 import { LessonView } from "@/features/lesson/LessonView";
 import { findPattern, type Pattern } from "@/features/lesson/patterns";
 import { NotFoundPage } from "./NotFoundPage";
@@ -29,14 +30,14 @@ function LoadedLesson({ pattern }: { pattern: Pattern }) {
     <>
       <title>{`${pattern.title} pattern in Java | Learn Design Patterns with Java`}</title>
       <meta name="description" content={`${pattern.summary} Learn it by fixing real Java code in your browser.`} />
+      {(!lesson || lesson === "failed") && <LessonHeader pattern={pattern} />}
       {!lesson && <p className="p-6 text-muted-foreground">Loading {pattern.title}…</p>}
       {lesson === "failed" && (
         <main className="p-6">
           <p>This lesson couldn't be loaded. Check your connection and reload the page.</p>
-          <Link to="/" className="mt-3 inline-block underline underline-offset-4">All patterns</Link>
         </main>
       )}
-      {lesson && lesson !== "failed" && <LessonView lesson={lesson} title={pattern.title} />}
+      {lesson && lesson !== "failed" && <LessonView lesson={lesson} pattern={pattern} />}
     </>
   );
 }

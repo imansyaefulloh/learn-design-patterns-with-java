@@ -1,5 +1,5 @@
 const token =
-  /(?<comment>\/\/.*)|(?<string>"[^"\n]*")|(?<keyword>\b(?:public|private|static|final|class|interface|void|int|if|else|return|throw|new)\b)|(?<number>\b\d+\b)|(?<type>\b[A-Z]\w*\b)/g;
+  /(?<comment>\/\/.*)|(?<string>"[^"\n]*")|(?<keyword>\b(?:public|private|static|final|class|interface|void|int|long|boolean|if|else|for|while|switch|case|return|throw|new|extends|implements|record|sealed)\b)|(?<number>\b\d+\b)|(?<type>\b[A-Z]\w*\b)/g;
 
 const colors: Record<string, string> = {
   comment: "text-code-comment italic",
@@ -24,6 +24,5 @@ export function JavaCode({ code }: { code: string }) {
     end = match.index + match[0].length;
   }
   parts.push(code.slice(end));
-  // Without ligatures, so that "->" looks the way learners have to type it.
-  return <code className="[font-variant-ligatures:none]">{parts}</code>;
+  return <code>{parts}</code>;
 }

@@ -31,8 +31,8 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
   const editable = source === "yours";
 
   return (
-    <div className="flex h-full flex-col bg-editor [scrollbar-color:#4a6488_transparent] scheme-dark">
-      <div role="tablist" aria-label="Code version" className="flex gap-1 bg-[#0d1a2c] px-2 pt-2">
+    <div className="flex h-full flex-col bg-editor dark-area [scrollbar-color:#4a6488_transparent] scheme-dark">
+      <div role="tablist" aria-label="Code version" className="flex gap-1 bg-editor-deep px-3 py-2">
         {sources.map(({ id, label }) => (
           <button
             key={id}
@@ -40,14 +40,15 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
             role="tab"
             aria-selected={source === id}
             onClick={() => onSourceChange(id)}
-            className="rounded-t-md px-3 py-1.5 text-sm font-medium text-[#b4c3d6] outline-offset-[-2px] hover:text-white aria-selected:bg-editor aria-selected:text-white"
+            className="rounded-md px-3 py-1.5 text-sm font-medium text-on-dark-muted transition-colors hover:text-white aria-selected:bg-editor-line aria-selected:text-white"
           >
             {label}
           </button>
         ))}
       </div>
-      <div className="flex items-center border-b border-[#2b4263]">
+      <div className="flex items-center border-b border-editor-line">
         <FileTabs files={files} active={file.name} onSelect={setSelected} />
+        {!editable && <span className="ml-auto shrink-0 px-4 text-xs text-on-dark-muted">One good solution, read-only</span>}
         {editable && (
           <AddFile
             files={files}
@@ -60,7 +61,7 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
         {editable && file.name !== MAIN_FILE && (
           <ConfirmButton
             trigger={
-              <button type="button" aria-label={`Delete ${file.name}`} title={`Delete ${file.name}`} className="ml-auto p-2 text-[#b4c3d6] hover:text-white">
+              <button type="button" aria-label={`Delete ${file.name}`} title={`Delete ${file.name}`} className="ml-auto p-2 text-on-dark-muted hover:text-white">
                 <Trash2 aria-hidden className="size-4" />
               </button>
             }
@@ -82,7 +83,7 @@ export function CodePane({ source, files, onSourceChange, onEdit, onAdd, onRemov
           onRun={onRun}
         />
       </div>
-      <p id="editor-help" className="px-3 py-1 text-xs text-[#b4c3d6]">
+      <p id="editor-help" className="px-4 py-1.5 text-xs text-on-dark-muted">
         Ctrl/Cmd+Enter runs the code. To leave the editor by keyboard, press Esc, then Tab.
       </p>
     </div>

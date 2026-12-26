@@ -1,6 +1,5 @@
 import { Check, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FEEDBACK_URL } from "@/lib/links";
 import { ConfirmButton } from "./ConfirmButton";
 
 type Props = {
@@ -13,14 +12,14 @@ type Props = {
 
 export function LessonActions({ running, done, onRun, onReset, onToggleDone }: Props) {
   return (
-    <div className="flex items-center gap-2 border-b bg-card px-4 py-2">
-      <Button size="sm" disabled={running} onClick={onRun}>
-        <Play aria-hidden />
+    <div className="flex items-center gap-2 border-b border-editor-line bg-editor-deep px-4 py-2.5 text-on-dark dark-area">
+      <Button disabled={running} onClick={onRun} className="bg-amber font-semibold text-primary hover:bg-white disabled:opacity-60">
+        <Play aria-hidden className="fill-current" />
         {running ? "Running…" : "Run"}
       </Button>
       <ConfirmButton
         trigger={
-          <Button size="sm" variant="ghost">
+          <Button variant="ghost" className="text-on-dark-muted hover:bg-editor hover:text-white">
             <RotateCcw aria-hidden />
             Reset
           </Button>
@@ -30,13 +29,13 @@ export function LessonActions({ running, done, onRun, onReset, onToggleDone }: P
         action="Reset code"
         onConfirm={onReset}
       />
-      {done && (
-        <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className="ml-auto text-sm underline underline-offset-4">
-          Give feedback
-        </a>
-      )}
-      <Button size="sm" variant={done ? "secondary" : "outline"} aria-pressed={done} onClick={onToggleDone} className={done ? "" : "ml-auto"}>
-        {done && <Check aria-hidden />}
+      <Button
+        variant="outline"
+        aria-pressed={done}
+        onClick={onToggleDone}
+        className="ml-auto border-input/60 bg-transparent text-on-dark shadow-none hover:bg-editor hover:text-white aria-pressed:border-code-string aria-pressed:text-code-string"
+      >
+        {done && <Check aria-hidden strokeWidth={3} />}
         {done ? "Done" : "Mark as done"}
       </Button>
     </div>

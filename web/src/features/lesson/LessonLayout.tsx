@@ -22,13 +22,13 @@ export function LessonLayout({ explanation, code, actions, output }: Props) {
       <Panel defaultSize="40%" minSize="25%">
         {explanation}
       </Panel>
-      <Separator aria-label="Resize explanation" className="w-1.5 bg-border hover:bg-input focus-visible:bg-ring" />
+      <Separator aria-label="Resize explanation" className="w-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
       <Panel minSize="35%">
         <Group orientation="vertical">
           <Panel defaultSize="66%" minSize="25%">
             {code}
           </Panel>
-          <Separator aria-label="Resize output" className="h-1.5 bg-border hover:bg-input focus-visible:bg-ring" />
+          <Separator aria-label="Resize output" className="h-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
           <Panel minSize="20%">
             <div className="flex h-full flex-col">
               {actions}

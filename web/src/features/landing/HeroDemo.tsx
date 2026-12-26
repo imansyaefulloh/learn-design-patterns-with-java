@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useRun, type RunState } from "@/features/lesson/useRun";
 import { demo, type Version } from "./demoCode";
-import { JavaCode } from "./JavaCode";
+import { JavaCode } from "@/components/JavaCode";
 
 const versions: Version[] = ["messy", "clean"];
 
