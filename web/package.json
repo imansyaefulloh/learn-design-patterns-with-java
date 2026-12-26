@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc",
     "test": "vitest run --coverage",
-    "draw:diagrams": "node scripts/draw-diagrams.ts"
+    "draw:diagrams": "node scripts/draw-diagrams.ts",
+    "check:lessons": "node scripts/check-lessons.ts"
   },
   "dependencies": {
     "@codemirror/lang-java": "^6.0.3",

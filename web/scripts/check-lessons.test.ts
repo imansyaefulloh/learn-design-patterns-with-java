@@ -1,0 +1,89 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { checkLesson } from "./check-lessons.ts";
+
+const TEXT = `export const version = 1;
+
+## Problem
+## Pattern idea
+<Diagram alt="A diagram" />
+## Your task
+## What changed
+## When to use it, and when not to
+`;
+const main = (body: string) => `public class Main { public static void main(String[] args) { ${body} } }`;
+
+let folder: string;
+
+function write(path: string, content: string) {
+  mkdirSync(join(folder, path, ".."), { recursive: true });
+  writeFileSync(join(folder, path), content);
+}
+
+beforeEach(() => {
+  folder = join(mkdtempSync(join(tmpdir(), "lesson-")), "sample");
+  write("lesson.mdx", TEXT);
+  write("diagram.svg", "<svg/>");
+  write("starter/Main.java", main('System.out.println("hi");'));
+  write("solution/Main.java", main('System.out.println("hi");'));
+  write("expected-output.txt", "hi\n");
+});
+
+afterEach(() => {
+  rmSync(join(folder, ".."), { recursive: true });
+});
+
+describe("checkLesson", () => {
+  it("accepts a complete lesson", async () => {
+    expect(await checkLesson(folder)).toEqual([]);
+  });
+
+  it("names the lesson, file and compiler message when code does not compile", async () => {
+    write("starter/Main.java", main('int x = "no";'));
+    expect((await checkLesson(folder)).join()).toMatch(/sample\/starter.*Main\.java:1: error/s);
+  });
+
+  it("reports a program that fails while running", async () => {
+    write("starter/Main.java", main('throw new IllegalStateException("boom");'));
+    expect((await checkLesson(folder)).join()).toMatch(/sample\/starter.*boom/s);
+  });
+
+  it("shows expected and actual output when the solution prints something else", async () => {
+    write("expected-output.txt", "bye\n");
+    expect((await checkLesson(folder)).join()).toMatch(/sample\/solution.*bye.*hi/s);
+  });
+
+  it("reports each missing section", async () => {
+    write("lesson.mdx", TEXT.replace("## Your task\n", ""));
+    expect(await checkLesson(folder)).toEqual(['sample/lesson.mdx: missing or misplaced section "Your task"']);
+  });
+
+  it("reports sections in the wrong order", async () => {
+    write("lesson.mdx", TEXT.replace("## Problem\n", "").concat("## Problem\n"));
+    expect((await checkLesson(folder)).join()).toContain("section");
+  });
+
+  it("reports a missing version and a diagram without a description", async () => {
+    write("lesson.mdx", TEXT.replace("export const version = 1;", "").replace(' alt="A diagram"', ""));
+    expect((await checkLesson(folder)).join()).toMatch(/version.*description/s);
+  });
+
+  it("reports missing files", async () => {
+    rmSync(join(folder, "diagram.svg"));
+    rmSync(join(folder, "solution"), { recursive: true });
+    const errors = (await checkLesson(folder)).join();
+    expect(errors).toContain("sample/diagram.svg: file is missing");
+    expect(errors).toContain("sample/solution: Main.java is missing");
+  });
+
+  it("reports files the run API would refuse", async () => {
+    write("starter/helper.java", "class Helper { }");
+    write("solution/Big.java", `class Big { /* ${"x".repeat(65_536)} */ }`);
+    const errors = (await checkLesson(folder)).join();
+    expect(errors).toContain('sample/starter/helper.java: the run API does not accept this file name');
+    expect(errors).toContain("sample/solution: larger than 64 KB");
+  });
+});
