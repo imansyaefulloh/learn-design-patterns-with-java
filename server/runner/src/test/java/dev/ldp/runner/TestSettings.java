@@ -16,7 +16,11 @@ final class TestSettings {
     }
 
     static SandboxProperties withTimeout(Duration timeout) {
-        return new SandboxProperties("ldp-sandbox:local", RUNTIME, false, 2, timeout,
+        return with(timeout, 2);
+    }
+
+    static SandboxProperties with(Duration timeout, int maxConcurrent) {
+        return new SandboxProperties("ldp-sandbox:local", RUNTIME, false, maxConcurrent, timeout,
             "512m", "1", 128, "32m", DataSize.ofKilobytes(64));
     }
 }
