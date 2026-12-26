@@ -63,3 +63,18 @@
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
+
+@layer components {
+  .lesson-text { font-size: 1rem; line-height: 1.65; }
+  .lesson-text > * { max-width: 68ch; }
+  .lesson-text h2 { margin: 2rem 0 0.6rem; font-size: 1.35rem; font-weight: 650; line-height: 1.25; }
+  .lesson-text h3 { margin: 1.4rem 0 0.4rem; font-weight: 650; }
+  .lesson-text p { margin: 0.8rem 0; }
+  .lesson-text ul, .lesson-text ol { margin: 0.8rem 0; padding-left: 1.4rem; }
+  .lesson-text ul { list-style: disc; }
+  .lesson-text ol { list-style: decimal; }
+  .lesson-text li { margin: 0.4rem 0; }
+  .lesson-text code { border-radius: 4px; background: var(--muted); padding: 0.1em 0.3em; font-family: var(--font-mono); font-size: 0.86em; }
+  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: 6px; background: var(--editor); padding: 0.9rem 1rem; color: #e3ebf5; }
+  .lesson-text pre code { background: none; padding: 0; }
+}

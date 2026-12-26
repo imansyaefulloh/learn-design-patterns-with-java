@@ -13,6 +13,25 @@ export default defineConfig({
     // Lessons live outside web/, so their React imports must resolve from here.
     dedupe: ["react", "react-dom"],
   },
+  build: {
+    // The code editor is large, but it only loads on lesson pages.
+    chunkSizeWarningLimit: 650,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // One download per lesson, not one per source file.
+          groups: [
+            {
+              name: (id) => {
+                const slug = /content\/patterns\/([^/]+)\//.exec(id)?.[1];
+                return slug ? `lesson-${slug}` : null;
+              },
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     fs: { allow: [root] },
     proxy: { "/api": process.env.API_URL ?? "http://localhost:8080" },
