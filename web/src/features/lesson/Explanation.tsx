@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import { isValidElement, useMemo, useRef, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { JavaCode } from "@/components/JavaCode";
@@ -41,14 +42,21 @@ export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
   const whatChanged = useMemo(() => ({ open, onOpen }), [open, onOpen]);
   const pane = useRef<HTMLElement>(null);
   const Diagram = ({ alt }: { alt: string }) => (
-    <div className="my-5 rounded-lg border p-4">
-      <img src={lesson.diagramUrl} alt={alt} className="mx-auto w-full max-w-xl" />
+    <div className="my-5 overflow-hidden rounded-lg border">
+      <img src={lesson.diagramUrl} alt={alt} className="mx-auto w-full max-w-xl p-4" />
       {/* In a new tab, so the lesson stays exactly as it is. */}
-      <p className="mt-3 text-right text-sm">
-        <a href="/diagrams" target="_blank" className="font-medium underline underline-offset-4">
-          How to read this diagram<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </p>
+      <a
+        href="/diagrams"
+        target="_blank"
+        className="group flex min-h-11 items-center gap-3 border-t bg-card px-4 py-2 text-sm font-medium -outline-offset-2 transition-colors hover:bg-secondary"
+      >
+        <svg viewBox="0 0 36 16" aria-hidden className="h-4 w-9 shrink-0 fill-none stroke-current stroke-[1.5] text-muted-foreground group-hover:text-foreground">
+          <path d="M1 8H23" strokeDasharray="4 3" />
+          <path d="M24 2L35 8L24 14Z" />
+        </svg>
+        How to read this diagram<span className="sr-only"> (opens in a new tab)</span>
+        <ExternalLink aria-hidden className="ml-auto size-4 text-muted-foreground group-hover:text-foreground" />
+      </a>
     </div>
   );
   return (
