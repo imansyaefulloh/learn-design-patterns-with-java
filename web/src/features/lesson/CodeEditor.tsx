@@ -64,7 +64,8 @@ export function CodeEditor({ value, readOnly, label, describedBy, onChange, onRu
           theme,
           syntaxHighlighting(highlighting),
           EditorState.readOnly.of(readOnly),
-          EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": describedBy }),
+          // The tab index changes nothing for keyboards, but lets accessibility tools see that they work.
+          EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": describedBy, tabindex: "0" }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) changed(update.state.doc.toString());
           }),
