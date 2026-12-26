@@ -10,6 +10,11 @@ if (inBrowser) {
   Element.prototype.scrollIntoView = () => {}; // Missing in jsdom.
   Element.prototype.scrollTo = () => {}; // Missing in jsdom.
   window.scrollTo = () => {}; // Not implemented in jsdom.
+  // Missing in jsdom. Nothing comes into view, unless a test brings its own.
+  window.IntersectionObserver = class {
+    observe() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
   // Always the narrow layout: the resizable panes need real sizes, which jsdom doesn't have.
   window.matchMedia = (query) =>
     Object.assign(new EventTarget(), {

@@ -1,15 +1,19 @@
-export type Version = "messy" | "strategy";
-type Rule = "price" | "days" | "maxKg";
-type Way = { id: "standard" | "express" | "drone"; name: string } & Record<Rule, string>;
-/** A line that belongs to one way to ship. Only its rules have a key, which is the same on both sides. */
-export type Line = { text: string; way?: Way["id"]; key?: string };
+export type Line = {
+  /** Stays the same when the line moves. */
+  id: string;
+  text: string;
+  /** New with drone delivery. */
+  added?: boolean;
+};
 
-const known: Way[] = [
+type Rule = "price" | "days" | "maxKg";
+type Way = { id: string; name: string } & Record<Rule, string>;
+
+const ways: Way[] = [
   { id: "standard", name: "Standard", price: "500 + 100 * kg", days: "5", maxKg: "30" },
   { id: "express", name: "Express", price: "1200 + 250 * kg", days: "1", maxKg: "20" },
 ];
 const drone: Way = { id: "drone", name: "Drone", price: "900 + 400 * kg", days: "0", maxKg: "2" };
-const waysOf = (withDrone: boolean) => (withDrone ? [...known, drone] : known);
 
 const methods: { rule: Rule; messy: string; own: string }[] = [
   { rule: "price", messy: "price(String method, int kg)", own: "price(int kg)" },
@@ -17,36 +21,39 @@ const methods: { rule: Rule; messy: string; own: string }[] = [
   { rule: "maxKg", messy: "maxKg(String method)", own: "maxKg()" },
 ];
 
-function messy(ways: Way[]): Line[] {
-  const bodies = methods.flatMap(({ rule, messy: head }, index): Line[] => [
-    ...(index > 0 ? [{ text: "" }] : []),
-    { text: `  static int ${head} {` },
-    ...ways.map((way) => ({ text: `    if (method.equals("${way.id}")) return ${way[rule]};`, way: way.id, key: `${way.id}-${rule}` })),
-    { text: "    throw new IllegalArgumentException(method);" },
-    { text: "  }" },
+/** How many methods drone delivery changes on the messy side. */
+export const EDITS = methods.length;
+
+/** Every method knows every way to ship. Only the first few may know drones already. */
+export function messyCode(edits: number): Line[] {
+  const branch = (way: Way, rule: Rule): Line => ({ id: `${way.id}-${rule}`, text: `    if (method.equals("${way.id}")) return ${way[rule]};` });
+  const bodies = methods.flatMap(({ rule, messy }, index): Line[] => [
+    ...(index > 0 ? [{ id: `${rule}-space`, text: "" }] : []),
+    { id: `${rule}-head`, text: `  static int ${messy} {` },
+    ...ways.map((way) => branch(way, rule)),
+    ...(index < edits ? [{ ...branch(drone, rule), added: true }] : []),
+    { id: `${rule}-throw`, text: "    throw new IllegalArgumentException(method);" },
+    { id: `${rule}-end`, text: "  }" },
   ]);
-  return [{ text: "class Shipping {" }, ...bodies, { text: "}" }];
+  return [{ id: "head", text: "class Shipping {" }, ...bodies, { id: "end", text: "}" }];
 }
 
-function strategy(ways: Way[]): Line[] {
-  const classes = ways.flatMap((way): Line[] => [
-    { text: "" },
-    { text: `class ${way.name} implements Shipping {`, way: way.id },
-    ...methods.map(({ rule, own }) => ({ text: `  public int ${own} { return ${way[rule]}; }`, way: way.id, key: `${way.id}-${rule}` })),
-    { text: "}", way: way.id },
-  ]);
-  return [{ text: "interface Shipping {" }, ...methods.map(({ own }) => ({ text: `  int ${own};` })), { text: "}" }, ...classes];
+/** Every way to ship is its own class. */
+export function strategyCode(withDrone: boolean): Line[] {
+  const classOf = (way: Way): Line[] => [
+    { id: `${way.id}-head`, text: `class ${way.name} implements Shipping {` },
+    ...methods.map(({ rule, own }) => ({ id: `${way.id}-${rule}`, text: `  public int ${own} { return ${way[rule]}; }` })),
+    { id: `${way.id}-end`, text: "}" },
+  ];
+  const space = (way: Way): Line => ({ id: `${way.id}-space`, text: "" });
+  return [
+    { id: "head", text: "interface Shipping {" },
+    ...methods.map(({ rule, own }) => ({ id: `own-${rule}`, text: `  int ${own};` })),
+    { id: "end", text: "}" },
+    ...ways.flatMap((way) => [space(way), ...classOf(way)]),
+    ...(withDrone ? [space(drone), ...classOf(drone).map((line) => ({ ...line, added: true }))] : []),
+  ];
 }
 
-export const codeOf = (version: Version, withDrone: boolean) => (version === "messy" ? messy : strategy)(waysOf(withDrone));
-
-/** Which line on the left becomes which line on the right. */
-export function ribbonsOf(withDrone: boolean) {
-  const right = codeOf("strategy", withDrone);
-  return codeOf("messy", withDrone).flatMap(({ way, key }, from) =>
-    way && key ? [{ way, key, from, to: right.findIndex((line) => line.key === key) }] : [],
-  );
-}
-
-/** Lines of the longer side once drone delivery is there, so nothing below has to move. */
-export const LINES = Math.max(codeOf("messy", true).length, codeOf("strategy", true).length);
+/** Lines of the longer side at its longest, so nothing below has to move. */
+export const LINES = Math.max(messyCode(EDITS).length, strategyCode(true).length);

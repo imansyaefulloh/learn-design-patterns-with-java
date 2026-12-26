@@ -67,7 +67,8 @@ test("states that only appear after a click are readable", async ({ page }) => {
   expect(await problems()).toEqual([]);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  await page.getByRole("region", { name: "Messy code" }).scrollIntoViewIfNeeded();
+  await expect(page.getByText("3 methods edited", { exact: true })).toBeVisible();
   await page.getByRole("region", { name: "Which pattern fits?" }).getByRole("button", { name: "Strategy" }).click();
   await page.getByRole("link", { name: /^Observer/ }).hover();
   expect(await problems()).toEqual([]);
