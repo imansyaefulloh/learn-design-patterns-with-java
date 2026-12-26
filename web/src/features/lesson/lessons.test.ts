@@ -35,6 +35,7 @@ describe("lessons", () => {
     expect(lesson.starter[0]?.name).toBe("Main.java");
     expect(lesson.solution[0]?.name).toBe("Main.java");
     expect(lesson.starter.every((file) => file.content.length > 0)).toBe(true);
+    expect(lesson.expectedOutput).not.toBe("");
   });
 
   it("offers three examples for every pattern, the first at the pattern's own address", () => {
@@ -49,6 +50,7 @@ describe("lessons", () => {
     const lesson = await loadLesson(id);
     expect(lesson).toMatchObject({ id, slug: id.split("/")[0] });
     expect(lesson.diagramUrl).toBeUndefined();
+    expect(lesson.expectedOutput).not.toBe("");
     expect(lesson.starter[0]?.name).toBe("Main.java");
     expect(lesson.solution[0]?.name).toBe("Main.java");
   });

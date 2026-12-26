@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Position } from "./CodeEditor";
 import { CodePane } from "./CodePane";
 import { findErrors, locate, type LocatedError } from "./compileErrors";
+import { compareOutput } from "./compareOutput";
 import { DoneBar } from "./DoneBar";
 import { Explanation } from "./Explanation";
 import { LessonActions } from "./LessonActions";
@@ -28,6 +29,9 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
   const ranFiles = ranSource === "yours" ? workspace.files : lesson.solution;
   const errors = useMemo(() => errorsOf(state, ranFiles), [state, ranFiles]);
   const marks = useMemo(() => byFile(ranSource === source ? errors : []), [errors, ranSource, source]);
+
+  const comparison = useMemo(() => comparisonOf(state, lesson.expectedOutput), [state, lesson]);
+  const untouched = state.kind === "finished" && sameFiles(state.files, lesson.starter);
 
   function openError({ file, line, lineNow, column }: LocatedError) {
     setSource(ranSource);
@@ -74,7 +78,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
               {workspace.done && <DoneBar lesson={lesson} />}
             </>
           }
-          output={<OutputPane state={state} errors={errors} onOpenError={openError} />}
+          output={<OutputPane state={state} comparison={comparison} untouched={untouched} errors={errors} onOpenError={openError} />}
         />
       </main>
     </div>
@@ -94,4 +98,15 @@ function byFile(errors: LocatedError[]): ReadonlyMap<string, LocatedError[]> {
     if (error.lineNow) files.set(error.file, [...(files.get(error.file) ?? []), error]);
   }
   return files;
+}
+
+/** Only for complete output of the learner's own code. */
+function comparisonOf(state: RunState, expected: string) {
+  if (state.kind !== "finished" || state.source !== "yours") return undefined;
+  const { status, stdout, truncated } = state.result;
+  return status === "SUCCESS" && !truncated ? compareOutput(stdout, expected) : undefined;
+}
+
+function sameFiles(a: SourceFile[], b: SourceFile[]): boolean {
+  return a.length === b.length && a.every(({ name, content }) => b.some((file) => file.name === name && file.content === content));
 }

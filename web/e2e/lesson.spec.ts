@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const editor = (page: Page) => page.getByRole("tabpanel").getByRole("textbox");
@@ -71,6 +72,23 @@ test("on a phone, choosing an error scrolls up to the line", async ({ page }) =>
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await output(page).getByRole("button", { name: /^Main\.java:1: error/ }).click();
   await expect(page.locator(".cm-lintRange-error")).toBeInViewport();
+});
+
+test("the output is compared with the solution's", async ({ page }) => {
+  await page.goto("/patterns/memento/2");
+  await expect(editor(page)).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page).getByRole("status")).toContainText("Line 6 differs from the solution's output.");
+  await expect(output(page).locator("mark")).toHaveText("Hero at the bridge, health 100, keys [cave key]");
+  await expect(output(page)).toContainText("Hero at the bridge, health 100, keys []");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await page.goto("/patterns/strategy");
+  await expect(editor(page)).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page).getByRole("status")).toContainText("Your output matches the solution's.");
+  await expect(output(page)).toContainText("The starter already prints this.");
 });
 
 test("an endless loop is stopped and explained", async ({ page }) => {

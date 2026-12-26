@@ -1,6 +1,8 @@
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import { Fragment } from "react";
 import type { RunResult, RunStatus } from "@/lib/runApi";
+import { comparisonHelp, comparisonSummary, DifferentOutput } from "./ComparedOutput";
+import type { Comparison, Difference } from "./compareOutput";
 import type { LocatedError } from "./compileErrors";
 import type { RunState, Source } from "./useRun";
 
@@ -31,22 +33,37 @@ function headline(state: RunState): string {
   }
 }
 
+type Compared = {
+  /** Missing if there is nothing to compare, as after an error. */
+  comparison?: Comparison;
+  /** The starter code ran without any change. */
+  untouched?: boolean;
+};
+
 type ErrorLinks = {
   /** Errors that lead to a place in the editor. */
   errors: LocatedError[];
   onOpenError: (error: LocatedError) => void;
 };
 
-export function OutputPane({ state, ...links }: { state: RunState } & ErrorLinks) {
+export function OutputPane({ state, comparison, untouched = false, ...links }: { state: RunState } & Compared & ErrorLinks) {
   const failed = state.kind === "failed" || (state.kind === "finished" && state.result.status !== "SUCCESS");
   return (
     <section aria-label="Output" className="h-full overflow-auto bg-editor-deep px-4 py-3 text-on-dark -outline-offset-2 scheme-dark dark-area" tabIndex={0}>
-      <p role="status" className={`flex items-center gap-2 text-sm font-semibold ${failed ? "text-danger-on-dark" : ""}`}>
-        <StateIcon running={state.kind === "running"} failed={failed} succeeded={state.kind === "finished" && !failed} />
-        {headline(state)}
-      </p>
+      <div role="status" className="text-sm font-semibold">
+        <p className={`flex items-center gap-2 ${failed ? "text-danger-on-dark" : ""}`}>
+          <StateIcon running={state.kind === "running"} failed={failed} succeeded={state.kind === "finished" && !failed} />
+          {headline(state)}
+        </p>
+        {comparison && (
+          <p className="mt-1">
+            {comparisonSummary(comparison)}{" "}
+            <span className="font-normal text-on-dark-muted">{comparisonHelp(comparison, untouched)}</span>
+          </p>
+        )}
+      </div>
       {state.kind === "idle" && <p className="text-sm text-on-dark-muted">Run the code to see its output here.</p>}
-      {state.kind === "finished" && <Result result={state.result} {...links} />}
+      {state.kind === "finished" && <Result result={state.result} difference={comparison?.kind === "different" ? comparison : undefined} {...links} />}
     </section>
   );
 }
@@ -78,14 +95,15 @@ function ErrorText({ text, errors, onOpenError }: { text: string } & ErrorLinks)
   });
 }
 
-function Result({ result, ...links }: { result: RunResult } & ErrorLinks) {
+function Result({ result, difference, ...links }: { result: RunResult; difference?: Difference } & ErrorLinks) {
   const { status, stdout, stderr, truncated } = result;
   return (
     <>
       {status !== "SUCCESS" && <p className="mt-1 text-sm text-on-dark-muted">{outcomes[status].help}</p>}
-      {stdout && <pre className="mt-3 font-mono text-sm whitespace-pre-wrap">{stdout}</pre>}
+      {stdout && !difference && <pre className="mt-3 font-mono text-sm whitespace-pre-wrap">{stdout}</pre>}
       {stderr && <pre className="mt-3 font-mono text-sm whitespace-pre-wrap text-danger-on-dark"><ErrorText text={stderr} {...links} /></pre>}
       {!stdout && !stderr && <p className="mt-1 text-sm text-on-dark-muted">The program printed nothing.</p>}
+      {difference && <DifferentOutput text={stdout} difference={difference} />}
       {truncated && <p className="mt-3 text-sm text-on-dark-muted">Only the first 64 KB of output is shown.</p>}
     </>
   );
