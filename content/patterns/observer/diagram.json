@@ -1,0 +1,13 @@
+{
+  "boxes": [
+    { "id": "tracker", "col": 0, "row": 0, "title": "ParcelTracker", "lines": ["addListener(…)", "updateStatus(…)"] },
+    { "id": "listener", "col": 2, "row": 0, "kind": "interface", "title": "StatusListener", "lines": ["onStatusChanged(…)"] },
+    { "id": "email", "col": 1, "row": 1, "title": "EmailSender" },
+    { "id": "screen", "col": 2, "row": 1, "title": "SupportScreen" }
+  ],
+  "arrows": [
+    { "from": "tracker", "to": "listener", "type": "uses", "label": "tells all" },
+    { "from": "email", "to": "listener", "type": "implements" },
+    { "from": "screen", "to": "listener", "type": "implements" }
+  ]
+}

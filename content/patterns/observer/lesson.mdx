@@ -1,0 +1,55 @@
+export const version = 1;
+
+## Problem
+
+`ParcelTracker` keeps the status of a parcel. When it changes, the customer gets an email, and the support team's screen is updated.
+
+The tracker's own job is small: remember the status, and notice when it really changes. But it also creates an `EmailSender` and a `SupportScreen`, and knows which method to call on each.
+
+- The warehouse wants to be told as well? Change `ParcelTracker`.
+- Some customers don't want emails? Add a condition to `ParcelTracker`.
+- You want to test that an unchanged status is ignored? Your test sends emails.
+
+All these wishes come from *other* parts of the company, yet they all end up in the same class.
+
+## Pattern idea
+
+With **Observer**, an object announces that something happened, and keeps a list of whoever wants to hear about it. Listeners add themselves to the list and can leave again.
+
+<Diagram alt="ParcelTracker tells all StatusListeners about a change. EmailSender and SupportScreen implement the StatusListener interface." />
+
+- The **subject** is `ParcelTracker`. It has the list, and tells everyone on it.
+- The **observer** is the interface `StatusListener`.
+- The **concrete observers**, `EmailSender` and `SupportScreen`, each react in their own way.
+
+It works like a newsletter. The writer doesn't know the readers personally, and readers come and go without the writer changing anything.
+
+## Your task
+
+1. Create a `StatusListener` interface with `void onStatusChanged(String parcel, String status)`.
+2. Make `EmailSender` and `SupportScreen` implement it.
+3. In `ParcelTracker`, replace the two fields with a list, and add `addListener` and `removeListener`.
+4. In `updateStatus`, tell every listener. Keep the check for an unchanged status.
+5. Register both listeners in `Main`.
+
+**Go further:** the interface has only one method, so a lambda can be a listener. Add one that prints "Please rate us!" when a parcel is delivered. You don't need a new class.
+
+## What changed
+
+- **`ParcelTracker` does only its own job.** It would work with no listeners, or with fifty.
+- **New reactions don't touch it.** You add them where the program is put together.
+- **Tests are simple.** Register a listener that collects messages in a list, and check the list.
+
+The price is that `updateStatus` no longer shows what will happen. To find out, you have to search for everyone who calls `addListener`.
+
+## When to use it, and when not to
+
+**Use it when** a change in one object matters to several others, and the list of interested parties varies. Buttons in user interfaces work this way: `button.addActionListener(…)`.
+
+**Skip it when** exactly one thing must always happen next. Call it directly. If saving an order *must* reduce the stock, don't hide that behind a listener.
+
+**Three things to watch:**
+
+- **Forgotten listeners.** One that never leaves the list stays in memory for as long as the subject does.
+- **Exceptions.** In this simple version, a listener that throws one prevents the rest from being told.
+- **Order.** Don't rely on who hears about it first.

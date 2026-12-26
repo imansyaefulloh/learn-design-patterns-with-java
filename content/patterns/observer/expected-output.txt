@@ -1,0 +1,4 @@
+Email: your parcel P-17 is on its way
+Support screen: P-17 -> on its way
+Email: your parcel P-17 is delivered
+Support screen: P-17 -> delivered
