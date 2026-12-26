@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkCoverage, checkQuestion, type Question } from "./check-practice.ts";
+import { checkCoverage, checkQuestion, checkText, type Question } from "./check-practice.ts";
 
 const question: Question = {
   id: "parking",
@@ -27,7 +27,8 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true }));
 
-describe("checkQuestion", () => {
+// Compiling takes a while on a slow machine.
+describe("checkQuestion", { timeout: 30_000 }, () => {
   it("accepts a complete question", async () => {
     expect(await checkQuestion(root, question)).toEqual([]);
   });
@@ -37,15 +38,6 @@ describe("checkQuestion", () => {
     expect((await checkQuestion(root, question)).join()).toMatch(/parking: .*Shown\.java:3: error/s);
     rmSync(join(root, "parking/Shown.java"));
     expect(await checkQuestion(root, question)).toEqual(["parking: Shown.java is missing"]);
-  });
-
-  it("reports code that is too long, too wide or names a pattern", async () => {
-    write("Shown.java", code("    //\n".repeat(30)));
-    expect((await checkQuestion(root, question)).join()).toMatch(/more than 28 lines/);
-    write("Shown.java", code(`    // ${"x".repeat(80)}\n`));
-    expect((await checkQuestion(root, question)).join()).toMatch(/longer than 76/);
-    write("Shown.java", code("    int templateMethod;\n"));
-    expect((await checkQuestion(root, question)).join()).toMatch(/gives away "template-method"/);
   });
 
   it("needs four different, known choices that include the answer", async () => {
@@ -58,6 +50,18 @@ describe("checkQuestion", () => {
   it("needs an explanation for every choice", async () => {
     const choices = question.choices.map((choice, index) => (index === 2 ? { ...choice, why: " " } : choice));
     expect(await checkQuestion(root, { ...question, choices })).toEqual(['parking: no explanation for "command"']);
+  });
+});
+
+describe("checkText", () => {
+  it("accepts short code", () => {
+    expect(checkText(code())).toEqual([]);
+  });
+
+  it("reports code that is too long, too wide or names a pattern", () => {
+    expect(checkText(code("    //\n".repeat(30)))).toEqual(["Shown.java has more than 28 lines"]);
+    expect(checkText(code(`    // ${"x".repeat(80)}\n`))).toEqual(["Shown.java has a line longer than 76"]);
+    expect(checkText(code("    int templateMethod;\n"))).toEqual(['Shown.java gives away "template-method"']);
   });
 });
 

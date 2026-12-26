@@ -42,12 +42,7 @@ async function checkCode(folder: string): Promise<string[]> {
   const shown = join(folder, "Shown.java");
   if (!existsSync(shown)) return ["Shown.java is missing"];
   const text = readFileSync(shown, "utf8").trimEnd();
-  const errors: string[] = [];
-  if (text.split("\n").length > MAX_LINES) errors.push(`Shown.java has more than ${MAX_LINES} lines`);
-  if (text.split("\n").some((line) => line.length > MAX_WIDTH)) errors.push(`Shown.java has a line longer than ${MAX_WIDTH}`);
-  for (const { slug } of patterns) {
-    if (text.toLowerCase().includes(slug.replaceAll("-", ""))) errors.push(`Shown.java gives away "${slug}"`);
-  }
+  const errors = checkText(text);
 
   const files = [shown, join(folder, "Hidden.java")].filter((file) => existsSync(file));
   const classes = mkdtempSync(join(tmpdir(), "ldp-practice-"));
@@ -57,6 +52,18 @@ async function checkCode(folder: string): Promise<string[]> {
     errors.push((error as { stderr?: string }).stderr || String(error));
   } finally {
     rmSync(classes, { recursive: true });
+  }
+  return errors;
+}
+
+/** The code has to fit on the page, and must not contain the name of a pattern. */
+export function checkText(text: string): string[] {
+  const errors: string[] = [];
+  const lines = text.split("\n");
+  if (lines.length > MAX_LINES) errors.push(`Shown.java has more than ${MAX_LINES} lines`);
+  if (lines.some((line) => line.length > MAX_WIDTH)) errors.push(`Shown.java has a line longer than ${MAX_WIDTH}`);
+  for (const { slug } of patterns) {
+    if (text.toLowerCase().includes(slug.replaceAll("-", ""))) errors.push(`Shown.java gives away "${slug}"`);
   }
   return errors;
 }
