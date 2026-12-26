@@ -1,0 +1,63 @@
+{
+  "boxes": [
+    {
+      "id": "alert",
+      "col": 0,
+      "row": 0,
+      "kind": "abstract",
+      "title": "Alert",
+      "lines": [
+        "title(), body()",
+        "send()"
+      ]
+    },
+    {
+      "id": "channel",
+      "col": 2,
+      "row": 0,
+      "kind": "interface",
+      "title": "Channel",
+      "lines": [
+        "deliver(title, body)"
+      ]
+    },
+    {
+      "id": "alerts",
+      "col": 0,
+      "row": 1,
+      "title": "Kinds of alert",
+      "lines": [
+        "OutageAlert",
+        "ReminderAlert"
+      ]
+    },
+    {
+      "id": "channels",
+      "col": 2,
+      "row": 1,
+      "title": "Channels",
+      "lines": [
+        "EmailChannel",
+        "TextChannel"
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "from": "alert",
+      "to": "channel",
+      "type": "uses",
+      "label": "the bridge"
+    },
+    {
+      "from": "alerts",
+      "to": "alert",
+      "type": "implements"
+    },
+    {
+      "from": "channels",
+      "to": "channel",
+      "type": "implements"
+    }
+  ]
+}

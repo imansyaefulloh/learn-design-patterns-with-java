@@ -1,0 +1,54 @@
+export const version = 1;
+
+## Problem
+
+A team gets two kinds of alerts, outages and reminders, through two channels, email and text message. That makes four classes.
+
+Now the team wants a chat channel. That's two more classes: `OutageChat` and `ReminderChat`. Then a third kind of alert appears, and it needs one class for *each* channel.
+
+| | 2 channels | 3 channels | 4 channels |
+|---|---|---|---|
+| **2 alerts** | 4 classes | 6 | 8 |
+| **5 alerts** | 10 | 15 | 20 |
+
+The classes also repeat each other. The email layout is written twice, and so is the outage text. Correct the address in one and you'll probably forget the other.
+
+The cause is that each class answers two separate questions at once: *what do we say?* and *how do we deliver it?*
+
+## Pattern idea
+
+**Bridge** splits those two questions into two separate hierarchies and connects them with a field. You add to either side without touching the other.
+
+<Diagram alt="The abstract class Alert uses the Channel interface through a field, which is the bridge. OutageAlert and ReminderAlert extend Alert. EmailChannel and TextChannel implement Channel." />
+
+- One side is the **abstraction**, `Alert`: what is being said.
+- The other side is the **implementation**, `Channel`: how it gets delivered.
+- The **bridge** is simply the `channel` field in `Alert`.
+
+The word *implementation* can mislead. It doesn't mean "the class that implements an interface". It means the side that does the low-level work.
+
+## Your task
+
+1. Create a `Channel` interface with `void deliver(String title, String body)`.
+2. Write `EmailChannel` and `TextChannel`. Each one contains only its layout.
+3. Create an abstract class `Alert` that holds a `Channel`, declares `title()` and `body()`, and has a `send()` method that connects them.
+4. Write `OutageAlert` and `ReminderAlert`. Neither may mention email or text messages.
+5. Combine them freely in `Main`, and delete the four old classes.
+
+**Go further:** add a `ChatChannel`. Send both kinds of alert through it, and count your new classes.
+
+## What changed
+
+- **Classes add up now; they don't multiply.** Five alerts and four channels need nine classes, plus `Alert` and `Channel`. Before, they needed twenty.
+- **Every layout and every text exists once.**
+- **You can choose the channel while the program runs,** from someone's settings for example.
+
+With only two of each, you have six files, where the starter had four. The gain starts with the next channel or alert.
+
+## When to use it, and when not to
+
+**Use it when** you notice class names built from two parts, such as `OutageEmail` or `PdfInvoice`, and both parts keep growing.
+
+**Skip it when** only one side varies. With several channels but a single kind of alert, a plain interface is enough. That's Strategy.
+
+**About Strategy:** the code looks nearly the same, but the purpose differs. Strategy swaps one step of a job. Bridge separates two whole families that both have their own subclasses.

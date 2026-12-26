@@ -1,0 +1,8 @@
+To: team@example.com
+Subject: OUTAGE
+Checkout is down. Please look now.
+SMS (42 characters): OUTAGE: Checkout is down. Please look now.
+To: team@example.com
+Subject: Reminder
+Security training is due. Days left: 3
+SMS (48 characters): Reminder: Security training is due. Days left: 3
