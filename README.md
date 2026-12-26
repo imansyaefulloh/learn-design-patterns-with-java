@@ -5,6 +5,7 @@ An interactive site for learning all 22 design patterns in Java. Each lesson sta
 **Status:** all 22 lessons are written. The site is not live yet.
 
 - [Specification](docs/SPEC.md)
+- [How changes are made](CONTRIBUTING.md)
 - [Writing a lesson](docs/authoring-guide.md)
 - [Deployment guide](docs/deployment.md)
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md)
