@@ -183,11 +183,12 @@
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {
-    .added-line { interpolate-size: allow-keywords; }
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
-    .added-line { animation: added-line 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes added-line { from { height: 0; opacity: 0; background: var(--amber); } }
+    .edited { animation: edited 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes edited { from { opacity: 0; translate: -14px; } }
+    .new-class { animation: new-class 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    @keyframes new-class { from { opacity: 0; scale: 0.85; } }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }

@@ -1,16 +1,39 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { violations } from "./violations";
 
-test("both versions on the landing page really run, and print the same after the change", async ({ page }) => {
+const code = (page: Page) => page.getByRole("group", { name: /code$/ });
+
+test("the messy code turns into a pattern by itself, once it can be seen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Add drone delivery" }).click();
-  for (const name of ["Messy", "With Strategy"]) {
-    const version = page.getByRole("group", { name });
-    await version.getByRole("button", { name: `Run ${name}` }).click();
-    await expect(version.getByText("standard: 700 cents, days: 5\nexpress: 1700 cents, days: 1\ndrone: 1700 cents, days: 0")).toBeVisible({ timeout: 40_000 });
-  }
-  expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+  await expect(code(page)).toHaveAccessibleName("Messy code");
+  await page.waitForTimeout(2500);
+  await expect(code(page)).toHaveAccessibleName("Messy code"); // Still below the screen.
+  await code(page).evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(code(page)).toHaveAccessibleName("With Strategy code");
 });
+
+test("the messy code stays where a visitor put it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Messy", exact: true }).click();
+  await page.waitForTimeout(2500);
+  await expect(code(page)).toHaveAccessibleName("Messy code");
+});
+
+for (const width of [320, 390, 768, 1024, 1280, 1600]) {
+  test(`all code in the refactoring fits at ${width} px, and nothing below it moves`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const bottom = async () => page.getByRole("region", { name: /You understand a pattern/ }).evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const before = await bottom();
+    for (const name of ["Add drone delivery", "With Strategy", "Messy"]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      expect(await code(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+      expect(await bottom()).toBe(before);
+      expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+    }
+  });
+}
 
 test("a question on the landing page can be answered right there", async ({ page }) => {
   await page.goto("/");
@@ -99,7 +122,8 @@ test("nothing on the landing page moves when the system asks for less motion", a
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Add drone delivery" }).click();
-  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length)).toBe(0);
+  await page.getByRole("button", { name: "With Strategy" }).click();
+  expect(await page.evaluate(() => document.getAnimations().filter((animation) => !(animation instanceof CSSTransition)).length)).toBe(0);
   const visible = await page.locator(".reveal, .grow-in, .arrive").evaluateAll((all) => all.every((element) => getComputedStyle(element).opacity === "1"));
   expect(visible).toBe(true);
 });
