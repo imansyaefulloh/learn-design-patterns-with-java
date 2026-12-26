@@ -3,3 +3,15 @@ server:
 spring:
   application:
     name: ldp-runner
+
+sandbox:
+  image: ldp-sandbox:local
+  runtime: runc
+  require-gvisor: false
+  max-concurrent: 2
+  timeout: 10s
+  memory: 512m
+  cpus: "1"
+  pids-limit: 128
+  temp-size: 32m
+  max-output: 64KB
