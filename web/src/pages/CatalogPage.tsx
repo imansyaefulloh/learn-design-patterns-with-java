@@ -1,21 +1,17 @@
-import type { LessonStatus } from "@/components/PatternCard";
 import { Hero } from "@/features/landing/Hero";
 import { LessonSteps } from "@/features/landing/LessonSteps";
 import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
 import { PracticeInvitation } from "@/features/landing/PracticeInvitation";
 import { Questions } from "@/features/landing/Questions";
-import { availableSlugs } from "@/features/lesson/lessons";
-import { isDone, isStarted } from "@/features/progress/progressStore";
+import { examplesOf } from "@/features/lesson/lessons";
+import { patterns } from "@/features/lesson/patterns";
+import { progressOf } from "@/features/progress/patternProgress";
 import { FEEDBACK_URL, REPOSITORY_URL } from "@/lib/links";
 
-function statusOf(slug: string): LessonStatus {
-  if (!availableSlugs.has(slug)) return "coming";
-  if (isDone(slug)) return "done";
-  return isStarted(slug) ? "started" : "open";
-}
-
 export function CatalogPage() {
+  // Read once here, so that searching doesn't read everything again with each letter.
+  const progress = new Map(patterns.map(({ slug }) => [slug, progressOf(examplesOf(slug))]));
   return (
     <>
       <title>Learn Design Patterns with Java</title>
@@ -24,9 +20,9 @@ export function CatalogPage() {
         content="Learn all 22 design patterns by fixing messy Java code in your browser. No sign-up."
       />
       <main>
-        <Hero next={nextLesson(availableSlugs)} />
+        <Hero next={nextLesson(examplesOf)} />
         <LessonSteps />
-        <PatternLibrary statusOf={statusOf} />
+        <PatternLibrary progress={progress} />
         <PracticeInvitation />
         <Questions />
       </main>

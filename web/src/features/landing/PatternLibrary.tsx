@@ -1,12 +1,17 @@
 import { Search } from "lucide-react";
 import { useRef, useState } from "react";
-import { PatternCard, type LessonStatus } from "@/components/PatternCard";
+import { PatternCard } from "@/components/PatternCard";
 import { categories, patterns, type Category, type Pattern } from "@/features/lesson/patterns";
+import type { PatternProgress } from "@/features/progress/patternProgress";
+
+type ProgressByPattern = ReadonlyMap<string, PatternProgress>;
+
+const NONE: PatternProgress = { done: 0, started: 0, total: 0 };
 
 const fill: Record<Category, string> = { creational: "bg-creational", structural: "bg-structural", behavioral: "bg-behavioral" };
 const text: Record<Category, string> = { creational: "text-creational", structural: "text-structural", behavioral: "text-behavioral" };
 
-export function PatternLibrary({ statusOf }: { statusOf: (slug: string) => LessonStatus }) {
+export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const wanted = query.trim().toLowerCase();
@@ -33,7 +38,7 @@ export function PatternLibrary({ statusOf }: { statusOf: (slug: string) => Lesso
         </label>
       </div>
 
-      <Progress statusOf={statusOf} />
+      <Progress progress={progress} />
       <p role="status" className="sr-only">
         {wanted && `${found.length} ${found.length === 1 ? "pattern" : "patterns"} found`}
       </p>
@@ -56,26 +61,34 @@ export function PatternLibrary({ statusOf }: { statusOf: (slug: string) => Lesso
       )}
 
       {categories.map((category) => (
-        <Group key={category.id} category={category} members={found.filter((pattern) => pattern.category === category.id)} statusOf={statusOf} />
+        <Group key={category.id} category={category} members={found.filter((pattern) => pattern.category === category.id)} progress={progress} />
       ))}
     </section>
   );
 }
 
-/** One segment per lesson, in the color of its category. */
-function Progress({ statusOf }: { statusOf: (slug: string) => LessonStatus }) {
-  const done = patterns.filter(({ slug }) => statusOf(slug) === "done").length;
+/** One segment per pattern, in the color of its category, filled as its examples are finished. */
+function Progress({ progress }: { progress: ProgressByPattern }) {
+  const all = [...progress.values()];
+  const done = all.reduce((sum, pattern) => sum + pattern.done, 0);
+  const total = all.reduce((sum, pattern) => sum + pattern.total, 0);
+  const begun = all.filter((pattern) => pattern.done > 0).length;
   return (
     <div className="mt-10">
       <div aria-hidden className="flex gap-1">
         {patterns.map(({ slug, category }) => {
-          const status = statusOf(slug);
-          const color = status === "done" ? fill[category] : status === "started" ? `${fill[category]} opacity-40` : "bg-border";
-          return <span key={slug} className={`h-2 flex-1 rounded-sm ${color}`} />;
+          const { done, started, total } = progress.get(slug) ?? NONE;
+          return (
+            <span key={slug} className="flex h-2 flex-1 overflow-hidden rounded-sm bg-border">
+              {Array.from({ length: done + started }, (_, index) => (
+                <span key={index} style={{ width: `${100 / total}%` }} className={`${fill[category]} ${index < done ? "" : "opacity-40"}`} />
+              ))}
+            </span>
+          );
         })}
       </div>
       <p className="mt-2.5 text-sm font-medium">
-        {done} of {patterns.length} done
+        {done} of {total} examples done{begun > 0 && `, in ${begun} of ${patterns.length} patterns`}
       </p>
     </div>
   );
@@ -84,10 +97,10 @@ function Progress({ statusOf }: { statusOf: (slug: string) => LessonStatus }) {
 type GroupProps = {
   category: (typeof categories)[number];
   members: Pattern[];
-  statusOf: (slug: string) => LessonStatus;
+  progress: ProgressByPattern;
 };
 
-function Group({ category, members, statusOf }: GroupProps) {
+function Group({ category, members, progress }: GroupProps) {
   if (members.length === 0) return null;
   return (
     <section aria-labelledby={category.id} className="mt-12 grid gap-x-10 gap-y-4 border-t pt-8 lg:grid-cols-[14rem_1fr]">
@@ -97,7 +110,7 @@ function Group({ category, members, statusOf }: GroupProps) {
       </div>
       <ul className="-mx-3 grid gap-x-6 gap-y-2 md:grid-cols-2 lg:-mt-3">
         {members.map((pattern) => (
-          <PatternCard key={pattern.slug} pattern={pattern} status={statusOf(pattern.slug)} />
+          <PatternCard key={pattern.slug} pattern={pattern} progress={progress.get(pattern.slug) ?? NONE} />
         ))}
       </ul>
     </section>

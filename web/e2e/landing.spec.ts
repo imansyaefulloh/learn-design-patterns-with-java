@@ -25,6 +25,20 @@ test("the landing page remembers where a learner stopped", async ({ page }) => {
   await expect(page).toHaveURL(/\/patterns\/builder$/);
 });
 
+test("finishing an extra example counts on the pattern's card", async ({ page }) => {
+  for (const address of ["/patterns/observer", "/patterns/observer/2"]) {
+    await page.goto(address);
+    await page.getByRole("button", { name: "Mark as done" }).click();
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /^Observer 2 of 3 done/ })).toBeVisible();
+  await expect(page.getByText("2 of 66 examples done, in 1 of 22 patterns")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
 test("nothing scrolls sideways on a very small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");

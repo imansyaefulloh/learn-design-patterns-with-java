@@ -45,7 +45,7 @@ test("a learner opens a lesson, edits, runs, compares, finishes, and finds it al
   await expect(editor(page)).toContainText("my own version");
   await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
   await page.getByRole("link", { name: "All patterns" }).click();
-  await expect(page.getByText("1 of 22 done")).toBeVisible();
+  await expect(page.getByText("1 of 66 examples done, in 1 of 22 patterns")).toBeVisible();
 });
 
 test("a compile error is marked in the editor, and its message leads there", async ({ page }) => {

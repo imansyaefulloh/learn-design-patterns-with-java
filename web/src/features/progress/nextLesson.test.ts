@@ -6,31 +6,56 @@ const files = [{ name: "Main.java", content: "" }];
 const started = (updatedAt: string) => ({ files, done: false, version: 1, updatedAt });
 const done = { files, done: true, version: 1, updatedAt: "2026-12-26T12:00:00Z" };
 const available = new Set(["factory-method", "builder", "strategy"]);
+/** Builder has only one example here, the others have three. */
+const examplesOf = (slug: string) => {
+  if (!available.has(slug)) return [];
+  return (slug === "builder" ? [slug] : [slug, `${slug}/2`, `${slug}/3`]).map((id) => ({ id }));
+};
 
 describe("nextLesson", () => {
   it("suggests Strategy to someone new", () => {
-    expect(nextLesson(available)).toMatchObject({ reason: "start", pattern: { slug: "strategy" } });
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "start", pattern: { slug: "strategy" }, id: "strategy", number: 1 });
   });
 
   it("returns to the unfinished lesson that was changed last", () => {
     writeProgress("builder", started("2026-12-24T10:00:00Z"));
     writeProgress("factory-method", started("2026-12-25T10:00:00Z"));
-    expect(nextLesson(available)).toMatchObject({ reason: "continue", pattern: { slug: "factory-method" } });
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "continue", id: "factory-method" });
   });
 
-  it("doesn't return to finished lessons", () => {
+  it("returns to an extra example too, if that was changed last", () => {
+    writeProgress("builder", started("2026-12-24T10:00:00Z"));
     writeProgress("strategy", done);
-    expect(nextLesson(available)).toMatchObject({ reason: "next", pattern: { slug: "factory-method" } });
+    writeProgress("strategy/3", started("2026-12-25T10:00:00Z"));
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "continue", pattern: { slug: "strategy" }, id: "strategy/3", number: 3 });
+  });
+
+  it("offers the first lesson of a new pattern before extra examples", () => {
+    writeProgress("strategy", done);
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "next", id: "factory-method", number: 1 });
+  });
+
+  it("doesn't treat someone as new who has only finished an extra example", () => {
+    writeProgress("builder", done);
+    writeProgress("factory-method", done);
+    writeProgress("strategy/2", done);
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "next", id: "strategy" });
   });
 
   it("ignores a lesson that was opened but never changed", () => {
     writeProgress("builder", { ...started("2026-12-25T10:00:00Z"), files: null });
-    expect(nextLesson(available)).toMatchObject({ reason: "start", pattern: { slug: "strategy" } });
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "start", id: "strategy" });
   });
 
-  it("has nothing left when every lesson is done", () => {
+  it("offers the extra examples once every first lesson is done", () => {
     for (const slug of available) writeProgress(slug, done);
-    expect(nextLesson(available)).toBeUndefined();
+    writeProgress("factory-method/2", done);
+    expect(nextLesson(examplesOf)).toMatchObject({ reason: "next", id: "factory-method/3", number: 3 });
+  });
+
+  it("has nothing left when every example is done", () => {
+    for (const slug of available) for (const { id } of examplesOf(slug)) writeProgress(id, done);
+    expect(nextLesson(examplesOf)).toBeUndefined();
   });
 });
 
