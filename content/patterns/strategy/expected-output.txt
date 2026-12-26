@@ -1,0 +1,3 @@
+standard: $7.49, days: 5
+express: $24.39, days: 1
+pickup: $0.00, days: 0

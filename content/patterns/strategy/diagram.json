@@ -1,0 +1,15 @@
+{
+  "boxes": [
+    { "id": "context", "col": 0, "row": 0, "title": "ShippingCalculator", "lines": ["quote(method, parcel)"] },
+    { "id": "strategy", "col": 1, "row": 0, "kind": "interface", "title": "ShippingMethod", "lines": ["costInCents(parcel)", "deliveryDays(parcel)"] },
+    { "id": "a", "col": 0, "row": 1, "title": "StandardShipping" },
+    { "id": "b", "col": 1, "row": 1, "title": "ExpressShipping" },
+    { "id": "c", "col": 2, "row": 1, "title": "StorePickup" }
+  ],
+  "arrows": [
+    { "from": "context", "to": "strategy", "type": "uses" },
+    { "from": "a", "to": "strategy", "type": "implements" },
+    { "from": "b", "to": "strategy", "type": "implements" },
+    { "from": "c", "to": "strategy", "type": "implements" }
+  ]
+}

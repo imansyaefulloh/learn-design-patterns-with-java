@@ -1,0 +1,53 @@
+export const version = 1;
+
+## Problem
+
+An online shop offers three ways to send a parcel. `ShippingCalculator` works out the price and the delivery time for each one.
+
+It started with a single method. Then express arrived, then store pickup, and each one added another branch. Now look at what a small change involves:
+
+- `costInCents` and `deliveryDays` each contain the full list of shipping methods. Add drone delivery to one and forget the other, and the code still compiles. A customer finds the mistake.
+- To read the express rules, you have to jump between two methods and skip over everyone else's rules.
+- Every new shipping method edits a class that already works, so you risk breaking standard shipping while adding something unrelated to it.
+
+Run the code to see the three quotes. Your version should print exactly the same lines.
+
+## Pattern idea
+
+**Strategy** puts each way of doing a job into its own class. All those classes share one interface, so the code that needs the job done can use any of them without knowing which one it has.
+
+<Diagram alt="ShippingCalculator uses the ShippingMethod interface. StandardShipping, ExpressShipping and StorePickup implement it." />
+
+Three roles are involved:
+
+- The **strategy** is the interface. Here it describes what any shipping method can tell you.
+- Each **concrete strategy** is one class with one set of rules.
+- The **context** is the class that needs the job done. It holds or receives a strategy and calls it.
+
+The `if` chain disappears because Java picks the right method for you, based on the object you pass in.
+
+## Your task
+
+1. Create `ShippingMethod.java`, an interface with `name()`, `costInCents(Parcel parcel)` and `deliveryDays(Parcel parcel)`. Use the **+** button to add a file.
+2. Create one class for each shipping method, and move its rules there from **both** `if` chains.
+3. Change `ShippingCalculator` so it accepts a `ShippingMethod`, not a `String`. No `if` should be left that asks which method it is.
+4. Update `Main` to loop over shipping method objects.
+
+**Go further:** add a `DroneDelivery` that costs $12.00 and takes 0 days, but only accepts parcels up to 2,000 grams. How should it say no? Notice which files you had to change.
+
+## What changed
+
+- **Each shipping method is now in one place.** `ExpressShipping` holds the price rule, the fragile surcharge and the delivery time.
+- **Forgetting something is now a compile error.** A class that implements `ShippingMethod` without `deliveryDays` won't compile.
+- **Unknown methods can't happen.** The old code needed an exception for a misspelled `String`. Now you can only pass a real `ShippingMethod`.
+- **`ShippingCalculator` stopped changing.** It only knows how to present a quote, so new shipping methods leave it alone.
+
+The number of `if` statements didn't drop to zero. `ExpressShipping` still checks whether a parcel is fragile. That's fine, because it's a rule *within* one method, not a choice *between* methods.
+
+## When to use it, and when not to
+
+**Use it when** several versions of the same job exist, you choose between them at runtime, and the list is likely to grow. Repeated `if` or `switch` blocks that ask about the same thing are the clearest sign.
+
+**Skip it when** there are two simple branches in one place and no more are coming. Five files are harder to follow than one short `if`.
+
+**Consider a lambda** when the strategy is a single small function. In modern Java, a `ToIntFunction<Parcel>` may be all you need. Classes pay off once a strategy has several methods, as it does here.
