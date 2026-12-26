@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { chooseTheme } from "./theme";
 import { violations } from "./violations";
 
 for (const path of ["/", "/patterns/strategy", "/practice", "/diagrams"]) {
-  for (const [width, colorScheme] of [[375, "light"], [1024, "light"], [1280, "light"], [375, "dark"], [1280, "dark"]] as const) {
-    test(`${path} works at ${width} px in ${colorScheme} mode without accessibility problems`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+  for (const [width, theme] of [[375, "light"], [1024, "light"], [1280, "light"], [375, "dark"], [1280, "dark"]] as const) {
+    test(`${path} works at ${width} px in ${theme} mode without accessibility problems`, async ({ page }) => {
+      await chooseTheme(page, theme);
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
