@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { patterns } from "../src/features/lesson/patterns.ts";
+import { violations } from "./violations";
 
 const titles = JSON.parse(
   readFileSync(new URL("../../content/examples.json", import.meta.url), "utf8"),
@@ -29,8 +29,8 @@ for (const { slug, title, summary } of patterns) {
     const diagram = page.getByRole("region", { name: "Explanation" }).getByRole("img").first();
     await expect(diagram).toBeVisible();
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
+    const problemsFound = await violations(page);
+    expect(problemsFound.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
     expect(problems).toEqual([]);
   });
 
@@ -46,8 +46,8 @@ for (const { slug, title, summary } of patterns) {
       await expect(page).toHaveTitle(new RegExp(`^${title} pattern in Java: ${example}`));
       await expect(page.getByRole("heading", { name: "How the pattern fits" })).toBeVisible();
 
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
+      const problemsFound = await violations(page);
+      expect(problemsFound.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
       expect(problems).toEqual([]);
     });
   }

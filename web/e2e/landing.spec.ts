@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { violations } from "./violations";
 
 test("the example on the landing page really runs", async ({ page }) => {
   await page.goto("/");
@@ -18,8 +18,8 @@ test("the landing page remembers where a learner stopped", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: /^Builder.*In progress/ })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
+  const problemsFound = await violations(page);
+  expect(problemsFound.map(({ id }) => id)).toEqual([]);
 
   await page.getByRole("link", { name: "Continue with Builder" }).click();
   await expect(page).toHaveURL(/\/patterns\/builder$/);
@@ -35,8 +35,8 @@ test("finishing an extra example counts on the pattern's card", async ({ page })
   await expect(page.getByRole("link", { name: /^Observer 2 of 3 done/ })).toBeVisible();
   await expect(page.getByText("2 of 66 examples done, in 1 of 22 patterns")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
+  const problemsFound = await violations(page);
+  expect(problemsFound.map(({ id }) => id)).toEqual([]);
 });
 
 test("nothing scrolls sideways on a very small phone", async ({ page }) => {

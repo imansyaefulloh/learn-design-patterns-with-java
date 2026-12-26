@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { violations } from "./violations";
 
 for (const path of ["/", "/patterns/strategy", "/practice", "/diagrams"]) {
   for (const width of [375, 1024, 1280]) {
@@ -10,8 +10,8 @@ for (const path of ["/", "/patterns/strategy", "/practice", "/diagrams"]) {
       if (path.startsWith("/patterns")) await expect(page.getByRole("tabpanel").getByRole("textbox")).toBeVisible();
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
+      const problemsFound = await violations(page);
+      expect(problemsFound.map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }))).toEqual([]);
     });
   }
 }

@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { violations } from "./violations";
 
 const editor = (page: Page) => page.getByRole("tabpanel").getByRole("textbox");
 const output = (page: Page) => page.getByRole("region", { name: "Output" });
@@ -93,8 +93,8 @@ test("the output is compared with the solution's", async ({ page }) => {
   await expect(output(page).getByRole("status")).toContainText("Line 6 differs from the solution's output.");
   await expect(output(page).locator("mark")).toHaveText("Hero at the bridge, health 100, keys [cave key]");
   await expect(output(page)).toContainText("Hero at the bridge, health 100, keys []");
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  const problemsFound = await violations(page);
+  expect(problemsFound).toEqual([]);
 
   await answerRunsWith(page, { status: "SUCCESS", stdout: solution });
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -149,7 +149,7 @@ test("comparing shows both versions side by side, line by line", async ({ page }
   const line = "public class ShippingCalculator {";
   expect((await yours.getByText(line).boundingBox())?.y).toBe((await solution.getByText(line).boundingBox())?.y);
   await expect(solution.locator("mark").first()).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await violations(page)).toEqual([]);
 
   await page.getByRole("tab", { name: "Your code" }).click();
   await page.waitForTimeout(300);
@@ -175,7 +175,7 @@ test("hints open one at a time, and stay accessible", async ({ page }) => {
   await page.getByRole("button", { name: "Show the next hint" }).click();
   await expect(page.getByRole("group", { name: "Hint 2 of 2" })).toContainText("LocalDate date = upcoming;");
   await expect(page.getByRole("button", { name: "Show the explanation" })).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await violations(page)).toEqual([]);
 });
 
 test("long code in the text doesn't make the page wider than a phone", async ({ page }) => {
@@ -264,7 +264,7 @@ test("a learner practices choosing patterns, starting on the home page", async (
   await expect(page.getByText("Question 1 of 25")).toBeVisible();
   await page.getByRole("button", { name: "State" }).click();
   await expect(page.getByRole("heading", { name: "Strategy fits better here." })).toBeFocused();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await violations(page)).toEqual([]);
   await page.getByRole("link", { name: "Next question" }).click();
   await expect(page.getByText("Question 2 of 25")).toBeVisible();
   await page.reload();
