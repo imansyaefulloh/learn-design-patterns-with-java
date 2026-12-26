@@ -2,7 +2,7 @@
 
 [Overview](README.md) · Previous: [States](04-states.md) · Next: [Data](06-data.md)
 
-What runs where in production. The site isn't live yet, so this shows the setup that the files in this repository describe. For the steps, see the [deployment guide](../deployment.md).
+What runs where in production, at https://design-patterns.imans.dev. For the steps, see the [deployment guide](../deployment.md).
 
 ## What runs on the server
 

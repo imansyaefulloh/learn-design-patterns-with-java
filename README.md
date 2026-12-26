@@ -4,7 +4,7 @@ An interactive site for learning all 22 design patterns in Java. Each lesson sta
 
 There are 66 lessons: every pattern has a main lesson and two extra examples. A practice page with 25 questions asks which pattern fits, and a short guide explains how to read the diagrams.
 
-**Status:** all lessons are written. The site is not live yet.
+**Try it:** https://design-patterns.imans.dev
 
 - [Specification](docs/SPEC.md)
 - [Architecture, with diagrams](docs/architecture/README.md)
