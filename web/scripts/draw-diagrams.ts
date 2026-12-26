@@ -10,8 +10,17 @@ type Arrow = { from: string; to: string; type: "implements" | "uses"; label?: st
 type Diagram = { boxes: Box[]; arrows: Arrow[] };
 
 const themes = {
-  light: { box: "#ffffff", general: "#eaf1fb", ink: "#13233a", soft: "#51627a", divider: "#b9c7d6", page: "#f4f7fa" },
-  dark: { box: "#0f1c2e", general: "#1f3d66", ink: "#e1e9f3", soft: "#a6b6cb", divider: "#48607f", page: "#0b1523" },
+  light: {
+    box: { fill: "#ffffff", outline: "#13233a", divider: "#b9c7d6" },
+    general: { fill: "#eaf1fb", outline: "#13233a", divider: "#b9c7d6" },
+    ink: "#13233a", soft: "#51627a", line: "#51627a", page: "#f4f7fa",
+  },
+  // Boxes are lighter than the page, so they stand out without bright outlines.
+  dark: {
+    box: { fill: "#1e2f49", outline: "#4b6489", divider: "#3a5072" },
+    general: { fill: "#1d4a80", outline: "#5f9fe6", divider: "#3f73b3" },
+    ink: "#e8eef7", soft: "#b7c6da", line: "#8ea4c2", page: "#0b1523",
+  },
 };
 type Theme = (typeof themes)["light"];
 
@@ -42,9 +51,10 @@ function edge(from: Placed, to: Placed) {
 
 function drawBox(box: Placed, theme: Theme) {
   const center = box.x + box.width / 2;
+  const { fill, outline, divider } = box.kind ? theme.general : theme.box;
   let y = box.y + 22;
   const parts = [
-    `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="6" fill="${box.kind ? theme.general : theme.box}" stroke="${theme.ink}" stroke-width="1.5"/>`,
+    `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="6" fill="${fill}" stroke="${outline}" stroke-width="1.5"/>`,
   ];
   if (box.kind) {
     parts.push(`<text x="${center}" y="${box.y + 16}" text-anchor="middle" font-size="11" fill="${theme.soft}">${box.kind}</text>`);
@@ -52,7 +62,7 @@ function drawBox(box: Placed, theme: Theme) {
   }
   parts.push(`<text x="${center}" y="${y}" text-anchor="middle" font-size="13" font-weight="600" fill="${theme.ink}">${escape(box.title)}</text>`);
   if (box.lines.length > 0) {
-    parts.push(`<path d="M${box.x} ${y + 10}h${box.width}" stroke="${theme.divider}"/>`);
+    parts.push(`<path d="M${box.x} ${y + 10}h${box.width}" stroke="${divider}"/>`);
     box.lines.forEach((line, i) => {
       parts.push(`<text x="${box.x + 10}" y="${y + 27 + i * 16}" font-family="ui-monospace, monospace" font-size="11" fill="${theme.ink}">${escape(line)}</text>`);
     });
@@ -79,15 +89,15 @@ export function draw(diagram: Diagram, name: keyof typeof themes = "light"): str
     const label = arrow.label
       ? `<text x="${(start.x + end.x) / 2}" y="${(start.y + end.y) / 2 - 5}" text-anchor="middle" font-size="11" fill="${theme.soft}" stroke="${theme.page}" stroke-width="4" paint-order="stroke">${escape(arrow.label)}</text>`
       : "";
-    return `<path d="M${start.x} ${start.y}L${end.x} ${end.y}" stroke="${theme.soft}" stroke-width="1.5" fill="none"${dashed} marker-end="url(#${arrow.type})"/>${label}`;
+    return `<path d="M${start.x} ${start.y}L${end.x} ${end.y}" stroke="${theme.line}" stroke-width="1.5" fill="none"${dashed} marker-end="url(#${arrow.type})"/>${label}`;
   });
   const all = [...boxes.values()];
   const width = Math.max(...all.map((box) => box.x + box.width)) + MARGIN;
   const height = Math.max(...all.map((box) => box.y + box.height)) + MARGIN;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui, sans-serif">`,
-    `<defs><marker id="uses" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${theme.soft}" stroke-width="1.5"/></marker>`,
-    `<marker id="implements" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1L11 6L1 11Z" fill="${theme.box}" stroke="${theme.soft}"/></marker></defs>`,
+    `<defs><marker id="uses" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${theme.line}" stroke-width="1.5"/></marker>`,
+    `<marker id="implements" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1L11 6L1 11Z" fill="${theme.box.fill}" stroke="${theme.line}"/></marker></defs>`,
     ...arrows,
     ...all.map((box) => drawBox(box, theme)),
     "</svg>\n",
