@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --background: #f4f7fa;
+  --foreground: #13233a;
+  --card: #ffffff;
+  --card-foreground: #13233a;
+  --popover: #ffffff;
+  --popover-foreground: #13233a;
+  --primary: #13233a;
+  --primary-foreground: #ffffff;
+  --secondary: #e4ebf2;
+  --secondary-foreground: #13233a;
+  --muted: #e9eff5;
+  --muted-foreground: #51627a;
+  --accent: #e4ebf2;
+  --accent-foreground: #13233a;
+  --destructive: #b3261e;
+  --border: #d3dde8;
+  --input: #b9c7d6;
+  --ring: #1f6feb;
+  --radius: 0.5rem;
+  --creational: #0b6e69;
+  --structural: #4a3fb5;
+  --behavioral: #a2470b;
+  --editor: #13233a;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-creational: var(--creational);
+  --color-structural: var(--structural);
+  --color-behavioral: var(--behavioral);
+  --color-editor: var(--editor);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}

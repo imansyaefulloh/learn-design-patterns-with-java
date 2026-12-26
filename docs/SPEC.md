@@ -232,7 +232,7 @@ Versions were current on 2026-12-26. Pin exact versions in lockfiles. If two too
 
 | Area | Choice |
 |---|---|
-| Frontend | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, shadcn/ui, React Router 8 |
+| Frontend | React 19, TypeScript 6 (`typescript-eslint` does not support 7 yet), Vite 8, Tailwind CSS 4, shadcn/ui, React Router 8 |
 | Editor | CodeMirror 6 with `@codemirror/lang-java` |
 | Lessons | MDX and plain `.java` files, bundled at build time |
 | Backend | Java 21, Spring Boot 4.2, Maven Wrapper |
