@@ -42,6 +42,10 @@ These go beyond the confirmed intent. Correct any that are wrong.
   - **Structural (7):** Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy
   - **Behavioral (10):** Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor
 - Shows overall progress, such as "4 of 22 done".
+- Opens with a short example that visitors can run in two versions, messy and improved, using the same sandbox as the lessons.
+- Offers the best next lesson: the unfinished one changed last, or the next in line. New visitors start with Strategy.
+- Finds patterns by name or by what they do.
+- Explains how a lesson works and answers common questions. It makes no claims we can't prove, such as invented reviews or user numbers.
 
 ### Lesson page (`/patterns/:slug`)
 

@@ -1,8 +1,7 @@
 import { Check, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FEEDBACK_URL } from "@/lib/links";
 import { ConfirmButton } from "./ConfirmButton";
-
-const FEEDBACK_URL = "https://github.com/imansyaefulloh/learn-design-patterns-with-java/issues/new";
 
 type Props = {
   running: boolean;
