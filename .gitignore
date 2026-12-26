@@ -17,3 +17,7 @@ playwright-report/
 .vscode/
 *.iml
 .DS_Store
+
+# Written by deploy.sh
+.deployed
+.deploy.lock
