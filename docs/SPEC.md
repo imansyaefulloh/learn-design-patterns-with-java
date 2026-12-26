@@ -1,0 +1,442 @@
+# Spec: Learn Design Pattern with Java — V1
+
+Status: accepted as the basis for planning, 2026-12-26
+Date: 2026-12-26
+Source: [confirmed intent](intent/learn-design-pattern-with-java.md)
+
+## Objective
+
+Build a public website that teaches all 22 design patterns through hands-on Java lessons. Each lesson opens with messy code that the pattern fixes. The learner reads, edits, runs and compares with a solution without leaving the page.
+
+**User:** someone who knows Java basics (classes, interfaces, inheritance) but hasn't really used design patterns.
+
+**Purpose:** a portfolio piece that employers can open and learners actually use.
+
+### User stories
+
+1. As a visitor, I can browse all 22 patterns by category and open any lesson without signing up.
+2. As a learner, I can see the explanation, code and output at the same time.
+3. As a learner, I can edit the code, run it, and see the output, compiler errors or exceptions.
+4. As a learner, I can view and run the solution whenever I want, without losing my own code.
+5. As a learner, I can reset a lesson, mark it as done, and find my work intact when I return in the same browser.
+6. As the owner, I can start the full stack locally with one Docker Compose command, with live reload.
+7. As the owner, I can merge to `main`, approve the release on GitHub, and have it deployed to my VPS.
+
+### Assumptions
+
+These go beyond the confirmed intent. Correct any that are wrong.
+
+1. Lessons target **Java 21 (LTS)**. It has records, sealed types and pattern matching, and it's already installed on the development machine.
+2. Programs take no keyboard input. Each lesson's `Main` prints a result and exits.
+3. All lessons are open from the start, with a suggested order but no locking.
+4. Lessons can use several `.java` files, shown as editor tabs. Learners can edit, add and delete files, but `Main.java` always stays.
+5. One spec covers the site, API and runner, because none of them is useful alone.
+6. The GitHub repository is public, which suits a portfolio and lets the VPS pull code and images without credentials.
+
+## Features
+
+### Catalog page (`/`)
+
+- Shows 22 patterns in three groups, each with a one-line summary and a "done" mark from saved progress:
+  - **Creational (5):** Factory Method, Abstract Factory, Builder, Prototype, Singleton
+  - **Structural (7):** Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy
+  - **Behavioral (10):** Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor
+- Shows overall progress, such as "4 of 22 done".
+
+### Lesson page (`/patterns/:slug`)
+
+```
+┌──────────────────┬──────────────────────────────────┐
+│ Explanation      │ [Your code] [Solution]           │
+│                  │ Main.java | Order.java | +       │
+│ Problem          │                                  │
+│ Pattern idea     │   code editor                    │
+│ Diagram          │                                  │
+│ Your task        ├──────────────────────────────────┤
+│ When to use it   │ [Run] [Reset]      [Mark done]   │
+│                  │ Output                           │
+└──────────────────┴──────────────────────────────────┘
+```
+
+- Panes are resizable. Explanation and output scroll independently of the editor.
+- **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
+- Ctrl/Cmd+Enter runs the code. Run is disabled while a run is in progress.
+- Compile errors, exceptions, timeouts and "server busy" each get a distinct, plain-language message.
+- Reset asks for confirmation, then restores the starter code.
+- Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
+
+### Lesson content
+
+Every lesson has the same five sections: **Problem**, **Pattern idea** (with an original diagram), **Your task**, **What changed** (a walkthrough of the solution), and **When to use it, and when not to**.
+
+- Text, code, scenarios and diagrams are original. Nothing is copied or closely paraphrased from refactoring.guru.
+- Starter code must compile, run and show a believable problem, not a strawman.
+- Each lesson takes about 15 to 30 minutes.
+
+### Saved progress
+
+Stored in `localStorage` under `ldp:v1:<slug>`: the learner's files, done state, the lesson version and the last update time.
+
+- Edits save within 1 second of the last keystroke.
+- If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
+- If storage is full or blocked, the lesson still works and shows a notice that progress won't be saved.
+
+## Architecture
+
+```
+Internet ──> nginx ──/──────> static React build
+               └──/api/──> api (Spring Boot)
+                              │ private network
+                              v
+                           runner (Spring Boot) ──> one throwaway sandbox
+                                                    container per run
+```
+
+| Component | Responsibility | Must not |
+|---|---|---|
+| **nginx** | Serve the site, proxy `/api`, limit rates and body size | Expose the runner |
+| **api** | Validate input, limit concurrency, queue, map results | Run learner code or access the Docker socket |
+| **runner** | Start, time out and clean up sandbox containers | Be reachable from the internet, or build Docker options from request data |
+| **sandbox** | Compile and run one submission, then disappear | Have network access, secrets or host mounts |
+
+The runner needs the Docker socket, which effectively gives it root on the VPS. This is the largest risk in the design. That's why it is a separate service with one narrow operation and no public route.
+
+### Run API
+
+`POST /api/runs`
+
+```json
+{
+  "files": [
+    { "name": "Main.java", "content": "public class Main { ... }" }
+  ]
+}
+```
+
+A completed run returns `200`, even when the learner's code fails:
+
+```json
+{
+  "status": "COMPILE_ERROR",
+  "stdout": "",
+  "stderr": "Main.java:3: error: ';' expected",
+  "exitCode": 1,
+  "durationMs": 1240,
+  "truncated": false
+}
+```
+
+`status` is one of `SUCCESS`, `COMPILE_ERROR`, `RUNTIME_ERROR`, `TIMEOUT` or `MEMORY_LIMIT`. `exitCode` is `null` when the run was killed.
+
+| HTTP status | When |
+|---|---|
+| `400` | Bad file name, missing `Main.java`, or too many files |
+| `413` | Request too large |
+| `429` | Rate limit reached |
+| `503` | Queue full or runner unavailable |
+
+Error responses use Spring's `ProblemDetail` format. `GET /api/health` reports whether the api and runner are up.
+
+**Input rules:** 1 to 20 files, 64 KB in total, unique names matching `[A-Z][A-Za-z0-9_]*\.java`, and no folders or packages.
+
+### Limits
+
+Starting values. All are configurable, and must be tested on the VPS before launch.
+
+| Limit | Value |
+|---|---|
+| Concurrent runs | 2 |
+| Queue | 10 waiting, 15 seconds at most |
+| Time per run, including compilation | 10 seconds |
+| Memory per sandbox | 512 MB, no swap |
+| CPU per sandbox | 1 vCPU |
+| Processes and threads per sandbox | 128 |
+| Writable temp space | 32 MB, in memory |
+| Combined output | 64 KB, then truncated |
+| Rate per IP address | 10 runs per minute, burst of 5 |
+
+**Memory budget:** nginx 64 MB, api 512 MB, runner 384 MB, and two sandboxes at 1,024 MB. That's about 2 GB of the roughly 5 GB free. CPU will be the bottleneck.
+
+### Sandbox rules
+
+Each run uses a new container from a prebuilt Java 21 image, with:
+
+- No network (`--network none`) and no host mounts. Source files are sent through standard input.
+- A non-root user, read-only filesystem, all capabilities dropped and `no-new-privileges`.
+- The limits above, enforced from outside the container.
+- The gVisor runtime (`runsc`). Its default platform doesn't need KVM, but it requires Linux 5.9+ on x86_64 or ARM64.
+- Removal after every run, including timeouts. The runner also removes leftover sandboxes when it starts.
+
+If gVisor can't run on the VPS, falling back to Docker's default runtime needs the owner's explicit approval, because the site would then rely on the shared host kernel for isolation.
+
+### Privacy
+
+- No accounts, cookies or third-party trackers.
+- Submitted code is never logged or stored after the run.
+- nginx access logs contain IP addresses and are deleted after 14 days.
+
+## Environments
+
+Three Compose files: `compose.yaml` holds what both environments share, and one small file per environment adds the rest.
+
+| | Development (`compose.dev.yaml`) | Production (`compose.prod.yaml`) |
+|---|---|---|
+| **Frontend** | Vite dev server with live reload | Static build served by nginx |
+| **`/api` routing** | Vite proxy | nginx |
+| **Backend** | Source mounted, restarts on change | Prebuilt images |
+| **Images** | Built locally | Pulled from GitHub Container Registry by commit SHA |
+| **Open ports** | Web and api, on `127.0.0.1` only | nginx only |
+| **Sandbox runtime** | gVisor if installed, otherwise Docker's default | gVisor required |
+| **Restart, memory limits, log rotation** | Off | On |
+
+- Development may skip gVisor because only the developer's own code runs there. In production, the runner refuses to start without it.
+- Settings that differ by environment come from environment variables. `.env.example` is committed and `.env` is not.
+
+## CI/CD
+
+GitHub Actions runs both pipelines.
+
+### CI: every pull request and every push to `main`
+
+| Job | Checks |
+|---|---|
+| **web** | Lint, type check, unit tests, build |
+| **server** | `./mvnw verify` |
+| **lessons** | `npm run check:lessons` |
+| **sandbox** | Builds the image and runs the hostile code tests with gVisor |
+| **e2e** | Starts the stack with production settings and runs Playwright |
+| **compose** | Validates both Compose setups |
+
+`main` is protected: changes arrive by pull request, and all jobs must pass before merging.
+
+### CD: after CI passes on `main`
+
+1. Build the nginx (with the site), api, runner and sandbox images, and push them to GitHub Container Registry tagged with the commit SHA.
+2. Wait for the owner's approval in the GitHub `production` environment.
+3. Connect to the VPS over SSH and run the deploy script with that SHA.
+4. The script checks out that commit, pulls the images, restarts the stack and waits for `/api/health`.
+5. If the health check fails, the script restores the previous version and the workflow is marked as failed.
+
+To roll back by hand, run the deploy workflow with an earlier SHA. Only one deployment runs at a time.
+
+### Pipeline security
+
+- The SSH key is used only for deployment. On the VPS it's restricted to the deploy script, which accepts only a full commit SHA, so a leaked key can't open a shell.
+- The VPS host key is pinned, so the workflow can't be redirected to another server.
+- Secrets live in the `production` environment. Pull request jobs, including those from forks, can't read them.
+- Workflows get the minimum token permissions, and third-party actions are pinned to a commit SHA.
+
+## Tech Stack
+
+Versions were current on 2026-12-26. Pin exact versions in lockfiles. If two tools conflict, use the newest versions that work together.
+
+| Area | Choice |
+|---|---|
+| Frontend | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, shadcn/ui, React Router 8 |
+| Editor | CodeMirror 6 with `@codemirror/lang-java` |
+| Lessons | MDX and plain `.java` files, bundled at build time |
+| Backend | Java 21, Spring Boot 4.2, Maven Wrapper |
+| Sandbox | Docker, gVisor, Eclipse Temurin 21 JDK image |
+| Tests | Vitest, React Testing Library, Playwright, JUnit, Testcontainers |
+| Deployment | Docker Compose, nginx stable, GitHub Actions, GitHub Container Registry |
+
+## Commands
+
+These are the commands the finished project must provide.
+
+```bash
+# Frontend (from web/)
+npm ci
+npm run dev
+npm run build
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+npm run check:lessons     # compiles and runs every starter and solution
+
+# Backend (from server/)
+./mvnw verify                          # build and test both services
+./mvnw -pl api spring-boot:run
+./mvnw -pl runner spring-boot:run
+
+# Full stack, development (from the project root)
+docker build -t ldp-sandbox:local sandbox
+docker compose -f compose.yaml -f compose.dev.yaml up --build
+docker compose -f compose.yaml -f compose.dev.yaml down
+
+# Full stack, production (run on the VPS by the deploy workflow)
+./deploy/deploy.sh <commit-sha>
+docker compose -f compose.yaml -f compose.prod.yaml ps
+docker compose -f compose.yaml -f compose.prod.yaml logs -f api runner
+```
+
+## Project Structure
+
+```
+web/                        React app
+  src/pages/                Catalog and lesson pages
+  src/components/           Shared components
+  src/components/ui/        shadcn/ui components
+  src/features/lesson/      Editor, output, tabs
+  src/features/progress/    localStorage handling
+  src/lib/                  API client and utilities
+  e2e/                      Playwright tests
+  scripts/                  Lesson checker
+content/patterns/<slug>/    One folder per lesson
+  lesson.mdx                Explanation and metadata
+  diagram.svg               Original diagram
+  starter/*.java            Messy code
+  solution/*.java           Refactored code
+  expected-output.txt       Output of the solution
+server/
+  api/                      Public Spring Boot API
+  runner/                   Private Spring Boot runner
+sandbox/                    Dockerfile and entry script
+deploy/
+  nginx/                    nginx configuration
+  deploy.sh                 Deploy with health check and rollback
+.github/workflows/
+  ci.yml                    Checks for pull requests and main
+  deploy.yml                Build images, approve, deploy
+docs/                       Spec, intent and deployment guide
+compose.yaml                Shared services
+compose.dev.yaml            Development additions
+compose.prod.yaml           Production additions
+.env.example                Documented settings, no secrets
+```
+
+Backend tests live in each module's `src/test/java`. Frontend unit tests sit beside the code as `*.test.ts(x)`.
+
+## Code Style
+
+**Java:** records for data, constructor injection, small classes, no Lombok.
+
+```java
+@RestController
+@RequestMapping("/api/runs")
+class RunController {
+
+    private final RunService runService;
+
+    RunController(RunService runService) {
+        this.runService = runService;
+    }
+
+    @PostMapping
+    RunResponse run(@Valid @RequestBody RunRequest request) {
+        return RunResponse.from(runService.run(request.toSubmission()));
+    }
+}
+```
+
+**TypeScript:** strict mode, no `any`, named exports, function components, and state modeled so impossible combinations can't exist.
+
+```tsx
+type RunState =
+  | { kind: "idle" }
+  | { kind: "running" }
+  | { kind: "finished"; result: RunResult }
+  | { kind: "failed"; message: string };
+
+export function OutputPane({ state }: { state: RunState }) {
+  if (state.kind === "running") return <p role="status">Running…</p>;
+  // ...
+}
+```
+
+**Lesson code:** simple enough to read in a few minutes, realistic names (`Order`, `Invoice`, not `Foo`), standard library only, and predictable output with no random values or current time.
+
+**Naming:** `PascalCase.tsx` for components, `camelCase.ts` for other modules, `kebab-case` for lesson slugs.
+
+## Testing Strategy
+
+| Level | Covers |
+|---|---|
+| **Unit** | Progress storage, input validation, queue limits, result mapping |
+| **Component** | Tabs, reset confirmation, each output state |
+| **Integration** | Runner against real sandbox containers |
+| **Lessons** | Every starter and solution compiles and exits normally, and each solution matches `expected-output.txt` |
+| **End to end** | Open lesson, edit, run, view solution, reload, find work intact |
+
+**Coverage:** at least 80% of lines in `server/api`, `server/runner`, and the web `features/` folders. Every sandbox rule needs a test, whatever the percentage.
+
+**Hostile code tests**, each of which must end cleanly without affecting the next run: infinite loop, fork or thread bomb, memory exhaustion, endless output, filling the disk, opening a network connection, reading environment variables and host files, and `System.exit`.
+
+## Boundaries
+
+**Always**
+- Run lint, type checks and tests before each commit.
+- Validate input in the api, even when the frontend already does.
+- Test every change to sandbox settings against the hostile code tests.
+- Update this spec before changing a decision recorded in it.
+
+**Ask first**
+- Adding a dependency, service or database.
+- Loosening any limit or sandbox rule, or running production without gVisor.
+- Changing the run API or the `localStorage` format.
+- Deploying to production, or changing anything already running on the VPS.
+- Changing CI/CD workflows, repository settings or secrets.
+
+**Never**
+- Run learner code in the api or runner process.
+- Give the api the Docker socket, or expose the runner publicly.
+- Copy text, code or diagrams from refactoring.guru.
+- Commit secrets, or log submitted code.
+- Remove or skip a failing test to get a passing build.
+- Deploy a commit that hasn't passed CI.
+
+## Success Criteria
+
+### Ready to launch
+
+- [ ] All 22 lessons are published with all five sections, and `npm run check:lessons` passes.
+- [ ] At 1280×800, the explanation, editor, Run button and output are visible together without scrolling the page.
+- [ ] A learner can go from the catalog to a first successful run with no sign-up, in at most 3 clicks.
+- [ ] Edited code and done state survive a reload and a browser restart.
+- [ ] Every hostile code test passes on the VPS, and no sandbox containers are left behind.
+- [ ] With the server idle, 95% of starter runs finish within 5 seconds on the VPS.
+- [ ] With 10 simultaneous runs, every request gets a result or a clear busy message, and the VPS's other services stay responsive.
+- [ ] A port scan from outside shows no exposed api or runner port.
+- [ ] Lighthouse scores on the catalog and one lesson are at least 90 for performance and accessibility on desktop.
+- [ ] Everything works by keyboard, including leaving the code editor.
+- [ ] On a clean machine with Docker, the development commands start the full stack, and a frontend edit appears without a restart.
+- [ ] A pull request with a failing test can't be merged.
+- [ ] An approved release reaches the VPS with no manual steps there, and a deliberately broken release rolls back by itself.
+- [ ] On a VPS with Docker and gVisor installed, following the deployment guide brings the site up over HTTPS.
+
+### Six months after launch
+
+- [ ] At least 25 people the author doesn't know have each marked 3 or more lessons as done. (Proposed number; see question 1.)
+- [ ] At least 5 of them say it was clearer than reading alone.
+
+## Out of Scope (Deferred)
+
+| Idea | Why it's deferred |
+|---|---|
+| Accounts and syncing across devices | Adds sign-up friction and personal data |
+| Automatic checking or grading | Output can't show whether a pattern was used, and structural tests multiply the work per lesson |
+| Side-by-side diff with the solution | Switching tabs is enough for V1 |
+| Keyboard input for programs | Lessons don't need it |
+| Java basics lessons | The audience already knows them |
+| Other programming or site languages | Multiplies the content work |
+| Comfortable coding on phones | Desktop comes first |
+| Shareable code links | Needs storage and moderation |
+
+## Risks
+
+| Risk | Response |
+|---|---|
+| Learner code escapes the sandbox and reaches the VPS | gVisor, strict limits, private runner, hostile code tests |
+| gVisor doesn't work on the VPS or makes Java too slow | Test this first, before building anything on top of it |
+| Writing 22 original lessons stalls the project | Finish one lesson end to end, settle the format, then write in batches |
+| Traffic spikes slow the VPS's other apps | Two concurrent runs, a short queue, CPU and memory caps |
+| A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main`, owner approval, pinned actions |
+
+## Open Questions
+
+1. **How should success be measured without accounts?** Progress stays in the browser, so you couldn't see whether anyone finished a lesson. *Recommendation:* send an anonymous "lesson done" count with no identifier, and add a short feedback link. That gives totals per lesson, not per person, so the six-month target would become a total, such as 75 lessons completed.
+2. **Is something already using ports 80 and 443 on the VPS?** If so, this project's nginx should sit behind it on a local port. If not, it handles HTTPS itself.
+3. **What domain name will the site use?** Needed for HTTPS and the deployment guide, but it doesn't block development.
+4. **Which Linux kernel and CPU type does the VPS have?** gVisor needs Linux 5.9+ on x86_64 or ARM64. `uname -rm` shows both.
+5. **Which GitHub account and repository name should be used, and is public OK?** *Recommendation:* a public repository named `learn-design-pattern-with-java`. If it's private, check that your GitHub plan supports required approvals and branch protection, and the VPS will need credentials to pull.
