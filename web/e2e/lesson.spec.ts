@@ -131,6 +131,25 @@ test("section links move through the explanation and show where you are", async 
   await expect(sections.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "location");
 });
 
+test("hints open one at a time, and stay accessible", async ({ page }) => {
+  await page.goto("/patterns/iterator");
+  await page.getByRole("button", { name: "Show a hint" }).click();
+  await expect(page.getByRole("group", { name: "Hint 1 of 2" })).toBeFocused();
+  await expect(page.getByRole("group", { name: "Hint 2 of 2" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the next hint" }).click();
+  await expect(page.getByRole("group", { name: "Hint 2 of 2" })).toContainText("LocalDate date = upcoming;");
+  await expect(page.getByRole("button", { name: "Show the explanation" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("long code in the text doesn't make the page wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/patterns/command/2");
+  await page.getByRole("button", { name: "Show a hint" }).click();
+  await page.getByRole("button", { name: "Show the next hint" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("the explanation of the solution opens with its section link", async ({ page }) => {
   await page.goto("/patterns/strategy/2");
   const pane = page.getByRole("region", { name: "Explanation" });
