@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseTheme } from "./theme";
 import { violations } from "./violations";
 
 const background = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
 
-for (const colorScheme of ["light", "dark"] as const) {
+for (const theme of ["light", "dark"] as const) {
   for (const name of ["Gruvbox", "Monokai", "Dracula"]) {
-    test(`${name} is readable in ${colorScheme} mode, also after a run and when comparing`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+    test(`${name} is readable in ${theme} mode, also after a run and when comparing`, async ({ page }) => {
+      await chooseTheme(page, theme);
       await page.route("**/api/runs", (route) =>
         route.fulfill({ json: { stdout: "", stderr: "Main.java:1: error: incompatible types\n1 error\n", exitCode: 1, durationMs: 900, truncated: false, status: "COMPILE_ERROR" } }),
       );

@@ -81,8 +81,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Dark mode
 
-- Every page follows the device's light or dark setting, also while it's open. A switch at the top of every page changes it.
-- The choice is saved in the browser as `ldp:theme`, and only while it differs from the device's setting. Switching back follows the device again.
+- Every page is light at first, whatever the device's setting is. A switch at the top of every page changes it to dark and back.
+- The choice is saved in the browser as `ldp:theme`, and only while it's dark.
 - The editor and other dark areas look the same in both. Diagrams and the picture of a lesson have a dark version.
 
 ### Color schemes for code
@@ -134,7 +134,7 @@ Every lesson has the same five sections: **Problem**, **Pattern idea** (with an 
 
 ### Saved progress
 
-Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time. The only other keys are `ldp:theme`, for a chosen light or dark mode, and `ldp:code-scheme`, for chosen colors of code.
+Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time. The only other keys are `ldp:theme`, for a chosen dark mode, and `ldp:code-scheme`, for chosen colors of code.
 
 - Edits save within 1 second of the last keystroke.
 - If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
