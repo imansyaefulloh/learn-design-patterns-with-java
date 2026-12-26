@@ -1,6 +1,8 @@
 name: Deploy
 
 # After CI passes on main, or by hand to release or return to an earlier commit.
+# Off until the repository variable DEPLOY_ENABLED is "true". Set that only once the
+# "production" environment requires approval: GitHub creates it without any protection.
 on:
   workflow_run:
     workflows: [CI]
@@ -23,8 +25,9 @@ jobs:
   images:
     # The event check keeps out runs that a fork's pull request started from its own "main".
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
