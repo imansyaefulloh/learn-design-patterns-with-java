@@ -14,6 +14,10 @@ export function CatalogPage() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
       <title>Learn Design Patterns with Java</title>
+      <meta
+        name="description"
+        content="Learn all 22 design patterns by fixing messy Java code in your browser. No sign-up."
+      />
       <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
         Learn design patterns by fixing messy Java
       </h1>
