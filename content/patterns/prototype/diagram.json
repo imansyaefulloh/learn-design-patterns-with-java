@@ -1,0 +1,13 @@
+{
+  "boxes": [
+    { "id": "exam", "col": 0, "row": 0, "title": "Exam", "lines": ["copy()"] },
+    { "id": "question", "col": 1, "row": 0, "kind": "abstract", "title": "Question", "lines": ["copy()"] },
+    { "id": "open", "col": 0, "row": 1, "title": "OpenQuestion", "lines": ["copy()"] },
+    { "id": "choice", "col": 2, "row": 1, "title": "ChoiceQuestion", "lines": ["copy()"] }
+  ],
+  "arrows": [
+    { "from": "exam", "to": "question", "type": "uses" },
+    { "from": "open", "to": "question", "type": "implements" },
+    { "from": "choice", "to": "question", "type": "implements" }
+  ]
+}

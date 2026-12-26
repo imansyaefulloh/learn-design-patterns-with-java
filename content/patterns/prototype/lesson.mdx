@@ -1,0 +1,50 @@
+export const version = 1;
+
+## Problem
+
+A teacher prepares the autumn exam by copying the spring exam and changing a few things. Run the code and look at the **spring** exam. It should be untouched.
+
+It isn't. The spring exam now asks about the cell membrane, and it has gained a question about leaves.
+
+`Main` copies the exam by hand, and `autumn.setQuestions(spring.getQuestions())` doesn't copy the questions. Both exams now hold *the same list*, so a change to one shows up in the other.
+
+Even if you copy the list, a second trap is waiting. The new list would still contain the same `Question` *objects*. And you can't easily copy those from outside, because `Main` only sees a `Question`. To create a new one, it would have to find out whether it's an `OpenQuestion` or a `ChoiceQuestion`, and `ChoiceQuestion` doesn't even reveal its choices.
+
+## Pattern idea
+
+With **Prototype**, you don't copy an object from outside. You ask it for a copy of itself. An object knows its own exact class and can see its own private fields.
+
+<Diagram alt="Exam has a copy method and holds Questions. The abstract class Question declares copy, and OpenQuestion and ChoiceQuestion each implement it." />
+
+- The **prototype** is anything that has a `copy()` method, here `Question`.
+- Each **concrete prototype**, such as `ChoiceQuestion`, creates a new object of its own class.
+- The **client**, `Exam`, copies every question without knowing which kind it has.
+
+Two terms help when talking about this. A *shallow copy* duplicates the object but shares everything inside it. A *deep copy* also duplicates the parts. The bug above comes from sharing parts that can change.
+
+## Your task
+
+1. Add `public abstract Question copy();` to `Question`.
+2. Implement it in both subclasses. Each returns a new object of its own type.
+3. Add a `copy()` method to `Exam`. It creates a new exam and adds *a copy of each* question.
+4. In `Main`, replace the manual copying with `spring.copy()`, and remove `setQuestions`, which caused the trouble.
+
+When you run it, the spring exam should have two questions, with the first about the cell wall.
+
+**Go further:** add a `NumberQuestion` with a correct answer and a tolerance. Then check `Exam.copy()`. Did it need to change?
+
+## What changed
+
+- **The bug is gone.** Each exam has its own questions, so this version prints something different from the starter.
+- **Copying works for every kind of question,** including ones that don't exist yet. Forgetting `copy()` in a new subclass is a compile error.
+- **Private data stays private.** `ChoiceQuestion` never has to reveal its choices.
+
+Notice that the copies share one list of choices. That's safe, because `List.copyOf` returns a list that nobody can change. Only things that can change need to be copied.
+
+## When to use it, and when not to
+
+**Use it when** you need variations of an object that's already set up, and building it again would be slow or complicated, or when you have to copy objects without knowing their exact class.
+
+**Skip it when** your objects can't change. You can share an immutable object freely, so there's nothing to copy. A record with a small "same, but with a different title" method is often the better design.
+
+**Avoid Java's built-in `clone()`.** It makes shallow copies, skips constructors, and has rules that are easy to break. A method of your own, or a constructor that takes another object, is clearer.
