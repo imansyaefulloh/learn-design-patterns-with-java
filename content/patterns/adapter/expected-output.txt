@@ -1,2 +1,3 @@
-CityBike: 1500 cents, days: 1
-OldPost: 1650 cents, days: 6
+door: 24.5 °C
+back wall: 22.0 °C
+Open the window

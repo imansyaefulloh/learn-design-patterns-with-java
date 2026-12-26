@@ -1,10 +1,10 @@
 /** Makes the old thermometer look like any other, and speak Celsius. */
-public class WallThermometerAdapter implements Thermometer {
+public class CelsiusAdapter implements Thermometer {
 
     private final String place;
     private final WallThermometer thermometer;
 
-    public WallThermometerAdapter(String place, WallThermometer thermometer) {
+    public CelsiusAdapter(String place, WallThermometer thermometer) {
         this.place = place;
         this.thermometer = thermometer;
     }

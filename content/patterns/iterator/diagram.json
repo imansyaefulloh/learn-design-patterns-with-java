@@ -1,17 +1,15 @@
 {
   "boxes": [
-    { "id": "reports", "col": 0, "row": 0, "title": "Reports" },
+    { "id": "calendar", "col": 0, "row": 0, "title": "Calendar" },
     { "id": "iterable", "col": 1, "row": 0, "kind": "interface", "title": "Iterable", "lines": ["iterator()"] },
     { "id": "iterator", "col": 2, "row": 0, "kind": "interface", "title": "Iterator", "lines": ["hasNext()", "next()"] },
-    { "id": "history", "col": 1, "row": 1, "title": "TransactionHistory" },
-    { "id": "pages", "col": 2, "row": 1, "title": "PageIterator" },
-    { "id": "bank", "col": 2, "row": 2, "title": "BankApi", "lines": ["loadPage(page)"] }
+    { "id": "repeating", "col": 1, "row": 1, "title": "Repeating", "lines": ["iterator()"] },
+    { "id": "dates", "col": 2, "row": 1, "title": "DateIterator", "lines": ["hasNext()", "next()"] }
   ],
   "arrows": [
-    { "from": "reports", "to": "iterable", "type": "uses" },
-    { "from": "history", "to": "iterable", "type": "implements" },
-    { "from": "pages", "to": "iterator", "type": "implements" },
-    { "from": "history", "to": "pages", "type": "uses" },
-    { "from": "pages", "to": "bank", "type": "uses" }
+    { "from": "calendar", "to": "iterable", "type": "uses" },
+    { "from": "repeating", "to": "iterable", "type": "implements" },
+    { "from": "dates", "to": "iterator", "type": "implements" },
+    { "from": "repeating", "to": "dates", "type": "uses" }
   ]
 }
