@@ -1,0 +1,52 @@
+export const version = 1;
+
+## Problem
+
+`ImportJob` reads contacts from a file, skips the ones without a valid email, and reports how many it imported. It supports two formats: comma-separated lines from the shop, and `key=value` pairs from a partner.
+
+Look inside the loop in `run`. Two very different things are mixed together:
+
+- **The import itself:** go through the lines, check the email, count. This is the same for every format.
+- **Choosing a parser:** the `if` chain that creates a `CsvParser` or a `PairParser`.
+
+When a second partner sends a third format, you have to open the middle of a loop that already works. The format is also just a `String`, so `new ImportJob("cvs")` compiles happily and fails later, when someone runs it.
+
+Run the code. One contact is skipped, and three are imported in total. Your version should print the same.
+
+## Pattern idea
+
+With **Factory Method**, a class does its work with an object it doesn't create itself. It calls a method to get that object, and **subclasses decide what the method returns**.
+
+<Diagram alt="The abstract class ImportJob uses the ContactParser interface. CsvImportJob extends ImportJob, and its createParser method creates a CsvParser, which implements ContactParser." />
+
+- The **creator** is `ImportJob`. It contains the shared steps and declares `createParser()`, but can't implement it.
+- Each **concrete creator**, such as `CsvImportJob`, answers one question: which parser?
+- The **product** is the `ContactParser` interface, which is all the shared steps know about.
+
+The name is easy to misread. It isn't a class called a factory. It's one *method* that subclasses override.
+
+## Your task
+
+1. Create a `ContactParser` interface with `Contact parse(String line)`. Make both parsers implement it.
+2. Make `ImportJob` abstract. Remove the `format` field and add `protected abstract ContactParser createParser();`.
+3. In `run`, call `createParser()` once, before the loop, and delete the `if` chain.
+4. Add `CsvImportJob` and `PairImportJob`, each with only `createParser()`.
+5. Update `Main` to use them.
+
+**Go further:** a new partner sends lines such as `Dina <dina@example.com>`. Add support for it. If you had to open `ImportJob`, look again at what it still knows about formats.
+
+## What changed
+
+- **The loop reads like a description of an import.** Nothing about formats interrupts it.
+- **A new format is two small classes.** `ImportJob` stays closed.
+- **There's no invalid format any more.** You can't misspell a class name without the compiler noticing.
+
+It has a price: two new classes with a single line of real code each. That is worth it because `run` has real shared behavior. Without those shared steps, the subclasses would be pointless.
+
+## When to use it, and when not to
+
+**Use it when** a class has a fixed job, but one object it needs along the way depends on the situation. You'll meet it in frameworks, where you extend a base class and override a `create…` method.
+
+**Skip it when** nothing is shared. If you only need to pick a parser, an ordinary method with a `switch` is simpler, and it's perfectly good code.
+
+**Consider passing the object in.** `new ImportJob(new CsvParser())` would also work here, and needs no subclasses. Prefer that when the caller can easily supply the object. Factory Method earns its place when the class must create the object itself, for example once per run.

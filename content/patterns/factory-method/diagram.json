@@ -1,0 +1,14 @@
+{
+  "boxes": [
+    { "id": "job", "col": 0, "row": 0, "kind": "abstract", "title": "ImportJob", "lines": ["run(text)", "createParser()"] },
+    { "id": "parser", "col": 2, "row": 0, "kind": "interface", "title": "ContactParser", "lines": ["parse(line)"] },
+    { "id": "csvJob", "col": 0, "row": 1, "title": "CsvImportJob", "lines": ["createParser()"] },
+    { "id": "csv", "col": 2, "row": 1, "title": "CsvParser" }
+  ],
+  "arrows": [
+    { "from": "job", "to": "parser", "type": "uses", "label": "uses" },
+    { "from": "csvJob", "to": "job", "type": "implements" },
+    { "from": "csv", "to": "parser", "type": "implements" },
+    { "from": "csvJob", "to": "csv", "type": "uses", "label": "creates" }
+  ]
+}
