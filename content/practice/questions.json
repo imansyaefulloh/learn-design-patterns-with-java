@@ -1,0 +1,582 @@
+[
+  {
+    "id": "parking-meter",
+    "change": "The city keeps inventing new ways to calculate the fee. Each one has its own rules, and the driver picks one at the start.",
+    "answer": "strategy",
+    "choices": [
+      {
+        "pattern": "strategy",
+        "why": "Every branch does the same job, turning minutes into cents, in its own way. Each way becomes a class of its own, and the meter uses the one the driver picked. A new fee is then a new class."
+      },
+      {
+        "pattern": "state",
+        "why": "The two look alike in code. But with State, the object moves from one state to the next by itself. A fee never turns into another fee here. The driver picks one, and it stays."
+      },
+      {
+        "pattern": "template-method",
+        "why": "It fits when the steps are always the same and only details differ. These calculations have no steps in common."
+      },
+      {
+        "pattern": "command",
+        "why": "A command wraps an action, so you can store it, run it later or undo it. Here you only need a number, right now."
+      }
+    ]
+  },
+  {
+    "id": "photo-effects",
+    "change": "Users want to combine frame, sepia and date stamp freely, in any order. Two more effects are planned.",
+    "answer": "decorator",
+    "choices": [
+      {
+        "pattern": "decorator",
+        "why": "Each effect adds something to a picture that may already have other effects. If every effect wraps a picture and is a picture itself, any combination works without a new class for it."
+      },
+      {
+        "pattern": "bridge",
+        "why": "Bridge separates two things that vary, such as kinds of pictures and kinds of screens. Here there's only one such thing, the effects, but you want several of them at once."
+      },
+      {
+        "pattern": "composite",
+        "why": "A composite holds many parts and treats the group like a single part. An effect wraps exactly one picture and changes it."
+      },
+      {
+        "pattern": "strategy",
+        "why": "A strategy swaps one way of doing a job for another. Here the effects have to add up, not replace each other."
+      }
+    ]
+  },
+  {
+    "id": "customer-age",
+    "change": "Prices go up next year. The three age groups have been the same for ten years.",
+    "answer": "none",
+    "choices": [
+      {
+        "pattern": "none",
+        "why": "The method is short, easy to read and rarely changes. Next year, you edit three numbers. A pattern would spread this over several files and make it harder to follow."
+      },
+      {
+        "pattern": "strategy",
+        "why": "It would pay off if new ways to calculate the price kept coming, or if somebody had to swap them while the program runs. Three stable rules in one place don't need it."
+      },
+      {
+        "pattern": "chain-of-responsibility",
+        "why": "You could build a chain with one link for each age group. But the order never changes, and nobody adds links. The chain would only hide a simple `if`."
+      },
+      {
+        "pattern": "factory-method",
+        "why": "It's about which object to create. This method returns a number."
+      }
+    ]
+  },
+  {
+    "id": "music-library",
+    "change": "The jukebox should also use the library `MegaSound`. You can't change the library, and `Jukebox` should stay as it is.",
+    "answer": "adapter",
+    "choices": [
+      {
+        "pattern": "adapter",
+        "why": "`MegaSound` can do the job, but its methods don't match. A small class that implements `Player` and translates each call makes it fit, and both sides stay unchanged."
+      },
+      {
+        "pattern": "facade",
+        "why": "A facade makes a complicated system easier to use, and you design its methods freely. Here there's one class, and the interface it has to match already exists."
+      },
+      {
+        "pattern": "bridge",
+        "why": "Bridge is a plan you make early, to keep two things apart that will both grow. Here, two finished sides don't fit together."
+      },
+      {
+        "pattern": "proxy",
+        "why": "A proxy has the same interface as the object behind it. `MegaSound` has a different one, and that's the whole problem."
+      }
+    ]
+  },
+  {
+    "id": "train-line",
+    "change": "Soon, the stops will be stored in an array. The code that uses a line shouldn't notice.",
+    "answer": "iterator",
+    "choices": [
+      {
+        "pattern": "iterator",
+        "why": "Both methods know that each stop points to the next one. If `TrainLine` hands out its stops one by one, callers can use a simple `for` loop, and only the line knows how it stores them."
+      },
+      {
+        "pattern": "visitor",
+        "why": "A visitor adds operations to a fixed set of different classes. Here there's only one kind of stop. The problem is how to walk through them."
+      },
+      {
+        "pattern": "composite",
+        "why": "Composite is for groups that contain other groups. A train line is just a row of stops."
+      },
+      {
+        "pattern": "facade",
+        "why": "A facade would hide the line behind a few simple methods. Then every new question about the stops needs another method there. Callers want to go through the stops themselves."
+      }
+    ]
+  },
+  {
+    "id": "new-employee",
+    "change": "A third place is coming: an app for managers. None of these places should have to know all three systems.",
+    "answer": "facade",
+    "choices": [
+      {
+        "pattern": "facade",
+        "why": "Two classes repeat the same three calls in the same order. One class with a method such as `hire(name)` gives everyone a simple way in, and the steps are written down only once."
+      },
+      {
+        "pattern": "mediator",
+        "why": "A mediator helps objects that talk to *each other*. The three systems here don't know each other. They're only called from outside."
+      },
+      {
+        "pattern": "adapter",
+        "why": "An adapter makes one class fit an interface that already exists. Nobody expects a certain interface here. The callers just want fewer calls."
+      },
+      {
+        "pattern": "none",
+        "why": "With one caller, this would be fine. But there are two copies already, a third is coming, and the next change to the steps would have to be made in all of them."
+      }
+    ]
+  },
+  {
+    "id": "washing-machine",
+    "change": "A new phase, \"delayed start\", is coming. In this phase, every button does something different again.",
+    "answer": "state",
+    "choices": [
+      {
+        "pattern": "state",
+        "why": "What a button does depends on the phase, and each method asks for it again. With one class for each phase, everything about \"washing\" is in one place. A phase also decides which one comes next."
+      },
+      {
+        "pattern": "strategy",
+        "why": "The classes would look similar. But a strategy is chosen from outside and doesn't replace itself. Here, pressing a button moves the machine into another phase."
+      },
+      {
+        "pattern": "command",
+        "why": "Commands are useful for storing or undoing button presses. The problem here is that the same button means different things at different times."
+      },
+      {
+        "pattern": "none",
+        "why": "Three phases with two buttons are still readable. But a fourth phase adds a branch to every method, and it's easy to forget one."
+      }
+    ]
+  },
+  {
+    "id": "card-shop",
+    "change": "Next come graduation cards. After that, all cards should also be available as emails.",
+    "answer": "bridge",
+    "choices": [
+      {
+        "pattern": "bridge",
+        "why": "Two things vary here: the occasion and the way a card is delivered. Each new one multiplies the classes. If a card *has* a delivery instead of being one, you only add one class at a time."
+      },
+      {
+        "pattern": "abstract-factory",
+        "why": "An abstract factory creates sets of objects that belong together. Here, every occasion should work with every kind of delivery, so there are no fixed sets."
+      },
+      {
+        "pattern": "decorator",
+        "why": "With decorators, you put several extras on top of each other. A card has exactly one occasion and one kind of delivery."
+      },
+      {
+        "pattern": "template-method",
+        "why": "It could remove some repeated lines, but it uses inheritance too. You'd still need one class for each combination."
+      }
+    ]
+  },
+  {
+    "id": "pet-visits",
+    "change": "Rabbits are next. Every visit must follow the same order, and nobody may forget the bill.",
+    "answer": "template-method",
+    "choices": [
+      {
+        "pattern": "template-method",
+        "why": "The two methods have the same steps, and only the middle differs. If the order is written once in a parent class, each kind of animal fills in its own treatment and can't leave out the bill."
+      },
+      {
+        "pattern": "strategy",
+        "why": "Also a good solution. You'd pass the treatment to a single `Visit` class as an object. That's more flexible, for example if the treatment can change later. Here, the fixed order is the main point, and Template Method says that most directly.",
+        "alsoFits": true
+      },
+      {
+        "pattern": "facade",
+        "why": "A facade gives you one simple call for several systems. The problem here isn't too many calls, but two copies of the same process."
+      },
+      {
+        "pattern": "builder",
+        "why": "A builder collects values to create an object. A visit is a process with a fixed order."
+      }
+    ]
+  },
+  {
+    "id": "mail-message",
+    "change": "Two more optional settings are coming, and nobody can read these calls any more.",
+    "answer": "builder",
+    "choices": [
+      {
+        "pattern": "builder",
+        "why": "Most of the values are optional, and at the call you can't see what `null` or `true` means. With a builder, each value has a name, and you leave out what you don't need."
+      },
+      {
+        "pattern": "prototype",
+        "why": "Copying helps when you need many objects that are almost the same. These two messages have little in common."
+      },
+      {
+        "pattern": "decorator",
+        "why": "A decorator adds behavior to an object that already exists. Here, the difficult part is creating the object."
+      },
+      {
+        "pattern": "none",
+        "why": "Seven values in a row are already hard to read, and two more are coming. If only one or two were optional, a second constructor would be enough."
+      }
+    ]
+  },
+  {
+    "id": "blog-post",
+    "change": "Every month, another part of the program wants to know about new posts. `Blog` shouldn't have to change each time.",
+    "answer": "observer",
+    "choices": [
+      {
+        "pattern": "observer",
+        "why": "`Blog` announces one event, and a growing number of others react to it. If they sign up themselves, the blog only keeps a list and doesn't need to know who's on it."
+      },
+      {
+        "pattern": "mediator",
+        "why": "A mediator makes sense when many objects influence each other. Here, the news goes in one direction only, from the blog to the others."
+      },
+      {
+        "pattern": "chain-of-responsibility",
+        "why": "A chain passes a request along until one object handles it. Here, *everybody* should hear about the post."
+      },
+      {
+        "pattern": "command",
+        "why": "A command turns one action into an object. You could store the three calls as commands, but the main question is who gets told, and who decides that."
+      }
+    ]
+  },
+  {
+    "id": "satellite-images",
+    "change": "Every request to the satellite costs money, and many screens ask for the same region. Neither the screens nor `Satellite` should change.",
+    "answer": "proxy",
+    "choices": [
+      {
+        "pattern": "proxy",
+        "why": "Put an object with the same interface in front of the satellite. It remembers the images it already has and only asks for new ones. The screens don't notice."
+      },
+      {
+        "pattern": "decorator",
+        "why": "The code would look almost the same, because both wrap an object with the same interface. The difference is the purpose: a decorator adds something to the result. Here, you control *whether* the real object is asked at all.",
+        "alsoFits": true
+      },
+      {
+        "pattern": "facade",
+        "why": "A facade offers a new and simpler interface. The interface here is already simple, and it should stay exactly the same."
+      },
+      {
+        "pattern": "flyweight",
+        "why": "Flyweight also shares objects, but to save memory when there are thousands of them. Here, the expensive part is the request."
+      }
+    ]
+  },
+  {
+    "id": "playlist",
+    "change": "Podcast episodes should fit into a playlist too, next to songs and other playlists.",
+    "answer": "composite",
+    "choices": [
+      {
+        "pattern": "composite",
+        "why": "A playlist can contain playlists, and you ask both a song and a playlist how long they are. With one shared interface, a playlist keeps a single list and doesn't care what's in it."
+      },
+      {
+        "pattern": "iterator",
+        "why": "It would help callers to go through all songs. But the playlist would still need a separate list for each kind of content."
+      },
+      {
+        "pattern": "decorator",
+        "why": "A decorator wraps one object to add something to it. A playlist contains many things and adds up their lengths."
+      },
+      {
+        "pattern": "visitor",
+        "why": "A visitor helps when you often add new operations. Here, new *kinds of content* are added, and each of them would change every visitor."
+      }
+    ]
+  },
+  {
+    "id": "photo-editor",
+    "change": "Users want to undo each step. They also want to record a series of steps and repeat it on other photos.",
+    "answer": "command",
+    "choices": [
+      {
+        "pattern": "command",
+        "why": "If each step is an object, you can keep the steps in a list, undo them one by one, and run the same list on another photo. A plain method call is gone as soon as it's finished."
+      },
+      {
+        "pattern": "memento",
+        "why": "It would solve the first wish: save the photo before each step, and go back to it. But saved photos don't tell you which steps to repeat on *another* photo."
+      },
+      {
+        "pattern": "strategy",
+        "why": "A strategy lets you choose between ways to do one job. Rotating and brightening are different jobs, and you want to remember that they happened."
+      },
+      {
+        "pattern": "observer",
+        "why": "Observers could hear about every step. That alone neither undoes nor repeats anything."
+      }
+    ]
+  },
+  {
+    "id": "postal-address",
+    "change": "Next week, somebody wants to print addresses on labels.",
+    "answer": "none",
+    "choices": [
+      {
+        "pattern": "none",
+        "why": "Three values, all required, and every call is easy to read. For the labels, one more method is enough. There's no problem here that a pattern would solve."
+      },
+      {
+        "pattern": "builder",
+        "why": "A builder is worth it when there are many values and most of them are optional. Here, it would even make mistakes easier, because somebody could forget the city."
+      },
+      {
+        "pattern": "prototype",
+        "why": "Copying helps when creating an object is difficult or its exact type is unknown. An address is created in one line."
+      },
+      {
+        "pattern": "decorator",
+        "why": "You could wrap an address to add a label. But nobody wants to combine different additions, so a simple method does the same with less code."
+      }
+    ]
+  },
+  {
+    "id": "bike-race",
+    "change": "Other teams will add their own kinds of races, each with its own vehicle. They can't edit `Race`, but `start` should work for all of them.",
+    "answer": "factory-method",
+    "choices": [
+      {
+        "pattern": "factory-method",
+        "why": "`start` is the same for every race. Only the line that creates the vehicle differs. If this line becomes a method that subclasses fill in, each team adds a subclass, and `Race` never changes."
+      },
+      {
+        "pattern": "template-method",
+        "why": "Very close, and not wrong: `start` with its fixed steps *is* a template method. Because the only open step creates an object, there's a more exact name for it: Factory Method.",
+        "alsoFits": true
+      },
+      {
+        "pattern": "abstract-factory",
+        "why": "It creates whole sets of objects that have to match. A race needs only one object."
+      },
+      {
+        "pattern": "prototype",
+        "why": "A race could copy a vehicle that it gets. But nothing here has to be copied. Each race just needs a new vehicle of the right kind."
+      }
+    ]
+  },
+  {
+    "id": "help-desk",
+    "change": "Every office wants to use other helpers, and in a different order.",
+    "answer": "chain-of-responsibility",
+    "choices": [
+      {
+        "pattern": "chain-of-responsibility",
+        "why": "Each helper either answers or passes the question on. If every helper is an object, each office can put them together in its own order, and nobody has to edit the nested `if`."
+      },
+      {
+        "pattern": "decorator",
+        "why": "The objects would also be linked one after another. But with decorators, every layer adds its part to the result. Here, the first helper with an answer ends the search."
+      },
+      {
+        "pattern": "composite",
+        "why": "A composite asks all its parts and combines their answers. Here, you stop at the first answer."
+      },
+      {
+        "pattern": "strategy",
+        "why": "A strategy is one way to do the job, chosen in advance. Here, nobody knows in advance which helper has the answer."
+      }
+    ]
+  },
+  {
+    "id": "fish-screen",
+    "change": "The screen should show 100,000 fish, but the memory is full after 5,000. There are only six kinds of fish.",
+    "answer": "flyweight",
+    "choices": [
+      {
+        "pattern": "flyweight",
+        "why": "Every salmon carries its own copy of the same picture. If all salmon share one picture and only keep their own position, you need six pictures instead of 100,000."
+      },
+      {
+        "pattern": "prototype",
+        "why": "Copying a finished fish could save the time for loading. But if each copy has its own picture, the memory is just as full. *Sharing* the picture is what helps."
+      },
+      {
+        "pattern": "singleton",
+        "why": "It allows only one object of a class. You need six different pictures, and many fish."
+      },
+      {
+        "pattern": "proxy",
+        "why": "A proxy could load each picture later, when it's needed. But all the fish are on the screen at the same time, so all the pictures are needed."
+      }
+    ]
+  },
+  {
+    "id": "railroad-crossing",
+    "change": "A second track with a sensor of its own is coming. The rules for what happens when should be in one place.",
+    "answer": "mediator",
+    "choices": [
+      {
+        "pattern": "mediator",
+        "why": "Every part knows the others and holds a piece of the rules. If the parts only report to one control object, it can decide what happens, and a new sensor doesn't have to know the gate and the lights."
+      },
+      {
+        "pattern": "observer",
+        "why": "The parts could listen to each other, and they'd know less about each other. But the rules would still be spread over all of them. A mediator puts them in one place."
+      },
+      {
+        "pattern": "facade",
+        "why": "A facade makes a group of objects easier to use from *outside*. The difficulty here is how the parts work together inside."
+      },
+      {
+        "pattern": "chain-of-responsibility",
+        "why": "A chain looks for one object that handles a request. Here, several parts have to act together, in a certain order."
+      }
+    ]
+  },
+  {
+    "id": "print-queue",
+    "change": "The building has a single printer. Two queues for it must never exist, because their jobs would get mixed up.",
+    "answer": "singleton",
+    "choices": [
+      {
+        "pattern": "singleton",
+        "why": "Both screens create a queue of their own, although there may only be one. A private constructor and one shared object make a second queue impossible."
+      },
+      {
+        "pattern": "none",
+        "why": "Also a good solution, and often the better one: create one queue at the start of the program and pass it to both screens. It's easier to test. But nothing stops somebody from creating a second one, and that's the rule here.",
+        "alsoFits": true
+      },
+      {
+        "pattern": "proxy",
+        "why": "A proxy stands in front of an object and controls access to it. There could still be two of them, with two queues behind them."
+      },
+      {
+        "pattern": "flyweight",
+        "why": "Flyweight shares many small objects that never change. This is one object, and it changes with every job."
+      }
+    ]
+  },
+  {
+    "id": "plant-catalog",
+    "change": "There have been the same two kinds of plants for years. But every month, somebody needs another calculation for all of them.",
+    "answer": "visitor",
+    "choices": [
+      {
+        "pattern": "visitor",
+        "why": "The classes stay the same, but the operations keep growing. With a visitor, each new calculation is one new class, and the plants are never touched again."
+      },
+      {
+        "pattern": "strategy",
+        "why": "A strategy swaps ways to do *one* job. Here, more and more different jobs are added, and each one treats trees and cactuses differently."
+      },
+      {
+        "pattern": "iterator",
+        "why": "It helps you go through all plants, but it doesn't say where the calculation for each kind should go."
+      },
+      {
+        "pattern": "template-method",
+        "why": "It shares steps that several classes have in common. These methods have nothing in common except that every plant needs them."
+      }
+    ]
+  },
+  {
+    "id": "bike-workshop",
+    "change": "E-bikes come next, with their own wheels and brakes. Parts of different kinds must never end up on the same bike.",
+    "answer": "abstract-factory",
+    "choices": [
+      {
+        "pattern": "abstract-factory",
+        "why": "Wheels and brakes come in sets that have to match. If one object creates all the parts for a kind of bike, you choose the kind once, and the parts always fit together."
+      },
+      {
+        "pattern": "factory-method",
+        "why": "It leaves the creation of *one* object to subclasses. Here, several objects have to match each other."
+      },
+      {
+        "pattern": "builder",
+        "why": "A builder helps you put an object together step by step, but it lets you combine whatever you like. Mixing the parts is exactly what you want to prevent."
+      },
+      {
+        "pattern": "prototype",
+        "why": "You could copy a finished bike. But the workshop also needs single parts for repairs, and they have to match the bike."
+      }
+    ]
+  },
+  {
+    "id": "sudoku-bookmark",
+    "change": "Players should be able to set several bookmarks. The fields of `Sudoku` should become private, because bugs keep coming from code that changes them.",
+    "answer": "memento",
+    "choices": [
+      {
+        "pattern": "memento",
+        "why": "The game reaches into the board to save it, so the fields can't be private. If the board creates the bookmark itself and can also restore it, nobody outside has to see what's in it."
+      },
+      {
+        "pattern": "prototype",
+        "why": "This works too: the board gets a `copy()` method, and the game keeps the copies. But a copy is a complete board that anybody can go on changing. A bookmark can only be used to go back.",
+        "alsoFits": true
+      },
+      {
+        "pattern": "command",
+        "why": "With commands, you could undo one move after another. Jumping straight back to a bookmark is simpler if you have saved the whole board."
+      },
+      {
+        "pattern": "state",
+        "why": "State is about an object that *behaves* differently at different times. A Sudoku always follows the same rules. Only its numbers change."
+      }
+    ]
+  },
+  {
+    "id": "photo-upload",
+    "change": "The archive is getting a new folder. Nobody else needs to know about uploads.",
+    "answer": "none",
+    "choices": [
+      {
+        "pattern": "none",
+        "why": "One object tells one other object, and that's all anybody needs. The call is easy to find and to follow. For the new folder, you change `Archive` and nothing else."
+      },
+      {
+        "pattern": "observer",
+        "why": "It's worth it when several objects want to know, or when they come and go while the program runs. For a single listener, it only makes it harder to see what happens after an upload."
+      },
+      {
+        "pattern": "mediator",
+        "why": "A mediator puts order into many connections. There's only one connection here."
+      },
+      {
+        "pattern": "command",
+        "why": "Storing an upload as an object makes sense if you want to repeat or undo it later. Nobody asked for that."
+      }
+    ]
+  },
+  {
+    "id": "drum-tracks",
+    "change": "Plug-ins will bring their own kinds of tracks. The \"Duplicate\" button should work for them too, although `Mixer` can't know their classes.",
+    "answer": "prototype",
+    "choices": [
+      {
+        "pattern": "prototype",
+        "why": "`Mixer` has to know every class in order to copy it, and it will never know the classes of the plug-ins. If each track can copy itself, `Mixer` just calls `track.copy()`."
+      },
+      {
+        "pattern": "visitor",
+        "why": "Every visitor has a method for each class it knows. Classes from plug-ins are unknown, so this has the same problem."
+      },
+      {
+        "pattern": "memento",
+        "why": "It saves the values of an object, so that the *same* object can go back to them later. Here, you need a second object."
+      },
+      {
+        "pattern": "factory-method",
+        "why": "It creates a new object, but a fresh one. The copy should have all the settings of the track that was duplicated."
+      }
+    ]
+  }
+]

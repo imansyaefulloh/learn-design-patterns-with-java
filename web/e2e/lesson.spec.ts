@@ -257,3 +257,16 @@ test("switching examples never empties the page and keeps the size of the panes"
   expect(await page.evaluate(() => (window as unknown as { emptyFrames: number }).emptyFrames)).toBe(0);
   expect(await width()).toBeCloseTo(before, 0);
 });
+
+test("a learner practices choosing patterns, starting on the home page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start practicing" }).click();
+  await expect(page.getByText("Question 1 of 25")).toBeVisible();
+  await page.getByRole("button", { name: "State" }).click();
+  await expect(page.getByRole("heading", { name: "Strategy fits better here." })).toBeFocused();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "Next question" }).click();
+  await expect(page.getByText("Question 2 of 25")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Question 2 of 25")).toBeVisible();
+});

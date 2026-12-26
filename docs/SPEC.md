@@ -79,6 +79,16 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
 
+### Practice page (`/practice/:number`)
+
+"Which pattern fits?" helps learners recognize when a pattern is useful, which the lessons can't teach one at a time.
+
+- There are 25 questions, one per pattern plus three where no pattern is needed. One is shown at a time.
+- A question shows a short piece of Java code, what is about to change, and four choices in alphabetical order.
+- The answer explains all four choices and links to the lesson. A second choice that can be defended is marked "Also reasonable". The page never calls a choice wrong.
+- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place.
+- Scenarios are new, not taken from the lessons. `npm run check:lessons` compiles the code and checks that every pattern is covered.
+
 ### Lesson content
 
 Each pattern has one full lesson and two extra examples. An extra example shows the pattern in a different situation, or a different variant of it, and has four sections: **Problem**, **How the pattern fits**, **Your task** and **What changed**.
@@ -311,6 +321,7 @@ web/                        React app
   e2e/                      Playwright tests
   scripts/                  Lesson checker
 content/examples.json       Titles of the examples
+content/practice/           Questions of the practice page, and their code
 content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
   diagram.svg               Original diagram

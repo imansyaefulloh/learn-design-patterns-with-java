@@ -16,10 +16,12 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
         <span className="flex items-center gap-2.5 font-semibold text-white">
           <Logo /> <span className="hidden sm:inline">Learn Design Patterns with Java</span>
         </span>
-        <nav aria-label="Main" className="flex gap-6 text-sm font-medium">
+        <nav aria-label="Main" className="flex gap-4 text-sm font-medium sm:gap-6">
           <a href="#patterns" className="underline-offset-4 hover:underline">Patterns</a>
+          <Link to="/practice" className="underline-offset-4 hover:underline">Practice</Link>
           <a href="#questions" className="underline-offset-4 hover:underline">Questions</a>
-          <a href={REPOSITORY_URL} className="underline-offset-4 hover:underline">GitHub</a>
+          {/* Small phones have no room for it. The footer has the same link. */}
+          <a href={REPOSITORY_URL} className="underline-offset-4 hover:underline max-sm:hidden">GitHub</a>
         </nav>
       </header>
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 lg:grid-cols-[5fr_6fr] lg:pt-12 lg:pb-20">
