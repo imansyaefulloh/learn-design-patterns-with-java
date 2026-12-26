@@ -79,13 +79,18 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, a fixed bar switches between **Read** and **Code**. Code fills the screen with the editor, Run and output, and Read returns to where the learner stopped. Long coding sessions on a phone are still not a goal.
 
+### Dark mode
+
+- Every page follows the device's light or dark setting, also while it's open. There is no switch, and nothing is saved.
+- The editor and other dark areas look the same in both. Diagrams and the picture of a lesson have a dark version.
+
 ### Home page (`/`)
 
 - The top shows one small program twice, messy and with Strategy. **Add drone delivery** makes the same change to both and highlights the added lines, so visitors see what a pattern is for. Both versions run in the sandbox, only when asked.
 - All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows.
 - Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. None of it runs when the system asks for reduced motion.
 - One practice question can be answered on the page. Like the practice page, it never calls an answer wrong.
-- The picture of a lesson is a real screenshot. `node scripts/lesson-picture.mjs` retakes it after the lesson page has changed.
+- The picture of a lesson is a real screenshot. `node scripts/lesson-picture.mjs` retakes it, light and dark, after the lesson page has changed.
 
 ### Practice page (`/practice/:number`)
 
@@ -342,7 +347,7 @@ content/practice/           Questions of the practice page, and their code
 content/guide/              Pictures of the diagram guide
 content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
-  diagram.svg               Original diagram
+  diagram.svg               Original diagram, and diagram-dark.svg for dark mode
   starter/*.java            Messy code
   solution/*.java           Refactored code
   expected-output.txt       Output of the solution

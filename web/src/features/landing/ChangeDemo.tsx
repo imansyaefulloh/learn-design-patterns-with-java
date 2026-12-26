@@ -14,7 +14,7 @@ export function ChangeDemo() {
         <button
           type="button"
           onClick={() => setChanged(!changed)}
-          className="inline-flex h-11 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-primary press hover:bg-white"
+          className="inline-flex h-11 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-ink press hover:bg-white"
         >
           {changed ? <Undo2 aria-hidden className="size-4" /> : <Plus aria-hidden className="size-4" strokeWidth={3} />}
           {changed ? "Take it back" : "Add drone delivery"}
@@ -69,7 +69,7 @@ function Panel({ version, changed }: { version: Version; changed: boolean }) {
           disabled={running}
           aria-label={`Run ${title}`}
           onClick={() => void run(programOf(version, changed), version === "messy" ? "yours" : "solution")}
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-on-dark-muted px-3.5 text-sm font-semibold text-white press hover:border-white hover:bg-white hover:text-primary disabled:opacity-60"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-on-dark-muted px-3.5 text-sm font-semibold text-white press hover:border-white hover:bg-white hover:text-ink disabled:opacity-60"
         >
           {running ? <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" /> : <Play aria-hidden className="size-3.5 fill-current" />} Run
         </button>

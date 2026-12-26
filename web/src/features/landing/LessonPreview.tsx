@@ -1,3 +1,5 @@
+import { ThemedImage } from "@/components/ThemedImage";
+import darkPicture from "./lesson-dark.webp";
 import picture from "./lesson.webp";
 
 const steps = [
@@ -24,8 +26,9 @@ export function LessonPreview() {
             ))}
           </ol>
           {/* On phones, only the explanation half is large enough to read. */}
-          <img
+          <ThemedImage
             src={picture}
+            dark={darkPicture}
             width={2560}
             height={1600}
             loading="lazy"

@@ -107,7 +107,7 @@ erDiagram
 | PATTERN | [`patterns.ts`](../../web/src/features/lesson/patterns.ts) |
 | EXAMPLE | `content/patterns/<id>/lesson.mdx` and `expected-output.txt`. Titles are in [`examples.json`](../../content/examples.json) |
 | CODE_FILE | `content/patterns/<id>/starter/` and `solution/` |
-| DIAGRAM | `content/patterns/<slug>/diagram.json` and `diagram.svg` |
+| DIAGRAM | `content/patterns/<slug>/diagram.json`, `diagram.svg` and `diagram-dark.svg` |
 | QUESTION, CHOICE | [`questions.json`](../../content/practice/questions.json), and `content/practice/<id>/Shown.java` |
 
 `npm run check:lessons` checks these rules, and compiles and runs the code, before anything is merged.
@@ -209,7 +209,7 @@ The home page counts all three examples of a pattern, from the browser's own dat
 flowchart LR
     mdx[/"lesson.mdx"/] -->|"MDX"| component["React component"]
     java[/"*.java, expected-output.txt"/] -->|"as text"| strings["Text in the script"]
-    json[/"diagram.json"/] -->|"npm run draw:diagrams"| svg[/"diagram.svg"/]
+    json[/"diagram.json"/] -->|"npm run draw:diagrams"| svg[/"diagram.svg, diagram-dark.svg"/]
     component --> bundle["lesson-strategy-….js<br/>one download per pattern"]
     strings --> bundle
     svg --> asset["Picture"]

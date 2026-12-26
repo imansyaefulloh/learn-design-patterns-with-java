@@ -5,7 +5,7 @@ import type { PatternProgress } from "@/features/progress/patternProgress";
 import { PatternGlyph } from "./PatternGlyph";
 
 const glyphColor: Record<Category, string> = { creational: "text-creational", structural: "text-structural", behavioral: "text-behavioral" };
-const hover: Record<Category, string> = { creational: "hover:bg-creational", structural: "hover:bg-structural", behavioral: "hover:bg-behavioral" };
+const hover: Record<Category, string> = { creational: "hover:bg-creational-fill", structural: "hover:bg-structural-fill", behavioral: "hover:bg-behavioral-fill" };
 
 /** A tile on the wall of patterns. On phones, it's a row. */
 export function PatternCard({ pattern, progress }: { pattern: Pattern; progress: PatternProgress }) {

@@ -41,7 +41,7 @@ export function AddFile({ files, onAdd }: { files: SourceFile[]; onAdd: (name: s
         placeholder="Order.java"
         className="w-40 rounded border border-[#5f7898] bg-editor-deep px-2 py-1 font-mono text-xs text-white placeholder:text-[#8b9db5]"
       />
-      <button type="submit" className="rounded bg-amber px-2 py-1 text-xs font-semibold text-primary">
+      <button type="submit" className="rounded bg-amber px-2 py-1 text-xs font-semibold text-ink">
         Add
       </button>
       <button type="button" onClick={close} className="px-1 text-xs text-on-dark-muted underline">

@@ -3,6 +3,7 @@ import { isValidElement, useMemo, useRef, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { JavaCode } from "@/components/JavaCode";
 import { PatternGlyph } from "@/components/PatternGlyph";
+import { ThemedImage } from "@/components/ThemedImage";
 import { ExampleNav } from "./ExampleNav";
 import { Hint, Hints } from "./Hints";
 import type { Lesson } from "./lessons";
@@ -43,7 +44,7 @@ export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
   const pane = useRef<HTMLElement>(null);
   const Diagram = ({ alt }: { alt: string }) => (
     <div className="my-5 overflow-hidden rounded-lg border">
-      <img src={lesson.diagramUrl} alt={alt} className="mx-auto w-full max-w-xl p-4" />
+      <ThemedImage src={lesson.diagramUrl} dark={lesson.darkDiagramUrl} alt={alt} className="mx-auto w-full max-w-xl p-4" />
       {/* In a new tab, so the lesson stays exactly as it is. */}
       <a
         href="/diagrams"

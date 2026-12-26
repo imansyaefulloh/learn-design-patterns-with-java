@@ -279,6 +279,7 @@ classDiagram
         version: number
         Explanation: MDXContent
         diagramUrl: string, optional
+        darkDiagramUrl: string, optional
         expectedOutput: string
         starter: SourceFile[]
         solution: SourceFile[]

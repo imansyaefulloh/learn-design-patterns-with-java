@@ -9,7 +9,8 @@ type ProgressByPattern = ReadonlyMap<string, PatternProgress>;
 
 const NONE: PatternProgress = { done: 0, started: 0, total: 0 };
 
-const fill: Record<Category, string> = { creational: "bg-creational", structural: "bg-structural", behavioral: "bg-behavioral" };
+const bar: Record<Category, string> = { creational: "bg-creational", structural: "bg-structural", behavioral: "bg-behavioral" };
+const fill: Record<Category, string> = { creational: "bg-creational-fill", structural: "bg-structural-fill", behavioral: "bg-behavioral-fill" };
 // With these widths, every group fills its last row: 5 + 3, 7 + 1 and 10 + 2 tiles.
 const width: Record<Category, string> = { creational: "lg:col-span-3", structural: "", behavioral: "sm:col-span-2" };
 // Large drawings for the tiles that are wider than one.
@@ -85,7 +86,7 @@ function Progress({ progress }: { progress: ProgressByPattern }) {
           return (
             <span key={slug} className="flex h-2 flex-1 overflow-hidden rounded-sm bg-border">
               {Array.from({ length: done + started }, (_, index) => (
-                <span key={index} style={{ width: `${100 / total}%` }} className={`${fill[category]} ${index < done ? "" : "opacity-40"}`} />
+                <span key={index} style={{ width: `${100 / total}%` }} className={`${bar[category]} ${index < done ? "" : "opacity-40"}`} />
               ))}
             </span>
           );
