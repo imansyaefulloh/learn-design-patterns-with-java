@@ -1,54 +1,69 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { REPOSITORY_URL } from "@/lib/links";
-import { HeroDemo } from "./HeroDemo";
 import type { NextLesson } from "@/features/progress/nextLesson";
+import { SideBySide } from "./SideBySide";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
-  "inline-flex min-h-12 items-center gap-2 rounded-md bg-amber px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-white";
+  "fixes inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
+const link = "underline-offset-4 hover:text-white hover:underline";
+// The same columns as the code below.
+const halves = "lg:grid lg:grid-cols-2 lg:gap-x-16";
 
+/** Split in two: the messy half is warm, the fixed half is cool, and takes over when the Hero scrolls away. */
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
-    <div className="bg-editor-deep text-on-dark dark-area">
+    <div className="hero relative isolate overflow-x-clip bg-half-messy text-on-dark dark-area">
+      <div aria-hidden className="hero-fixed absolute inset-0 -z-10 bg-half-fixed max-lg:hidden" />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-        <span className="flex items-center gap-2.5 font-semibold text-white">
-          <Logo /> <span className="hidden sm:inline">Learn Design Patterns with Java</span>
+        <span className="flex items-center gap-3 text-lg font-semibold text-white [word-spacing:0.08em]">
+          <Logo className="size-8" />
+          <span className="hidden sm:inline">Learn Design Patterns <span className="font-normal text-on-dark-muted">with Java</span></span>
         </span>
-        <nav aria-label="Main" className="flex gap-4 text-sm font-medium sm:gap-6">
-          <a href="#patterns" className="underline-offset-4 hover:underline">Patterns</a>
-          <Link to="/practice" className="underline-offset-4 hover:underline">Practice</Link>
-          <a href="#questions" className="underline-offset-4 hover:underline">Questions</a>
+        <nav aria-label="Main" className="ml-auto flex gap-4 text-sm font-medium sm:gap-6">
+          <a href="#patterns" className={link}>Patterns</a>
+          <Link to="/practice" className={link}>Practice</Link>
+          <a href="#questions" className={`${link} max-[22.5rem]:hidden`}>Questions</a>
           {/* Small phones have no room for it. The footer has the same link. */}
-          <a href={REPOSITORY_URL} className="underline-offset-4 hover:underline max-sm:hidden">GitHub</a>
+          <a href={REPOSITORY_URL} className={`${link} max-sm:hidden`}>GitHub</a>
         </nav>
+        <ThemeSwitch className="-mr-2" />
       </header>
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 lg:grid-cols-[5fr_6fr] lg:pt-12 lg:pb-20">
-        <div>
-          <h1 className="text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance text-white sm:text-6xl">
-            Learn design patterns by fixing messy Java
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-on-dark-muted">
-            Every lesson starts with code that works but is painful to change. Improve it, run it, and see what the
-            pattern does for you.
+      <div className="mx-auto max-w-6xl px-6 pt-6 lg:pb-16">
+        <h1 className={`${halves} text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-white`}>
+          <span className="arrive block">From <span className="lg:block"><Messy>messy Java</Messy></span></span>{" "}
+          <span className="arrive block">to design <span className="lg:block">patterns</span></span>
+        </h1>
+        <div className={`${halves} mt-8 items-center`}>
+          <p className="max-w-lg text-lg leading-snug text-on-dark-muted">
+            The code below works fine, until something has to change. Learn all 22 patterns by fixing code like it.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-lg:mt-6">
             {next ? (
               <Link to={`/patterns/${next.id}`} className={primary}>
-                {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="size-4" />
+                {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
               </Link>
             ) : (
               <a href="#patterns" className={primary}>Look back at the patterns</a>
             )}
-            {next && <a href="#patterns" className="font-medium underline underline-offset-4 hover:text-white">See all 22</a>}
+            <p className="text-sm text-on-dark-muted">{next ? "Free, with no account." : "You've finished all of them. Well done!"}</p>
           </div>
-          <p className="mt-6 text-sm text-on-dark-muted">
-            {next ? "Free, with no account. You only need to know classes and interfaces." : "You've finished all of them. Well done!"}
-          </p>
         </div>
-        <HeroDemo />
+        <div className="mt-8"><SideBySide /></div>
       </div>
     </div>
+  );
+}
+
+/** Letters that lost their place. Pointing at them, or at the button that fixes things, puts them back. */
+function Messy({ children }: { children: string }) {
+  return (
+    <span className="squiggle messy whitespace-nowrap max-lg:mb-[0.14em]">
+      <span className="sr-only">{children}</span>
+      <span aria-hidden>{[...children].map((letter, index) => (letter === " " ? " " : <span key={index} className="letter">{letter}</span>))}</span>
+    </span>
   );
 }

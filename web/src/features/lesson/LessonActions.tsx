@@ -13,7 +13,7 @@ type Props = {
 export function LessonActions({ running, done, onRun, onReset, onToggleDone }: Props) {
   return (
     <div className="flex items-center gap-2 border-b border-editor-line bg-editor-deep px-4 py-2.5 text-on-dark dark-area">
-      <Button disabled={running} onClick={onRun} className="bg-amber font-semibold text-primary hover:bg-white disabled:opacity-60">
+      <Button disabled={running} onClick={onRun} className="bg-amber font-semibold text-ink hover:bg-white disabled:opacity-60">
         <Play aria-hidden className="fill-current" />
         {running ? "Running…" : "Run"}
       </Button>
@@ -33,7 +33,7 @@ export function LessonActions({ running, done, onRun, onReset, onToggleDone }: P
         variant="outline"
         aria-pressed={done}
         onClick={onToggleDone}
-        className="ml-auto border-input/60 bg-transparent text-on-dark shadow-none hover:bg-editor hover:text-white aria-pressed:border-code-string aria-pressed:text-code-string"
+        className="ml-auto border-input/60 bg-transparent text-on-dark shadow-none hover:bg-editor dark:bg-transparent dark:hover:bg-editor hover:text-white aria-pressed:border-code-string aria-pressed:text-code-string"
       >
         {done && <Check aria-hidden strokeWidth={3} />}
         {done ? "Done" : "Mark as done"}

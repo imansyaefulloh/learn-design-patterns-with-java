@@ -2,7 +2,18 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* public/theme.js and lib/theme.ts set the attribute. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: light;
+  /* On amber and white, whatever the theme. */
+  --ink: #13233a;
+  --edit: #ff9a7d;
+  --way-express: #4fd1b5;
+  /* The two halves of the Hero. */
+  --half-messy: #2b1a1c;
+  --half-fixed: #0b2430;
   --background: #f4f7fa;
   --foreground: #13233a;
   --card: #ffffff;
@@ -25,6 +36,13 @@
   --creational: #0b6e69;
   --structural: #4a3fb5;
   --behavioral: #a2470b;
+  --creational-on-dark: #4fc4bb;
+  --structural-on-dark: #a9a0ff;
+  --behavioral-on-dark: #f59a5b;
+  /* Behind white text, so they stay dark in both themes. */
+  --creational-fill: #0b6e69;
+  --structural-fill: #4a3fb5;
+  --behavioral-fill: #a2470b;
   --editor: #13233a;
   --editor-deep: #0d1a2c;
   --editor-line: #2b4263;
@@ -32,12 +50,100 @@
   --on-dark: #e3ebf5;
   --on-dark-muted: #b4c3d6;
   --amber: #ffb454;
+  --logo-part: #f0912b;
   --danger-on-dark: #ffb4ab;
   --notice: #fff3dc;
+  --code-active: #1b2f4c;
+  --code-select: #33507a;
+  --code-gutter: #8b9db5;
+  --code-cursor: #ffb454;
+  --code-keyword: #ffb454;
   --code-type: #8fd0ff;
   --code-string: #a5dba0;
   --code-number: #f2a6c0;
   --code-comment: #9aabc2;
+}
+
+/* The editor and other dark areas look the same in both themes. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1523;
+  --foreground: #dfe7f1;
+  --card: #101d30;
+  --card-foreground: #dfe7f1;
+  --popover: #101d30;
+  --popover-foreground: #dfe7f1;
+  --primary: #dfe7f1;
+  --primary-foreground: #13233a;
+  --secondary: #1b2c45;
+  --secondary-foreground: #dfe7f1;
+  --muted: #1b2c45;
+  --muted-foreground: #a6b6cb;
+  --accent: #1b2c45;
+  --accent-foreground: #dfe7f1;
+  --border: #263a56;
+  --input: #48607f;
+  --ring: #7ab8ff;
+  --creational: var(--creational-on-dark);
+  --structural: var(--structural-on-dark);
+  --behavioral: var(--behavioral-on-dark);
+  --notice: #3b2d12;
+}
+
+/* Color schemes that visitors can choose for code, based on the well-known ones. Some colors are
+   lighter than the originals, so all text is easy to read. codeScheme.test.ts measures that. */
+[data-code="gruvbox"] :is(.code-area, .lesson-text pre) {
+  --editor: #282828;
+  --editor-deep: #1d2021;
+  --editor-line: #504945;
+  --editor-mark: #3c3836;
+  --on-dark: #ebdbb2;
+  --on-dark-muted: #c5b69a;
+  --code-active: #32302f;
+  --code-select: #5a524c;
+  --code-gutter: #a89984;
+  --code-cursor: #fe8019;
+  --code-keyword: #ff7a66;
+  --code-type: #fabd2f;
+  --code-string: #b8bb26;
+  --code-number: #e09bb0;
+  --code-comment: #b3a48e;
+}
+
+[data-code="monokai"] :is(.code-area, .lesson-text pre) {
+  --editor: #272822;
+  --editor-deep: #1e1f1c;
+  --editor-line: #4b4a40;
+  --editor-mark: #3e3d32;
+  --on-dark: #f8f8f2;
+  --on-dark-muted: #c5c3b0;
+  --code-active: #32332b;
+  --code-select: #55543f;
+  --code-gutter: #a19e8a;
+  --code-cursor: #f8f8f0;
+  --code-keyword: #ff85ab;
+  --code-type: #66d9ef;
+  --code-string: #e6db74;
+  --code-number: #c5a3ff;
+  --code-comment: #b0ab90;
+}
+
+[data-code="dracula"] :is(.code-area, .lesson-text pre) {
+  --editor: #282a36;
+  --editor-deep: #1e1f29;
+  --editor-line: #44475a;
+  --editor-mark: #3a3d4f;
+  --on-dark: #f8f8f2;
+  --on-dark-muted: #c3c7dc;
+  --code-active: #313443;
+  --code-select: #4f5370;
+  --code-gutter: #9ba3c7;
+  --code-cursor: #ff79c6;
+  --code-keyword: #ff82ca;
+  --code-type: #8be9fd;
+  --code-string: #f1fa8c;
+  --code-number: #cfb0fb;
+  --code-comment: #a9b4da;
 }
 
 @theme inline {
@@ -64,6 +170,16 @@
   --color-creational: var(--creational);
   --color-structural: var(--structural);
   --color-behavioral: var(--behavioral);
+  --color-creational-on-dark: var(--creational-on-dark);
+  --color-structural-on-dark: var(--structural-on-dark);
+  --color-behavioral-on-dark: var(--behavioral-on-dark);
+  --color-creational-fill: var(--creational-fill);
+  --color-structural-fill: var(--structural-fill);
+  --color-behavioral-fill: var(--behavioral-fill);
+  --color-ink: var(--ink);
+  --color-half-messy: var(--half-messy);
+  --color-half-fixed: var(--half-fixed);
+  --color-way-express: var(--way-express);
   --color-editor: var(--editor);
   --color-editor-deep: var(--editor-deep);
   --color-editor-line: var(--editor-line);
@@ -71,8 +187,10 @@
   --color-on-dark: var(--on-dark);
   --color-on-dark-muted: var(--on-dark-muted);
   --color-amber: var(--amber);
+  --color-logo-part: var(--logo-part);
   --color-danger-on-dark: var(--danger-on-dark);
   --color-notice: var(--notice);
+  --color-code-keyword: var(--code-keyword);
   --color-code-type: var(--code-type);
   --color-code-string: var(--code-string);
   --color-code-number: var(--code-number);
@@ -94,12 +212,154 @@
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 
+/* The home page's drawing of a pattern, on its way to the lesson. */
+::view-transition-group(shared-drawing) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+
+/* Changes within the home page. animateChange sets the attribute. */
+[data-change="sort"] .sorted { view-transition-name: var(--name); }
+[data-change="deal"] .dealt { view-transition-name: dealt; }
+[data-change="sort"]::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.1, 0.85, 0.2, 1); }
+[data-change="sort"]::view-transition-old(*):only-child { animation-duration: 0.15s; }
+[data-change="deal"]::view-transition-old(dealt) { animation: deal-away 0.45s ease-in both; }
+[data-change="deal"]::view-transition-new(dealt) { animation: deal-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+[data-change="deal"]::view-transition-group(dealt) { animation-duration: 0.45s; }
+@keyframes deal-away { to { translate: -70% 8%; rotate: -14deg; opacity: 0; } }
+@keyframes deal-up { from { translate: 0 1.5rem; scale: 0.94; } }
+
 @layer components {
+  /* Buttons give way a little when pressed, and their arrows point the way. */
+  .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
+  .logo-part { fill: var(--logo-part); }
+  /* A diff that marks what's new, and lets the rest step back. */
+  .hero-line { position: absolute; inset: 0 0 auto; height: 1.375rem; translate: 0 calc(var(--at) * 1.375rem); }
+  .hero-line[data-added] { background: --alpha(var(--added) / 16%); box-shadow: inset 3px 0 0 var(--added); }
+  .hero-line[data-added]::before { content: "+" / ""; position: absolute; left: 0.625rem; color: var(--added); }
+  [data-result] .hero-line:not([data-added]) { opacity: 0.7; }
+  /* The wavy line that editors draw under a problem. */
+  .squiggle { position: relative; display: inline-block; }
+  .letter { display: inline-block; rotate: var(--turn, 0deg); translate: 0 var(--slip, 0); }
+  .letter:nth-of-type(1) { --turn: -7deg; --slip: 0.02em; }
+  .letter:nth-of-type(2) { --turn: 9deg; --slip: -0.05em; }
+  .letter:nth-of-type(3) { --turn: -12deg; --slip: 0.05em; }
+  .letter:nth-of-type(4) { --turn: 6deg; --slip: 0.01em; }
+  .letter:nth-of-type(5) { --turn: 14deg; --slip: -0.02em; }
+  .letter:nth-of-type(6) { --turn: -8deg; --slip: 0.04em; }
+  .letter:nth-of-type(7) { --turn: 7deg; --slip: -0.05em; }
+  .letter:nth-of-type(8) { --turn: -10deg; --slip: 0.03em; }
+  .letter:nth-of-type(9) { --turn: 11deg; --slip: 0; }
+  .messy:hover .letter, .hero:has(.fixes:is(:hover, :focus-visible)) .letter { rotate: 0deg; translate: 0; }
+  .messy:hover::after, .hero:has(.fixes:is(:hover, :focus-visible)) .messy::after { clip-path: inset(0 0 0 100%); }
+  .hero-fixed { clip-path: inset(0 0 0 50%); }
+  .squiggle::after {
+    content: ""; position: absolute; inset: auto 0 -0.14em; height: 0.16em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M-6 6Q0 -2 6 6T18 6T30 6' fill='none' stroke='%23f0912b' stroke-width='3'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
+  }
+  .slide-left { translate: -4rem; }
+  .slide-right { translate: -34rem; }
+  .tile-arrow { opacity: 0; }
+  .group:is(:hover, :focus-visible) > .tile-arrow { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The part is swapped for another shape, which is what patterns are for. */
+    .logo-part { transform-origin: 22px 10px; transition: rx 0.3s cubic-bezier(0.3, 1.6, 0.6, 1), rotate 0.3s ease-out; }
+    :is(a, span):hover > .logo .logo-part { rx: 2px; rotate: 90deg; }
+    .press:active:not(:disabled) { scale: 0.97; }
+    .arrow { transition: translate 0.2s ease-out; }
+    .press:hover .arrow { translate: 4px; }
+    .tile-arrow { translate: -8px 8px; transition: translate 0.2s ease-out, opacity 0.2s; }
+    .group:is(:hover, :focus-visible) > .tile-arrow { translate: 0; }
+
+    .arrive { animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .arrive + .arrive { animation-delay: 0.08s; }
+    .arrive + .arrive + .arrive { animation-delay: 0.16s; }
+    @keyframes arrive { from { opacity: 0; translate: 0 20px; } }
+    .squiggle::after { animation: draw 0.7s 0.9s ease-in-out backwards; transition: clip-path 0.4s ease-in-out; clip-path: inset(0); }
+    .letter { transition: rotate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1), translate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1); animation: slip 0.5s 0.6s cubic-bezier(0.3, 1.8, 0.6, 1) backwards; }
+    @keyframes slip { from { rotate: 0deg; translate: 0; } }
+    @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+    /* Answers unfold where the browser can animate to their natural height. */
+    .unfold { interpolate-size: allow-keywords; }
+    .unfold::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.25s ease-out, opacity 0.25s, content-visibility 0.25s allow-discrete; }
+    .unfold[open]::details-content { height: auto; opacity: 1; }
+
+    /* Driven by scrolling itself, without scripts. Elsewhere, everything is simply visible. */
+    @supports (animation-timeline: view()) {
+      .reveal { animation: reveal ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 11rem; }
+      @keyframes reveal { from { opacity: 0; translate: 0 36px; } }
+      .grow-in { animation: grow-in ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 24rem; }
+      @keyframes grow-in { from { opacity: 0; scale: 0.9; } }
+      /* On its way out, the fixed half covers the messy one. */
+      .hero { view-timeline: --hero; }
+      .hero-fixed { animation: take-over linear both; animation-timeline: --hero; animation-range: exit 0% exit 85%; }
+      @keyframes take-over { from { clip-path: inset(0 0 0 50%); } to { clip-path: inset(0); } }
+      .slide-left { animation: slide-left linear both; animation-timeline: view(); }
+      .slide-right { animation: slide-right linear both; animation-timeline: view(); }
+      @keyframes slide-left { from { translate: -4rem; } to { translate: -34rem; } }
+      @keyframes slide-right { from { translate: -34rem; } to { translate: -4rem; } }
+      .drift { animation: drift linear both; animation-timeline: view(); }
+      @keyframes drift { from { translate: 60px; } to { translate: -30px; } }
+    }
+  }
+  /* Drawings of patterns act out what they do: when pointed at, or while scrolling on a touch screen. */
+  .act-pop { --act: act-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); transform-box: fill-box; transform-origin: center; }
+  .act-draw { --act: act-draw 0.5s ease-out; }
+  .act-from { --act: act-from 0.5s cubic-bezier(0.3, 1.3, 0.6, 1); }
+  .act-tour { --act: act-tour 1.1s cubic-bezier(0.5, 0, 0.2, 1); }
+  .act-turn { --act: act-turn 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+  .act-pop, .act-draw, .act-from, .act-tour, .act-turn { --d: 0s; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes act-pop { from { scale: 0; } }
+    @keyframes act-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+    @keyframes act-from { from { translate: var(--from); opacity: 0; } }
+    @keyframes act-tour { 0%, 18% { translate: var(--first); } 42%, 60% { translate: var(--second); } }
+    @keyframes act-turn { from { rotate: 360deg; } }
+    :is(.group:is(:hover, :focus-visible), .plays) [class^="act-"] { animation: var(--act) var(--d) backwards; }
+    @media (hover: none) {
+      @supports (animation-timeline: view()) {
+        .tile { view-timeline: --tile; }
+        .tile .group [class^="act-"] { animation: var(--act) both; animation-timeline: --tile; animation-range: entry 100% cover 55%; }
+      }
+    }
+  }
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
+    .hero-line { transition: translate 0.45s cubic-bezier(0.3, 0.9, 0.2, 1), opacity 0.45s; }
+    .hero-line[data-added] { animation: added 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes added { from { opacity: 0; translate: -14px calc(var(--at) * 1.375rem); } }
+  }
+  /* The lesson story: lines of code that go to their new place, come, or leave. */
+  .story-layer { --wait: 0s; position: absolute; inset: 0; }
+  /* Coming from the diagram, the old code is shown for a moment before it changes. */
+  .story-layer[data-step="2"] { --wait: 0.6s; }
+  .story-layer:not([data-shown="true"]) { visibility: hidden; opacity: 0; }
+  .story-line { position: absolute; inset: 1rem 0 auto; height: 1.5rem; padding-inline: 1.25rem; white-space: pre; translate: 0 calc(var(--at) * 1.5rem); }
+  .story-line:not([data-shown="true"]) { opacity: 0; user-select: none; }
+  .story-line[data-marked="messy"] { background: --alpha(var(--amber) / 14%); box-shadow: inset 3px 0 0 var(--amber); }
+  .story-line[data-marked="fixed"] { background: --alpha(var(--way-express) / 14%); box-shadow: inset 3px 0 0 var(--way-express); }
+  .signal { stroke-dasharray: 0.25 2; stroke-dashoffset: 0.3; }
+  .rail::before, .rail::after { content: ""; position: absolute; inset: calc(39vh - 4.5rem) auto calc(39vh - 4.5rem) 0; width: 3px; border-radius: 3px; background: var(--border); }
+  .rail::after { background: var(--logo-part); transform-origin: top; }
+  @media (prefers-reduced-motion: no-preference) {
+    .story-layer { transition: opacity 0.35s, visibility 0.35s, translate 0.35s ease-out; }
+    .story-layer:not([data-shown="true"]) { translate: 0 10px; }
+    /* Old lines leave first, then the others close up, and new ones arrive last. */
+    .story-line { transition: translate 0.7s cubic-bezier(0.5, 0, 0.1, 1) calc(var(--wait) + 0.2s), opacity 0.4s calc(var(--wait) + 0.7s), background-color 0.3s calc(var(--wait) + 0.9s), box-shadow 0.3s calc(var(--wait) + 0.9s); }
+    .story-line:not([data-shown="true"]) { translate: -14px calc(var(--at) * 1.5rem); transition-duration: 0.35s; transition-delay: var(--wait); }
+    .signal { animation: signal 0.6s cubic-bezier(0.5, 0, 0.5, 1); }
+    @keyframes signal { from { stroke-dashoffset: 0.25; } to { stroke-dashoffset: -1.05; } }
+    .ping { animation: ping 0.6s ease-out backwards; }
+    .ping-late { animation-delay: 0.45s; }
+    @keyframes ping { from { box-shadow: 0 0 0 0 var(--amber); } to { box-shadow: 0 0 0 12px transparent; } }
+    .heard { animation: code-swap 0.35s 0.5s ease-out backwards; }
+    .story-layer[data-shown="true"] .printed { animation: code-swap 0.35s calc(0.7s + sibling-index() * 0.25s) ease-out backwards; }
+    @supports (animation-timeline: view()) {
+      /* Full where the middle of the window is, which is also what decides the current step. */
+      .rail::after { animation: fill linear both; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
+      @keyframes fill { from { scale: 1 0; } to { scale: 1; } }
+    }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }
@@ -115,6 +375,6 @@
   .lesson-text ol > li::marker { color: var(--foreground); font-weight: 700; }
   .lesson-text code { border-radius: 4px; background: var(--muted); padding: 0.1em 0.3em; font-family: var(--font-mono); font-size: 0.86em; }
   .lesson-text :not(pre) > code { overflow-wrap: anywhere; }
-  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: var(--radius); background: var(--editor); padding: 1rem 1.25rem; color: #e3ebf5; }
+  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: var(--radius); background: var(--editor); padding: 1rem 1.25rem; color: var(--on-dark); }
   .lesson-text pre code { background: none; padding: 0; }
 }

@@ -20,7 +20,7 @@ Build a public website that teaches all 22 design patterns through hands-on Java
 4. As a learner, I can view and run the solution whenever I want, without losing my own code.
 5. As a learner, I can reset a lesson, mark it as done, and find my work intact when I return in the same browser.
 6. As the owner, I can start the full stack locally with one Docker Compose command, with live reload.
-7. As the owner, I can merge to `main`, approve the release on GitHub, and have it deployed to my VPS.
+7. As the owner, I can merge to `main` and have it deployed to my VPS without another step.
 
 ### Assumptions
 
@@ -67,7 +67,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution or Compare tab, or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
 - Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and **Continue with** moves on to the next pattern once that one is done. The home page counts all three.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
-- The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
+- The header links to the practice page and the diagram guide, as on every page, and to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
 - **Compare** shows the learner's code and the solution side by side, both read-only, one file at a time and matched by name. It covers the explanation while it's open. On narrow screens, one version is below the other. Differing lines get a soft background, never red or green, because different isn't wrong. Indentation and empty lines don't count. Run still runs the learner's code.
@@ -77,7 +77,31 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - A mark moves along with its line, and disappears once that line is edited. The next run replaces all marks.
 - When the learner's code ran to the end, its output is compared with the solution's. The page says that it matches, or highlights the first line that differs. It never says "correct", because output can't show whether the pattern was used. If the untouched starter already matches, the page says so.
 - Reset asks for confirmation, then restores the starter code.
-- Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
+- Below 1024 px wide, a fixed bar switches between **Read** and **Code**. Code fills the screen with the editor, Run and output, and Read returns to where the learner stopped. Long coding sessions on a phone are still not a goal.
+
+### Dark mode
+
+- Every page is light at first, whatever the device's setting is. A switch at the top of every page changes it to dark and back.
+- The choice is saved in the browser as `ldp:theme`, and only while it's dark.
+- The editor and other dark areas look the same in both. Diagrams and the picture of a lesson have a dark version.
+
+### Color schemes for code
+
+- A list above the editor changes the colors of code: Midnight (the site's own), Gruvbox, Monokai or Dracula. It covers the editor, the output and all code in lessons, the practice page and the diagram guide. The home page keeps its own colors.
+- It doesn't depend on light or dark mode. A choice is saved as `ldp:code-scheme`, unless it's Midnight.
+- Some colors are lighter than in the original schemes, because all text needs a contrast of at least 4.5 to 1.
+
+### Home page (`/`)
+
+- The top is split in two: a warm half with a small messy program, and a cool half with the same program using Strategy. The headline runs across both. Below 1024 px, the halves are stacked.
+- The code is shown as a diff of one request, adding drone delivery. Only new lines are marked, with a color and a plus sign, and the rest steps back: three edits all over the messy side, one new class on the other. No lines connect the two sides.
+- The change is made once the code comes into view, one edit after the other on the messy side, and at once on the other. With reduced motion, it's already made. One quiet button undoes it and makes it again. The way to the next lesson is the only main button. Nothing on the home page runs code. The lessons do.
+- When the top scrolls away, the fixed half covers the messy one.
+- A story shows what a lesson is like, with the shortened code of the Observer lesson. On wide screens, the code stays in place and turns from messy to fixed while the four steps scroll by. Below 1024 px, four buttons do the same. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
+- All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows. For visitors who don't know any names yet, six buttons with everyday problems leave the one or two patterns that help, and say when to use which.
+- Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.
+- Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. Nothing keeps moving by itself, and none of it runs when the system asks for reduced motion.
+- Three questions from the practice page can be answered in a small deck of cards, with shorter code. Like the practice page, it never calls an answer wrong.
 
 ### Practice page (`/practice/:number`)
 
@@ -86,7 +110,8 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - There are 25 questions, one per pattern plus three where no pattern is needed. One is shown at a time.
 - A question shows a short piece of Java code, what is about to change, and four choices in alphabetical order.
 - The answer explains all four choices and links to the lesson. A second choice that can be defended is marked "Also reasonable". The page never calls a choice wrong.
-- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place.
+- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place, and a bar shows which questions were answered, but not how.
+- After the last question, the page lists the lessons of patterns the learner didn't recognize, and leads to the first question that is still open.
 - Scenarios are new, not taken from the lessons. `npm run check:lessons` compiles the code and checks that every pattern is covered.
 
 ### Diagram guide (`/diagrams`)
@@ -109,7 +134,7 @@ Every lesson has the same five sections: **Problem**, **Pattern idea** (with an 
 
 ### Saved progress
 
-Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time.
+Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time. The only other keys are `ldp:theme`, for a chosen dark mode, and `ldp:code-scheme`, for chosen colors of code.
 
 - Edits save within 1 second of the last keystroke.
 - If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
@@ -256,10 +281,11 @@ Work happens on feature branches, which are merged into `dev`. The owner checks 
 ### CD: after CI passes on `main`
 
 1. Build the nginx (with the site), api, runner and sandbox images, and push them to GitHub Container Registry tagged with the commit SHA.
-2. Wait for the owner's approval in the GitHub `production` environment.
-3. Connect to the VPS over SSH and run the deploy script with that SHA.
-4. The script checks out that commit, pulls the images, restarts the stack and waits for `/api/health`.
-5. If the health check fails, the script restores the previous version and the workflow is marked as failed.
+2. Connect to the VPS over SSH and run the deploy script with that SHA.
+3. The script checks out that commit, pulls the images, restarts the stack and waits for `/api/health`.
+4. If the health check fails, the script restores the previous version and the workflow is marked as failed.
+
+Merging into `main` is the approval. Only the owner has write access, so only the owner can merge, including pull requests from other people. Before anyone else gets write access, require the owner's review on `main` or turn on approval for the `production` environment.
 
 To roll back by hand, run the deploy workflow with an earlier SHA. Only one deployment runs at a time.
 
@@ -332,7 +358,7 @@ content/practice/           Questions of the practice page, and their code
 content/guide/              Pictures of the diagram guide
 content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
-  diagram.svg               Original diagram
+  diagram.svg               Original diagram, and diagram-dark.svg for dark mode
   starter/*.java            Messy code
   solution/*.java           Refactored code
   expected-output.txt       Output of the solution
@@ -345,7 +371,7 @@ deploy/
   deploy.sh                 Deploy with health check and rollback
 .github/workflows/
   ci.yml                    Checks for pull requests and main
-  deploy.yml                Build images, approve, deploy
+  deploy.yml                Build images, deploy
 docs/                       Spec, intent and deployment guide
 compose.yaml                Shared services
 compose.dev.yaml            Development additions
@@ -449,7 +475,7 @@ export function OutputPane({ state }: { state: RunState }) {
 - [ ] Everything works by keyboard, including leaving the code editor.
 - [ ] On a clean machine with Docker, the development commands start the full stack, and a frontend edit appears without a restart.
 - [ ] A pull request with a failing test can't be merged.
-- [ ] An approved release reaches the VPS with no manual steps there, and a deliberately broken release rolls back by itself.
+- [ ] A merge into `main` reaches the VPS with no manual steps there, and a deliberately broken release rolls back by itself.
 - [ ] On a VPS with Docker and gVisor installed, following the deployment guide brings the site up over HTTPS.
 
 ### Six months after launch
@@ -478,7 +504,7 @@ export function OutputPane({ state }: { state: RunState }) {
 | gVisor doesn't work on the VPS or makes Java too slow | Test this first, before building anything on top of it |
 | Writing 22 original lessons stalls the project | Finish one lesson end to end, settle the format, then write in batches |
 | Traffic spikes slow the VPS's other apps | Two concurrent runs, a short queue, CPU and memory caps |
-| A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main`, owner approval, pinned actions |
+| A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main` that only the owner can merge into, deployment secrets limited to `main`, pinned actions |
 
 ## Settled Questions
 

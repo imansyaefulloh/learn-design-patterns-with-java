@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Group, Panel, Separator, type Layout } from "react-resizable-panels";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { NarrowLayout } from "./NarrowLayout";
 
 type Props = {
+  title: string;
   explanation: ReactNode;
   code: ReactNode;
   actions: ReactNode;
@@ -14,18 +16,11 @@ type Props = {
 /** The sizes a learner has chosen, kept while they move between lessons. */
 const sizes: { columns?: Layout; rows?: Layout } = {};
 
-/** Side by side and resizable on wide screens, stacked on narrow ones. */
-export function LessonLayout({ explanation, code, actions, output, wideCode }: Props) {
+/** Side by side and resizable on wide screens, one at a time on narrow ones. */
+export function LessonLayout({ title, explanation, code, actions, output, wideCode }: Props) {
   const wide = useMediaQuery("(min-width: 1024px)");
   if (!wide) {
-    return (
-      <div>
-        {explanation}
-        <div className="h-[28rem]">{code}</div>
-        {actions}
-        <div className="h-72">{output}</div>
-      </div>
-    );
+    return <NarrowLayout title={title} explanation={explanation} code={code} actions={actions} output={output} />;
   }
   return (
     <Group
@@ -41,9 +36,9 @@ export function LessonLayout({ explanation, code, actions, output, wideCode }: P
           {explanation}
         </div>
       </Panel>
-      <Separator aria-label="Resize explanation" disabled={wideCode} className="w-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
+      <Separator aria-label="Resize explanation" disabled={wideCode} className="code-area w-1.5 bg-editor-line transition-colors hover:bg-amber focus-visible:bg-ring" />
       <Panel id="workspace" minSize="35%">
-        <div className={wideCode ? "absolute inset-0 z-20" : "h-full"}>
+        <div className={wideCode ? "code-area absolute inset-0 z-20" : "code-area h-full"}>
           <Group
             orientation="vertical"
             defaultLayout={sizes.rows}

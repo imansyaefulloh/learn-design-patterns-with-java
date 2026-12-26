@@ -20,7 +20,7 @@ describe("App", () => {
   it("shows a helpful page for an unknown address", async () => {
     open("/nope");
     expect(await screen.findByRole("heading", { name: /page not found/i })).toBeVisible();
-    expect(screen.getByRole("link", { name: /all patterns/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "See all patterns" })).toHaveAttribute("href", "/");
   });
 
   it.each(["/patterns/strategy/4", "/patterns/strategy/1", "/patterns/strategy/starter"])("shows the same help for %s", async (path) => {

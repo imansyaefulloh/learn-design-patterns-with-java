@@ -7,6 +7,8 @@
 | Data | Where | Written by | Kept |
 |---|---|---|---|
 | A learner's code and done marks | The learner's browser (`localStorage`) | The React app | Until the learner clears the browser's data |
+| A chosen light or dark mode | The same browser, as `ldp:theme` | The React app | Until the choice matches the device again |
+| Chosen colors of code | The same browser, as `ldp:code-scheme` | The React app | Until the site's own colors are chosen again |
 | Totals of finished lessons | One file on the `lesson-counts` Docker volume | api | Until the volume is deleted |
 | Lessons and practice questions | Files in [`content/`](../../content), built into the site | Authors, through pull requests | As long as the release |
 
@@ -107,7 +109,7 @@ erDiagram
 | PATTERN | [`patterns.ts`](../../web/src/features/lesson/patterns.ts) |
 | EXAMPLE | `content/patterns/<id>/lesson.mdx` and `expected-output.txt`. Titles are in [`examples.json`](../../content/examples.json) |
 | CODE_FILE | `content/patterns/<id>/starter/` and `solution/` |
-| DIAGRAM | `content/patterns/<slug>/diagram.json` and `diagram.svg` |
+| DIAGRAM | `content/patterns/<slug>/diagram.json`, `diagram.svg` and `diagram-dark.svg` |
 | QUESTION, CHOICE | [`questions.json`](../../content/practice/questions.json), and `content/practice/<id>/Shown.java` |
 
 `npm run check:lessons` checks these rules, and compiles and runs the code, before anything is merged.
@@ -209,7 +211,7 @@ The home page counts all three examples of a pattern, from the browser's own dat
 flowchart LR
     mdx[/"lesson.mdx"/] -->|"MDX"| component["React component"]
     java[/"*.java, expected-output.txt"/] -->|"as text"| strings["Text in the script"]
-    json[/"diagram.json"/] -->|"npm run draw:diagrams"| svg[/"diagram.svg"/]
+    json[/"diagram.json"/] -->|"npm run draw:diagrams"| svg[/"diagram.svg, diagram-dark.svg"/]
     component --> bundle["lesson-strategy-….js<br/>one download per pattern"]
     strings --> bundle
     svg --> asset["Picture"]

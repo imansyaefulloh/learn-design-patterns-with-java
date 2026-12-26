@@ -1,22 +1,30 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { JavaCode } from "@/components/JavaCode";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
+import { ThemedImage } from "@/components/ThemedImage";
+import classDark from "../../../content/guide/class-dark.svg?url";
 import classUrl from "../../../content/guide/class.svg?url";
+import extendsDark from "../../../content/guide/extends-dark.svg?url";
 import extendsUrl from "../../../content/guide/extends.svg?url";
+import implementsDark from "../../../content/guide/implements-dark.svg?url";
 import implementsUrl from "../../../content/guide/implements.svg?url";
+import kindsDark from "../../../content/guide/kinds-dark.svg?url";
 import kindsUrl from "../../../content/guide/kinds.svg?url";
+import usesDark from "../../../content/guide/uses-dark.svg?url";
 import usesUrl from "../../../content/guide/uses.svg?url";
+import wholeDark from "../../../content/patterns/factory-method/diagram-dark.svg?url";
 import wholeUrl from "../../../content/patterns/factory-method/diagram.svg?url";
 
-const symbols: { name: string; url: string; alt: string; text: ReactNode; code: string }[] = [
+const symbols: { name: string; url: string; dark: string; alt: string; text: ReactNode; code: string }[] = [
   {
     name: "A class",
     url: classUrl,
-    alt: "A white box. The name Parcel is at the top. Below a line: weight: int, and price().",
+    dark: classDark,
+    alt: "A plain box. The name Parcel is at the top. Below a line: weight: int, and price().",
     text: (
       <>
-        A white box is a class, with its name at the top. Below the line are its most important fields and methods.
+        A plain box is a class, with its name at the top. Below the line are its most important fields and methods.
         Methods have parentheses. A field shows its type after a colon, so <Code>weight: int</Code> is what Java calls{" "}
         <Code>int weight</Code>. Many boxes leave out details that don't matter for the pattern. Now and then, one box stands for several similar
         classes, such as “Kinds of alert”, and lists their names.
@@ -33,6 +41,7 @@ const symbols: { name: string; url: string; alt: string; text: ReactNode; code: 
   {
     name: "An interface or abstract class",
     url: kindsUrl,
+    dark: kindsDark,
     alt: "Two blue boxes. One says interface above the name Shape, the other says abstract above the name Report.",
     text: "A blue box is a type you can't create an object of directly. The small word above the name says which kind it is. Other classes fill in what's missing.",
     code: `interface Shape {
@@ -50,6 +59,7 @@ abstract class Report {
   {
     name: "Extends",
     url: extendsUrl,
+    dark: extendsDark,
     alt: "A solid line with an empty triangle at its end leads from SalesReport up to Report.",
     text: "A solid line with an empty triangle means “extends”. Follow the line from the class to the triangle and read: SalesReport extends Report. The triangle always touches the more general type.",
     code: `class SalesReport extends Report {
@@ -62,6 +72,7 @@ abstract class Report {
   {
     name: "Implements",
     url: implementsUrl,
+    dark: implementsDark,
     alt: "A dashed line with an empty triangle at its end leads from Circle up to Shape.",
     text: "The same triangle on a dashed line means “implements”. Read: Circle implements Shape. If you mix up the two lines, look at the box: a class can only implement an interface.",
     code: `record Circle(double radius) implements Shape {
@@ -74,6 +85,7 @@ abstract class Report {
   {
     name: "Uses",
     url: usesUrl,
+    dark: usesDark,
     alt: "A solid line with an open arrow at its end leads from Office down to Printer. Its label says: uses.",
     text: "An open arrow means that one class knows the other and works with it. Often it has a field of that type, as here. It can also create the object, or get it as a parameter. If the arrow has a word next to it, such as “creates”, it says what happens.",
     code: `class Office {
@@ -124,7 +136,7 @@ function Code({ children }: { children: string }) {
 }
 
 const heading = "text-2xl font-semibold tracking-tight";
-const picture = "flex items-center justify-center rounded-lg border bg-card p-4";
+const picture = "flex items-center justify-center rounded-lg border bg-card p-4 dark:bg-background";
 
 /** Explains the symbols of the class diagrams in the lessons. */
 export function DiagramGuidePage() {
@@ -132,11 +144,7 @@ export function DiagramGuidePage() {
     <>
       <title>How to read the diagrams | Learn Design Patterns with Java</title>
       <meta name="description" content="What the boxes, lines and arrows in UML class diagrams mean, each with a small Java example." />
-      <header className="border-b border-editor-line bg-editor-deep py-2 pr-3 pl-6 text-sm font-medium text-on-dark dark-area">
-        <Link to="/" className="inline-flex items-center gap-2.5 rounded-md py-1.5 hover:text-white">
-          <Logo /> All patterns
-        </Link>
-      </header>
+      <SiteHeader />
       <main className="mx-auto max-w-4xl px-6 py-10">
         <h1 className="text-4xl font-semibold tracking-tight text-balance">How to read the diagrams</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
@@ -144,13 +152,13 @@ export function DiagramGuidePage() {
           they're connected. These five symbols are all you need.
         </p>
 
-        {symbols.map(({ name, url, alt, text, code }, index) => (
+        {symbols.map(({ name, url, dark, alt, text, code }, index) => (
           <section key={name} aria-labelledby={`symbol-${index}`} className="mt-10 border-t pt-8">
             <h2 id={`symbol-${index}`} className={heading}>{name}</h2>
             <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">{text}</p>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <div className={picture}><img src={url} alt={alt} className="max-w-full" /></div>
-              <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-editor p-5 font-mono text-[13px] leading-[1.6] text-on-dark dark-area">
+              <div className={picture}><ThemedImage src={url} dark={dark} alt={alt} className="max-w-full" /></div>
+              <pre tabIndex={0} className="code-area overflow-x-auto rounded-lg bg-editor p-5 font-mono text-[13px] leading-[1.6] text-on-dark dark-area">
                 <JavaCode code={code} />
               </pre>
             </div>
@@ -165,8 +173,9 @@ export function DiagramGuidePage() {
             Start with the blue boxes, because they show the plan. Then follow the lines.
           </p>
           <div className={`mt-5 ${picture}`}>
-            <img
+            <ThemedImage
               src={wholeUrl}
+              dark={wholeDark}
               alt="ImportJob uses ContactParser. CsvImportJob extends ImportJob and creates CsvParser. CsvParser implements ContactParser."
               className="w-full max-w-xl"
             />

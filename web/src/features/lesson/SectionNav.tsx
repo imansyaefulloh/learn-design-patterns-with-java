@@ -67,14 +67,14 @@ export function SectionNav({ pane, sections, onJump }: Props) {
 
   return (
     <nav aria-label="Lesson sections" className="sticky top-0 z-10 border-b bg-background">
-      <ul className="flex overflow-x-auto px-3.5">
+      <ul className="-mb-px flex overflow-x-auto px-3.5">
         {sections.map(({ id, label }) => (
           <li key={id} className="shrink-0">
             <a
               href={`#${id}`}
               onClick={(event) => jump(event, id)}
               aria-current={id === current ? "location" : undefined}
-              className="-mb-px block border-b-2 border-transparent px-2.5 py-2.5 text-sm font-medium text-muted-foreground -outline-offset-2 hover:text-foreground aria-[current]:border-foreground aria-[current]:text-foreground"
+              className="block border-b-2 border-transparent px-2.5 py-2.5 text-sm font-medium text-muted-foreground -outline-offset-2 hover:text-foreground aria-[current]:border-foreground aria-[current]:text-foreground"
             >
               {label}
             </a>

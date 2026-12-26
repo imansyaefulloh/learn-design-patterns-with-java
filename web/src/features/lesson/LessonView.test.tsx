@@ -77,6 +77,21 @@ describe("LessonView", () => {
     expect(task).toHaveAttribute("aria-current", "location");
   });
 
+  it("leads to practice from the top of the page", () => {
+    show();
+    const links = within(screen.getByRole("navigation", { name: "Main" }));
+    expect(links.getByRole("link", { name: "Practice" })).toHaveAttribute("href", "/practice");
+  });
+
+  it("switches between reading and code on narrow screens, starting with reading", async () => {
+    show();
+    const choice = within(screen.getByRole("group", { name: "Show" }));
+    expect(choice.getByRole("button", { name: "Read" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(choice.getByRole("button", { name: "Code" }));
+    expect(choice.getByRole("button", { name: "Code" })).toHaveAttribute("aria-pressed", "true");
+    expect(choice.getByRole("button", { name: "Read" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("links to the lessons before and after", () => {
     show();
     expect(screen.getByRole("link", { name: "Previous lesson: Proxy" })).toHaveAttribute("href", "/patterns/proxy");

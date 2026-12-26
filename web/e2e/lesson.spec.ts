@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { violations } from "./violations";
 
 const editor = (page: Page) => page.getByRole("tabpanel").getByRole("textbox");
+/** Phones show the text first. */
+const showCode = (page: Page) => page.getByRole("button", { name: "Code", exact: true }).click();
 const output = (page: Page) => page.getByRole("region", { name: "Output" });
 
 async function replaceCode(page: Page, code: string) {
@@ -78,6 +80,7 @@ test("on a phone, choosing an error scrolls up to the line", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 700 });
   await answerRunsWith(page, { status: "COMPILE_ERROR", stderr: "Main.java:1: error: incompatible types\n1 error\n" });
   await page.goto("/patterns/strategy");
+  await showCode(page);
   await replaceCode(page, main('int x = "no";'));
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await output(page).getByRole("button", { name: /^Main\.java:1: error/ }).click();
@@ -159,6 +162,7 @@ test("comparing shows both versions side by side, line by line", async ({ page }
 test("comparing works on a phone, one version below the other", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/patterns/strategy");
+  await showCode(page);
   await page.getByRole("tab", { name: "Compare" }).click();
   const yours = await page.getByRole("group", { name: "Your code" }).boundingBox();
   const solution = await page.getByRole("group", { name: "Solution" }).boundingBox();
@@ -197,20 +201,49 @@ test("the explanation of the solution opens with its section link", async ({ pag
   await expect(page.getByRole("heading", { name: "What changed" })).toBeFocused();
 });
 
-for (const width of [1280, 390]) {
-  test(`opening the solution at ${width} px doesn't move what the learner is looking at`, async ({ page }) => {
+test("opening the solution doesn't move what the learner is looking at", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/patterns/strategy");
+  await expect(editor(page)).toBeVisible();
+  const watched = page.getByText("Skip it when").first(); // Below the closed section.
+  await watched.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  const top = async () => (await watched.boundingBox())?.y ?? 0;
+  const before = await top();
+  await page.getByRole("tab", { name: "Solution" }).click();
+  await expect(page.getByRole("button", { name: "Show the explanation" })).toHaveCount(0);
+  await page.waitForTimeout(300);
+  expect(Math.abs((await top()) - before)).toBeLessThan(2);
+});
+
+// The section that explains the solution opens while the text is hidden. On phones, the watched text is below it.
+for (const [width, height, text] of [[390, 800, "Skip it when"], [320, 568, "Skip it when"], [768, 1024, "Create ShippingMethod"]] as const) {
+  test(`at ${width} px, a learner switches between text and code without losing their place`, async ({ page }) => {
+    await answerRunsWith(page, { status: "SUCCESS", stdout: "hi\n" });
+    await page.setViewportSize({ width, height });
+    await page.goto("/patterns/strategy");
+    const watched = page.getByRole("region", { name: "Explanation" }).locator("p, li").filter({ hasText: text }).first();
+    await watched.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const before = (await watched.boundingBox())?.y ?? 0;
+
+    await showCode(page);
+    await expect(watched).not.toBeVisible();
+    await expect(editor(page)).toBeInViewport();
+    await page.getByRole("tab", { name: "Solution" }).click();
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(output(page).getByText("hi", { exact: true })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await page.getByRole("button", { name: "Read", exact: true }).click();
+    expect(Math.abs(((await watched.boundingBox())?.y ?? 0) - before)).toBeLessThan(2);
+  });
+}
+
+for (const width of [390, 1024, 1280]) {
+  test(`the section links have no scrollbar of their own at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/patterns/strategy");
-    await expect(editor(page)).toBeVisible();
-    // Below the closed section: the last section on wide screens, the editor on phones.
-    const watched = width > 1000 ? page.getByText("Skip it when").first() : page.getByRole("tab", { name: "Solution" });
-    await watched.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-    const top = async () => (await watched.boundingBox())?.y ?? 0;
-    const before = await top();
-    await page.getByRole("tab", { name: "Solution" }).click();
-    await expect(page.getByRole("button", { name: "Show the explanation" })).toHaveCount(0);
-    await page.waitForTimeout(300);
-    expect(Math.abs((await top()) - before)).toBeLessThan(2);
+    const list = page.getByRole("navigation", { name: "Lesson sections" }).getByRole("list");
+    expect(await list.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
   });
 }
 
