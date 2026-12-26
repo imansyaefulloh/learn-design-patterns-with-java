@@ -206,8 +206,6 @@ sequenceDiagram
     G->>G: CI passes
     G->>G: Confirm that this commit passed CI on main
     G->>C: Push web, api, runner and sandbox images
-    G->>O: Ask for approval
-    O-->>G: Approve
     G->>S: SSH with nothing but the commit SHA
     S->>S: Is it a full SHA, and on main?
     S->>C: Download the images

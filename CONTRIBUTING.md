@@ -7,7 +7,7 @@ feature branch -> dev -> main -> release
 1. **Build it on its own branch.** Start from `dev`, with a name such as `feature/search`, `fix/run-button` or `docs/setup`.
 2. **Merge it into `dev`.** Open a pull request into `dev`, and merge it when all checks pass.
 3. **Check it by hand.** The owner tries the feature on `dev`.
-4. **Merge `dev` into `main`.** The owner opens a pull request and merges it.
+4. **Merge `dev` into `main`.** The owner opens a pull request and merges it. The new version then goes live by itself.
 
 `main` is protected: it accepts only pull requests with passing checks, from everyone.
 

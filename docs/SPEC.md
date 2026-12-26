@@ -20,7 +20,7 @@ Build a public website that teaches all 22 design patterns through hands-on Java
 4. As a learner, I can view and run the solution whenever I want, without losing my own code.
 5. As a learner, I can reset a lesson, mark it as done, and find my work intact when I return in the same browser.
 6. As the owner, I can start the full stack locally with one Docker Compose command, with live reload.
-7. As the owner, I can merge to `main`, approve the release on GitHub, and have it deployed to my VPS.
+7. As the owner, I can merge to `main` and have it deployed to my VPS without another step.
 
 ### Assumptions
 
@@ -256,10 +256,11 @@ Work happens on feature branches, which are merged into `dev`. The owner checks 
 ### CD: after CI passes on `main`
 
 1. Build the nginx (with the site), api, runner and sandbox images, and push them to GitHub Container Registry tagged with the commit SHA.
-2. Wait for the owner's approval in the GitHub `production` environment.
-3. Connect to the VPS over SSH and run the deploy script with that SHA.
-4. The script checks out that commit, pulls the images, restarts the stack and waits for `/api/health`.
-5. If the health check fails, the script restores the previous version and the workflow is marked as failed.
+2. Connect to the VPS over SSH and run the deploy script with that SHA.
+3. The script checks out that commit, pulls the images, restarts the stack and waits for `/api/health`.
+4. If the health check fails, the script restores the previous version and the workflow is marked as failed.
+
+Merging into `main` is the approval. Only the owner has write access, so only the owner can merge, including pull requests from other people. Before anyone else gets write access, require the owner's review on `main` or turn on approval for the `production` environment.
 
 To roll back by hand, run the deploy workflow with an earlier SHA. Only one deployment runs at a time.
 
@@ -345,7 +346,7 @@ deploy/
   deploy.sh                 Deploy with health check and rollback
 .github/workflows/
   ci.yml                    Checks for pull requests and main
-  deploy.yml                Build images, approve, deploy
+  deploy.yml                Build images, deploy
 docs/                       Spec, intent and deployment guide
 compose.yaml                Shared services
 compose.dev.yaml            Development additions
@@ -449,7 +450,7 @@ export function OutputPane({ state }: { state: RunState }) {
 - [ ] Everything works by keyboard, including leaving the code editor.
 - [ ] On a clean machine with Docker, the development commands start the full stack, and a frontend edit appears without a restart.
 - [ ] A pull request with a failing test can't be merged.
-- [ ] An approved release reaches the VPS with no manual steps there, and a deliberately broken release rolls back by itself.
+- [ ] A merge into `main` reaches the VPS with no manual steps there, and a deliberately broken release rolls back by itself.
 - [ ] On a VPS with Docker and gVisor installed, following the deployment guide brings the site up over HTTPS.
 
 ### Six months after launch
@@ -478,7 +479,7 @@ export function OutputPane({ state }: { state: RunState }) {
 | gVisor doesn't work on the VPS or makes Java too slow | Test this first, before building anything on top of it |
 | Writing 22 original lessons stalls the project | Finish one lesson end to end, settle the format, then write in batches |
 | Traffic spikes slow the VPS's other apps | Two concurrent runs, a short queue, CPU and memory caps |
-| A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main`, owner approval, pinned actions |
+| A leaked key or malicious workflow change reaches the VPS | Restricted SSH key, protected `main` that only the owner can merge into, deployment secrets limited to `main`, pinned actions |
 
 ## Settled Questions
 
