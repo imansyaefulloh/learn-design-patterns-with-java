@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { REPOSITORY_URL } from "@/lib/links";
 import type { NextLesson } from "@/features/progress/nextLesson";
-import { Refactoring } from "./Refactoring";
+import { SideBySide } from "./SideBySide";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
@@ -28,32 +28,27 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
         </nav>
         <ThemeSwitch className="-mr-2" />
       </header>
-      <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-12 px-6 pt-8 pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-10 lg:pb-20">
-        <div>
-          <h1 className="arrive text-[clamp(2.6rem,4.8vw,3.9rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-white">
+      <div className="mx-auto max-w-6xl px-6 pt-8 pb-16 lg:pt-6 lg:pb-24">
+        <div className="text-center">
+          <h1 className="arrive mx-auto max-w-5xl text-[clamp(2.6rem,6.6vw,5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-white">
             Learn design patterns by fixing <span className="squiggle whitespace-nowrap">messy Java</span>
           </h1>
-          <p className="arrive mt-7 max-w-md text-lg leading-relaxed text-on-dark-muted">
-            Messy code works fine, until something has to change. Take it apart in your browser, and see what each
-            pattern does for you.
+          <p className="arrive mx-auto mt-6 max-w-xl text-lg leading-relaxed text-balance lg:max-w-none text-on-dark-muted">
+            Messy code works fine, until something has to change. Make one change below, and see what a pattern does for you.
           </p>
-          <div className="arrive mt-8">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              {next ? (
-                <Link to={`/patterns/${next.id}`} className={primary}>
-                  {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
-                </Link>
-              ) : (
-                <a href="#patterns" className={primary}>Look back at the patterns</a>
-              )}
-              {next && <a href="#patterns" className="text-lg font-medium text-white underline underline-offset-4 hover:decoration-2">See all 22</a>}
-            </div>
-            <p className="mt-4 text-sm text-on-dark-muted">
-              {next ? "Free, with no account." : "You've finished all of them. Well done!"}
-            </p>
+          <div className="arrive mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+            {next ? (
+              <Link to={`/patterns/${next.id}`} className={primary}>
+                {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
+              </Link>
+            ) : (
+              <a href="#patterns" className={primary}>Look back at the patterns</a>
+            )}
+            {next && <a href="#patterns" className="text-lg font-medium text-white underline underline-offset-4 hover:decoration-2">See all 22</a>}
           </div>
+          <p className="mt-3 text-sm text-on-dark-muted">{next ? "Free, with no account." : "You've finished all of them. Well done!"}</p>
         </div>
-        <Refactoring />
+        <div className="mt-12 lg:mt-6"><SideBySide /></div>
       </div>
     </div>
   );
