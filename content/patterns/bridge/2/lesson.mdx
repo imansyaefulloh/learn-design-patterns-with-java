@@ -1,0 +1,33 @@
+export const version = 1;
+
+## Problem
+
+A sports club prints two reports, one about members and one about money. Each comes as plain text for the notice board and as CSV for a spreadsheet. That makes four classes.
+
+Open `MemberText` and `MemberCsv`. Both know which numbers belong in a member report. If the board wants one more line, you change it twice. A web page as a third format means two more classes, and a third report means three.
+
+## How the pattern fits
+
+What a report *says* and how it *looks* are two separate questions. Each gets its own family of classes.
+
+- The **abstraction** is `Report`. It holds a format and has an abstract `print()`.
+- The **refined abstractions** are `MemberReport` and `MoneyReport`.
+- The **implementor** is the interface `Format`, with two small operations: `title` and `row`.
+- The **concrete implementors** are `TextFormat` and `CsvFormat`.
+
+## Your task
+
+1. Create `Format` with `void title(String text)` and `void row(String label, int value)`.
+2. Write `TextFormat` and `CsvFormat`. The four old classes show you what each must print.
+3. Create `Report` with a protected `format` field, and the two subclasses that use it.
+4. Delete the four old classes, and combine the new ones in `Main`.
+
+**Go further:** add a `HtmlFormat` that prints `<h1>` and `<p>` lines. Both reports should be able to use it right away.
+
+## What changed
+
+- **Adding replaced multiplying.** Two reports and three formats are five classes, not six. With five reports and four formats it's nine, not twenty.
+- **The content of a report exists once.**
+- **The operations are small.** Because `Format` offers building blocks instead of `printMemberReport()`, new reports need nothing new from it.
+
+Choosing those building blocks is the hard part. Too few, and reports can't say what they need. Too many, and every new format is a lot of work.

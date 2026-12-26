@@ -1,0 +1,5 @@
+  Feed: Bread for beginners.mp3 with Bread for beginners.txt
+Bread for beginners: published
+An hour of silence: not published, nobody is speaking
+Too short: not published, empty recording
+Bread for beginners: not published, it is already in the feed

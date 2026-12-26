@@ -1,0 +1,36 @@
+export const version = 1;
+
+## Problem
+
+A company stores staff files. Everyone may read their own file. Only the HR team may read the others.
+
+The rule is written in `ProfilePage`, before it asks `StaffFiles`. Then someone built a search, and `SearchPage` asks `StaffFiles` directly. Run the code: Leo, who isn't in HR, finds Nina's salary.
+
+As long as every page has to remember the rule, one of them will forget it.
+
+## How the pattern fits
+
+The exchange-rate proxy saved work. This one **guards**: it decides whether a call may go through at all.
+
+- The **subject** is a new interface, `Files`, with `String read(String employee)`.
+- The **real subject** is `StaffFiles`. It only stores and returns.
+- The **proxy** is `GuardedFiles`. It knows who is asking, checks the rule, and only then passes the call on.
+
+## Your task
+
+1. Create the interface `Files`, and let `StaffFiles` implement it.
+2. Create `GuardedFiles` with the real files and the current `User`. If the user may not read a file, return `"(not allowed)"`.
+3. Let both pages take a `Files`, and remove the check from `ProfilePage`.
+4. In `Main`, give each page the guarded files of its user.
+
+**Go further:** let the proxy print a line for every refused attempt. Which other class has to change?
+
+## What changed
+
+- **No page can forget the rule.** Pages receive something that already follows it.
+- **The rule has one home,** separate from storing and from displaying.
+- **The leak is closed,** so the output differs from the starter's.
+
+The protection depends on what you hand out. A page that gets hold of the real `StaffFiles` walks around the guard. So create it in one place, and pass on only the proxy.
+
+Returning a text keeps the example small. In a real system, throw an exception, so that nobody can mistake a refusal for data.

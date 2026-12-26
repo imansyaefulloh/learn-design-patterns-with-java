@@ -1,0 +1,3 @@
+door: 24.5 °C
+back wall: 22.0 °C
+Open the window

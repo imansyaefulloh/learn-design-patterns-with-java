@@ -1,0 +1,3 @@
+Web: 1 people, 40 hours
+Engineering: 2 people, 80 hours
+Company: 4 people, 148 hours

@@ -1,0 +1,35 @@
+export const version = 1;
+
+## Problem
+
+A swimming pool sells day tickets and ten-visit cards, to adults and to students. Students pay half. Again, there are four classes for two times two ideas.
+
+Look at `StudentDayTicket`: it extends `DayTicket` and changes the price. `StudentTenCard` does the same to `TenCard`. The rule "students pay half" is written down twice, and next month the pool wants a price for seniors.
+
+## How the pattern fits
+
+The report example separated content from looks. Here, both sides are about *money*, so the split is less obvious. Ask what varies separately: **what you buy** and **who you are**.
+
+- The **abstraction** is `Ticket`. It knows its normal price and holds a visitor.
+- The **refined abstractions** are `DayTicket` and `TenCard`.
+- The **implementor** is the interface `Visitor`, with a name and `priceFor(int normalCents)`.
+- The **concrete implementors** are `Adult` and `Student`.
+
+## Your task
+
+1. Create the interface `Visitor` with `String name()` and `int priceFor(int normalCents)`.
+2. Write `Adult` and `Student`. The rule for half the price now lives in `Student` only.
+3. Make `Ticket` abstract, with a `Visitor` in the constructor. It needs `name()` and `normalCents()` from its subclasses, and can print itself.
+4. Reduce the four ticket classes to two, and update `Main`.
+
+**Go further:** add seniors, who pay 2 dollars less, but never less than 1 dollar. Which files did you touch?
+
+## What changed
+
+- **Each rule is written once.** "Half price" is in `Student`, and "ten visits cost 50 dollars" is in `TenCard`.
+- **Seniors are one class,** and both kinds of tickets can use it at once.
+- **Combinations happen in `Main`,** not in class names.
+
+Class names are a good warning sign. When a name joins two ideas, like *Student* + *DayTicket*, and other classes repeat the same words, a bridge may be hiding there.
+
+If the visitor were the only thing that varied, this would simply be Strategy. Bridge is the name for two families that both grow.

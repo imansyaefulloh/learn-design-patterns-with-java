@@ -1,0 +1,34 @@
+export const version = 1;
+
+## Problem
+
+An audiobook app shows a book with its chapters. `RecordedChapter` downloads its sound file in the constructor.
+
+Run the code. The listener only wants to see the table of contents and hear chapter 2. Still, the app downloads all three files before it shows anything.
+
+You could move the download into `play()`. But `RecordedChapter` is also used by the studio, which needs the sound right away.
+
+## How the pattern fits
+
+This is the third common kind of proxy: a **placeholder** that creates the real object only when it's needed.
+
+- The **subject** is the interface `Chapter`, with `title()` and `play()`.
+- The **real subject** is `RecordedChapter`, which stays exactly as it is.
+- The **proxy** is a new class, `LazyChapter`. It knows the title, which is enough for the table of contents, and creates the real chapter on the first `play()`.
+
+## Your task
+
+1. Create `LazyChapter`, which implements `Chapter` and stores only the title.
+2. In `play()`, create the `RecordedChapter` if there isn't one yet, and pass the call on.
+3. Use `LazyChapter` in `Main`.
+4. Check the output: one download, and playing chapter 2 again doesn't repeat it.
+
+**Go further:** when chapter 2 starts, listeners will probably want chapter 3 next. Where would you put code that prepares it in advance?
+
+## What changed
+
+- **The table of contents appears at once.** Nothing is downloaded for it.
+- **Only what is played is loaded,** and only once.
+- **`Audiobook` and `RecordedChapter` didn't change.** The proxy fits between them, because all of them speak `Chapter`.
+
+The waiting hasn't disappeared, it has moved. The first `play()` is now slow, and a failed download also shows up there, instead of at the start. Make sure that's a moment when the user can deal with it.

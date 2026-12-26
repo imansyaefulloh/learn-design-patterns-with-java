@@ -1,0 +1,12 @@
+Welcome back, Ms. Novak!
+  Fleet: KR-204 is at 15320 km
+  Fuel: 0 liters missing
+  Billing: 320 km and 0 liters for KR-204
+  Fleet: KR-204 is free again
+Your total is $80.00
+Welcome back, Mr. Adeyemi!
+  Fleet: TB-877 is at 40100 km
+  Fuel: 12 liters missing
+  Billing: 100 km and 12 liters for TB-877
+  Fleet: TB-877 is free again
+Your total is $49.00
