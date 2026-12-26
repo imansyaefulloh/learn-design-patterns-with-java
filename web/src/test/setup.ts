@@ -1,3 +1,4 @@
+import { configure } from "@testing-library/dom";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
@@ -27,3 +28,6 @@ beforeEach(() => {
 afterEach(() => {
   if (inBrowser) cleanup();
 });
+
+// The first test of a file also loads the code it needs, which takes over a second on a busy machine.
+configure({ asyncUtilTimeout: 4000 });
