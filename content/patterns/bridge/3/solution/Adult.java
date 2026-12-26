@@ -1,4 +1,4 @@
-public class Adult implements Visitor {
+public class Adult implements Customer {
 
     @Override
     public String name() {

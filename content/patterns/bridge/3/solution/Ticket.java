@@ -1,10 +1,10 @@
-/** What is bought. Knows the normal price, and asks the visitor for the real one. */
+/** What is bought. Knows the normal price, and asks the customer for the real one. */
 public abstract class Ticket {
 
-    private final Visitor visitor;
+    private final Customer customer;
 
-    protected Ticket(Visitor visitor) {
-        this.visitor = visitor;
+    protected Ticket(Customer customer) {
+        this.customer = customer;
     }
 
     protected abstract String name();
@@ -12,7 +12,7 @@ public abstract class Ticket {
     protected abstract int normalCents();
 
     public void print() {
-        int cents = visitor.priceFor(normalCents());
-        System.out.printf("%s, %s: $%d.%02d%n", name(), visitor.name(), cents / 100, cents % 100);
+        int cents = customer.priceFor(normalCents());
+        System.out.printf("%s, %s: $%d.%02d%n", name(), customer.name(), cents / 100, cents % 100);
     }
 }
