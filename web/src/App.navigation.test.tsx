@@ -1,10 +1,10 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadLesson, type Lesson } from "@/features/lesson/lessons";
 import { sampleLesson } from "@/test/lesson";
-import LessonPage from "./LessonPage";
+import { App } from "./App";
 
 vi.mock("@/features/lesson/CodeEditor", () => ({ CodeEditor: ({ value }: { value: string }) => <textarea readOnly value={value} /> }));
 vi.mock("@/features/lesson/lessons", async (original) => ({ ...(await original<object>()), loadLesson: vi.fn() }));
@@ -18,15 +18,18 @@ const example = (name: RegExp) => screen.getByRole("link", { name });
 const pending = new Map<string, { resolve: (lesson: Lesson) => void; reject: (error: Error) => void }>();
 const finish = (id: string) => act(async () => pending.get(id)?.resolve(lesson(id)));
 
-async function openFirst() {
+function open(path: string) {
   render(
-    <MemoryRouter initialEntries={["/patterns/strategy"]}>
-      <Routes>
-        <Route path="/patterns/:slug/:example?" element={<LessonPage />} />
-      </Routes>
+    <MemoryRouter initialEntries={[path]}>
+      <App />
     </MemoryRouter>,
   );
+}
+
+async function openFirst() {
+  open("/patterns/strategy");
   await finish("strategy");
+  await screen.findByRole("textbox");
 }
 
 beforeEach(() => {
@@ -35,7 +38,42 @@ beforeEach(() => {
   load.mockImplementation((id) => new Promise((resolve, reject) => pending.set(id, { resolve, reject })));
 });
 
-describe("LessonPage", () => {
+describe("moving between pages", () => {
+  it("keeps the home page on screen until the lesson is ready", async () => {
+    open("/");
+    const card = screen.getByRole("link", { name: /^Observer/ });
+    await user.click(card);
+    expect(card).toBeVisible();
+    expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
+    await finish("observer");
+    expect(await screen.findByRole("textbox")).toHaveValue("// observer");
+    expect(card).not.toBeInTheDocument();
+  });
+
+  it("starts loading a lesson as soon as the pointer is over its card", async () => {
+    open("/");
+    await user.hover(screen.getByRole("link", { name: /^Observer/ }));
+    expect(load).toHaveBeenLastCalledWith("observer");
+  });
+
+  it("opens a lesson again without loading it twice", async () => {
+    await openFirst();
+    await user.click(screen.getByRole("link", { name: "All patterns" }));
+    await user.click(await screen.findByRole("link", { name: /^Strategy/ }));
+    expect(await screen.findByRole("textbox")).toHaveValue("// strategy");
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries again after a lesson couldn't be loaded", async () => {
+    open("/patterns/strategy");
+    await act(async () => pending.get("strategy")?.reject(new Error("offline")));
+    expect(await screen.findByText(/couldn't be loaded/i)).toBeVisible();
+    await user.click(screen.getByRole("link", { name: "All patterns" }));
+    await user.click(await screen.findByRole("link", { name: /^Strategy/ }));
+    await finish("strategy");
+    expect(await screen.findByRole("textbox")).toHaveValue("// strategy");
+  });
+
   it("keeps the open example on screen until the next one is ready", async () => {
     await openFirst();
     await user.click(example(/restaurant ranking/i));
@@ -80,6 +118,6 @@ describe("LessonPage", () => {
     await openFirst();
     await user.click(example(/restaurant ranking/i));
     await act(async () => pending.get("strategy/2")?.reject(new Error("offline")));
-    expect(screen.getByText(/couldn't be loaded/i)).toBeVisible();
+    expect(await screen.findByText(/couldn't be loaded/i)).toBeVisible();
   });
 });
