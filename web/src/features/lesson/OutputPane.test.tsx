@@ -7,16 +7,16 @@ const result = (status: RunStatus, extra: Partial<RunResult> = {}): RunResult =>
   status, stdout: "", stderr: "", exitCode: 0, durationMs: 1234, truncated: false, ...extra,
 });
 const show = (value: RunResult) =>
-  render(<OutputPane state={{ kind: "finished", source: "yours", result: value }} />);
+  render(<OutputPane state={{ kind: "finished", source: "yours", files: [], result: value }} errors={[]} onOpenError={() => {}} />);
 
 describe("OutputPane", () => {
   it("says how to start before the first run", () => {
-    render(<OutputPane state={{ kind: "idle" }} />);
+    render(<OutputPane state={{ kind: "idle" }} errors={[]} onOpenError={() => {}} />);
     expect(screen.getByText(/run the code to see its output/i)).toBeVisible();
   });
 
   it("announces that a run has started", () => {
-    render(<OutputPane state={{ kind: "running", source: "yours" }} />);
+    render(<OutputPane state={{ kind: "running", source: "yours" }} errors={[]} onOpenError={() => {}} />);
     expect(screen.getByRole("status")).toHaveTextContent(/running your code/i);
   });
 
@@ -48,7 +48,7 @@ describe("OutputPane", () => {
   });
 
   it("shows why a run could not start", () => {
-    render(<OutputPane state={{ kind: "failed", message: "The server is busy." }} />);
+    render(<OutputPane state={{ kind: "failed", message: "The server is busy." }} errors={[]} onOpenError={() => {}} />);
     expect(screen.getByRole("status")).toHaveTextContent("The server is busy.");
   });
 

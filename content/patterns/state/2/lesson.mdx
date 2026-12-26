@@ -1,0 +1,55 @@
+export const version = 1;
+
+## Problem
+
+A parcel locker has a door and a keypad. A courier puts a parcel in and gets a code. The customer types the code and takes the parcel out. After three wrong codes, the locker blocks itself.
+
+`ParcelLocker` keeps `full` and `blocked` as two `boolean` fields, plus a code and a counter. Two booleans allow four combinations, but only three make sense. What is a locker that's *blocked* and *not full*? Each method has to check the fields in the right order, and the counter matters only some of the time.
+
+## How the pattern fits
+
+- The **context** is `ParcelLocker`. It passes each action on to its current state.
+- The **state** is a new interface, `LockerState`, with `store(code)` and `open(code)`. Both return the *next* state.
+- The **concrete states** are `Empty`, `Full` and `Blocked`.
+
+In the library, all states were alike. Here, **a state carries its own data**: only `Full` has a code and a number of wrong attempts. An empty locker has neither.
+
+## Your task
+
+1. Create `LockerState` with `LockerState store(String code)` and `LockerState open(String code)`.
+2. Write `Empty`, `Blocked`, and the record `Full(String code, int wrongAttempts)`.
+3. A wrong code in `Full` leads to a new `Full` with one more attempt, and the third one to `Blocked`.
+4. Reduce `ParcelLocker` to one field, `state`. Each method replaces it with the state that was returned.
+
+<Hints>
+<Hint>
+
+Ask for each field of `ParcelLocker` when it matters. The code and the wrong attempts only mean something while a parcel is inside. That's why they belong to `Full`, and why the other two states don't need any fields.
+
+</Hint>
+<Hint>
+
+A record can't change, so a wrong code leads to a *new* `Full`:
+
+```java
+System.out.println("Open: wrong code");
+if (wrongAttempts + 1 == 3) {
+    // print the message, and block the locker
+}
+return new Full(code, wrongAttempts + 1);
+```
+
+In `ParcelLocker`, keep the answer: `state = state.open(code);`.
+
+</Hint>
+</Hints>
+
+**Go further:** add `unblock()` for the support team. The parcel is still inside, so `Blocked` must know the code. What do you change?
+
+## What changed
+
+- **Impossible combinations are gone.** The locker is in exactly one of three states.
+- **The counter resets itself.** A new parcel means a new `Full`, starting at zero attempts. No line of code has to remember that.
+- **You can read one state at a time.** Everything about a blocked locker is in `Blocked`.
+
+States that return the next state are easy to test: call a method, look at the result. No locker is needed.

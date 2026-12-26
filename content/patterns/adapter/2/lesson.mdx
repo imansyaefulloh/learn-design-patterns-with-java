@@ -1,0 +1,59 @@
+export const version = 2;
+
+## Problem
+
+A shop compares delivery prices. `CityBike` fits in well: it takes grams and kilometers, and returns a `Quote`.
+
+The old postal service doesn't. Its library, `OldPostClient`, wants *kilograms* and a *zone*, and answers with text such as `OK|12.50|4`. You can't change that class, because it comes from someone else.
+
+So `QuoteFinder` does the translating, and look at what that did to it. Its real job is to collect quotes, which takes two lines. The other half of the method is about zones, splitting text, and turning dollars into cents.
+
+## How the pattern fits
+
+The thermometer adapter translated one number. This one translates in **both directions**: the question on the way in, and the answer on the way out. And this time the target doesn't exist yet, so you create it.
+
+- The **target** is a new interface, `Courier`.
+- The **adaptee** is `OldPostClient`.
+- The **adapter** is a new class, `OldPostAdapter`.
+
+## Your task
+
+1. Create a `Courier` interface. Decide what it returns when a courier can't deliver. An `Optional<Quote>` makes that case hard to overlook.
+2. Make `CityBike` implement it.
+3. Create `OldPostAdapter`, which implements `Courier` and receives an `OldPostClient` in its constructor. Move all the translation there.
+4. Let `QuoteFinder` receive a `List<Courier>` and treat every courier the same.
+5. Update `Main`.
+
+Don't touch `OldPostClient`.
+
+<Hints>
+<Hint>
+
+In `findQuotes`, everything between the comment about the old courier and the end of the `if` is translation. It turns grams into kilograms, a distance into a zone, and a text into a `Quote`. All of it can move into the adapter. What should the adapter return when the answer isn't `"OK"`?
+
+</Hint>
+<Hint>
+
+The adapter has two ways to answer:
+
+```java
+if (!parts[0].equals("OK")) {
+    return Optional.empty();
+}
+// calculate the cents as before, and return the quote with Optional.of(…)
+```
+
+In `QuoteFinder`, one line per courier is enough: `courier.quote(grams, distanceKm).ifPresent(quotes::add)`.
+
+</Hint>
+</Hints>
+
+**Go further:** add a third courier whose class returns prices in whole dollars and delivery time in hours. What do you have to change outside the new adapter?
+
+## What changed
+
+- **`QuoteFinder` does one job.** It no longer knows about zones, kilograms or text.
+- **The translation lives in one place.** When the old courier changes its format, one class changes.
+- **Couriers are interchangeable.** You can test `QuoteFinder` with a made-up courier, without any library.
+
+An adapter is also a good place for the odd cases of the other side, such as an answer that isn't `OK`. Your own code then only sees a quote, or no quote.

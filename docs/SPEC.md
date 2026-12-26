@@ -37,17 +37,21 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Catalog page (`/`)
 
-- Shows 22 patterns in three groups, each with a one-line summary and a "done" mark from saved progress:
+- Shows 22 patterns in three groups, each with a one-line summary and saved progress, such as "2 of 3 done":
   - **Creational (5):** Factory Method, Abstract Factory, Builder, Prototype, Singleton
   - **Structural (7):** Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy
   - **Behavioral (10):** Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor
-- Shows overall progress, such as "4 of 22 done".
+- Counts every example in the overall progress, such as "5 of 66 examples done, in 3 of 22 patterns". A pattern whose examples are only started says "In progress".
+- Opens with a short example that visitors can run in two versions, messy and improved, using the same sandbox as the lessons.
+- Offers the best next lesson: the unfinished example changed last, then the first lesson of a new pattern, then the extra examples. New visitors start with Strategy.
+- Finds patterns by name or by what they do.
+- Explains how a lesson works and answers common questions. It makes no claims we can't prove, such as invented reviews or user numbers.
 
-### Lesson page (`/patterns/:slug`)
+### Lesson page (`/patterns/:slug`, extra examples at `/patterns/:slug/2` and `/3`)
 
 ```
 ┌──────────────────┬──────────────────────────────────┐
-│ Explanation      │ [Your code] [Solution]           │
+│ Explanation      │ [Your code] [Solution] [Compare] │
 │                  │ Main.java | Order.java | +       │
 │ Problem          │                                  │
 │ Pattern idea     │   code editor                    │
@@ -58,24 +62,54 @@ These go beyond the confirmed intent. Correct any that are wrong.
 └──────────────────┴──────────────────────────────────┘
 ```
 
+- The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
+- The task has one or two hints, closed at first. **Show a hint** opens them one at a time. They don't open **What changed**, and nothing about them is saved or counted.
+- **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution or Compare tab, or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
+- Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and **Continue with** moves on to the next pattern once that one is done. The home page counts all three.
+- Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
+- The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
+- **Compare** shows the learner's code and the solution side by side, both read-only, one file at a time and matched by name. It covers the explanation while it's open. On narrow screens, one version is below the other. Differing lines get a soft background, never red or green, because different isn't wrong. Indentation and empty lines don't count. Run still runs the learner's code.
 - Ctrl/Cmd+Enter runs the code. Run is disabled while a run is in progress.
 - Compile errors, exceptions, timeouts and "server busy" each get a distinct, plain-language message.
+- Compile errors are also shown in the editor: their lines are underlined, with the message on hover, and the tabs of their files are marked. Selecting an error in the output opens the file at that line.
+- A mark moves along with its line, and disappears once that line is edited. The next run replaces all marks.
+- When the learner's code ran to the end, its output is compared with the solution's. The page says that it matches, or highlights the first line that differs. It never says "correct", because output can't show whether the pattern was used. If the untouched starter already matches, the page says so.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
 
+### Practice page (`/practice/:number`)
+
+"Which pattern fits?" helps learners recognize when a pattern is useful, which the lessons can't teach one at a time.
+
+- There are 25 questions, one per pattern plus three where no pattern is needed. One is shown at a time.
+- A question shows a short piece of Java code, what is about to change, and four choices in alphabetical order.
+- The answer explains all four choices and links to the lesson. A second choice that can be defended is marked "Also reasonable". The page never calls a choice wrong.
+- There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place.
+- Scenarios are new, not taken from the lessons. `npm run check:lessons` compiles the code and checks that every pattern is covered.
+
+### Diagram guide (`/diagrams`)
+
+Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab. The home page has a card for it below the questions.
+
+- Each symbol that the lessons use has a picture and a small Java example. A short table explains other common UML symbols.
+- The diagrams follow UML: a dashed line with a triangle means "implements", a solid one means "extends". As a simplification, every kind of use is a solid line with an open arrow.
+
 ### Lesson content
+
+Each pattern has one full lesson and two extra examples. An extra example shows the pattern in a different situation, or a different variant of it, and has four sections: **Problem**, **How the pattern fits**, **Your task** and **What changed**.
 
 Every lesson has the same five sections: **Problem**, **Pattern idea** (with an original diagram), **Your task**, **What changed** (a walkthrough of the solution), and **When to use it, and when not to**.
 
 - Text, code, scenarios and diagrams are original. Nothing is copied or closely paraphrased from refactoring.guru.
 - Starter code must compile, run and show a believable problem, not a strawman.
+- Every task has one or two hints, placed before "Go further". The first points at the step where people get stuck, the second shows the shape of the code with the important part left out. `npm run check:lessons` checks that they're there.
 - Each lesson takes about 15 to 30 minutes.
 
 ### Saved progress
 
-Stored in `localStorage` under `ldp:v1:<slug>`: the learner's files, done state, whether that was counted, the lesson version and the last update time.
+Stored in `localStorage` under `ldp:v1:<slug>`, or `ldp:v1:<slug>/2` and `/3` for the extra examples: the learner's files, done state, whether that was counted, the lesson version and the last update time.
 
 - Edits save within 1 second of the last keystroke.
 - If a lesson is updated after a learner started it, their code is kept and they're offered a reset.
@@ -217,7 +251,7 @@ GitHub Actions runs both pipelines.
 | **e2e** | Starts the stack with production settings and runs Playwright |
 | **compose** | Validates both Compose setups |
 
-`main` is protected: changes arrive by pull request, and all jobs must pass before merging.
+Work happens on feature branches, which are merged into `dev`. The owner checks `dev` by hand and then merges it into `main`. `main` is protected: changes arrive by pull request, and all jobs must pass before merging. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### CD: after CI passes on `main`
 
@@ -293,7 +327,10 @@ web/                        React app
   src/lib/                  API client and utilities
   e2e/                      Playwright tests
   scripts/                  Lesson checker
-content/patterns/<slug>/    One folder per lesson
+content/examples.json       Titles of the examples
+content/practice/           Questions of the practice page, and their code
+content/guide/              Pictures of the diagram guide
+content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
   diagram.svg               Original diagram
   starter/*.java            Messy code
@@ -425,7 +462,7 @@ export function OutputPane({ state }: { state: RunState }) {
 | Idea | Why it's deferred |
 |---|---|
 | Accounts and syncing across devices | Adds sign-up friction and personal data |
-| Automatic checking or grading | Output can't show whether a pattern was used, and structural tests multiply the work per lesson |
+| Automatic checking or grading | The page compares output, but doesn't judge the code. Output can't show whether a pattern was used, and structural tests multiply the work per lesson |
 | Side-by-side diff with the solution | Switching tabs is enough for V1 |
 | Keyboard input for programs | Lessons don't need it |
 | Java basics lessons | The audience already knows them |

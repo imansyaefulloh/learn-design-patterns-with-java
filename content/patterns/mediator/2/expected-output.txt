@@ -1,0 +1,7 @@
+Window opened
+  Heating: off
+Door locked, everybody is out
+  Lamp: off
+Window closed
+Door unlocked, somebody is home
+  Heating: on

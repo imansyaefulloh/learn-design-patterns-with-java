@@ -1,0 +1,58 @@
+export const version = 1;
+
+## Problem
+
+A calculator stores a formula as a tree. `2 + 3 * 4` is a `Sum` of a number and a `Product`, and the product contains two more numbers.
+
+Each class can calculate its value and print itself. Now the team wants to show the steps, count the operations, and export formulas for a school book. Each wish means one more method in *every* class, and soon the word "HTML" will appear inside `Sum`.
+
+The types themselves are stable. A formula has numbers, sums and products, and that rarely changes.
+
+## How the pattern fits
+
+- The **elements** are `Num`, `Sum` and `Product`. They keep their data and one method, `accept`.
+- The **visitor** is a new interface, `FormulaVisitor<R>`, with a method for each type. `R` is the type of the answer: a number, a text, or whatever an operation needs.
+- The **concrete visitors** are `Calculate` and `Print`.
+
+The museum had a flat list. Here the elements contain each other, so a visitor **walks down the tree itself**: to calculate a sum, it first visits both sides.
+
+## Your task
+
+1. Create `FormulaVisitor<R>` with `R visitNum(Num num)`, `R visitSum(Sum sum)` and `R visitProduct(Product product)`.
+2. Replace both methods in `Formula` with `<R> R accept(FormulaVisitor<R> visitor)`, and implement it in the three records.
+3. Write `Calculate`, which is a `FormulaVisitor<Integer>`, and `Print`, which is a `FormulaVisitor<String>`.
+4. Add an operation that didn't exist before: `CountOperations`. A sum or product counts as one, plus whatever is on both sides.
+
+<Hints>
+<Hint>
+
+A sum contains two formulas, and it doesn't know what kind they are. The visitor doesn't have to know either. It can send itself on to both sides with `accept(this)`.
+
+</Hint>
+<Hint>
+
+Calculating a sum means calculating both sides first:
+
+```java
+@Override
+public Integer visitSum(Sum sum) {
+    return sum.left().accept(this) + sum.right().accept(this);
+}
+```
+
+`Print` works in the same way, but puts text between the two sides. `CountOperations` adds 1 for the sum itself. A single number isn't an operation, so it counts as 0.
+
+</Hint>
+</Hints>
+
+**Go further:** `Print` puts brackets around every sum. Leave them out when they aren't needed, as around the outermost sum.
+
+## What changed
+
+- **An operation is a class.** `CountOperations` was added without touching the formula.
+- **Operations can have different answers,** thanks to `R`.
+- **Everything about printing is together,** which makes the **Go further** task much easier.
+
+The output has one more line for each formula.
+
+The cost is on the other side: a new element, such as `Difference`, needs a new method in every visitor. Programs that read code, like compilers, have this shape. They know a fixed set of elements, and perform dozens of operations on them.

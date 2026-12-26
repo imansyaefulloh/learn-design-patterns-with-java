@@ -1,0 +1,62 @@
+export const version = 1;
+
+## Problem
+
+A theater stores its seats as a table: rows, and seats within a row. Some places in the table are `null`, because pillars stand there.
+
+`BoxOffice` counts the free seats and finds the best one. Both methods need two nested loops and a check for `null`. The check is easy to forget, and then the program crashes, but only in theaters with pillars.
+
+`seats()` also hands out the table itself. Any caller could overwrite a seat.
+
+## How the pattern fits
+
+- The **iterable collection** is `Theater`. It implements `Iterable<Seat>`.
+- The **iterator** walks through the rows and skips the pillars. Whoever uses it never sees a `null`.
+- The **client** is `BoxOffice`, with a plain `for` loop.
+
+The repeating dates were calculated. These seats are stored, and the iterator hides the *shape* of the table, and the gaps in it.
+
+## Your task
+
+1. Let `Theater` implement `Iterable<Seat>`, and delete `seats()`.
+2. Write the iterator. It needs a row and a column. The hard part is finding the next real seat: put that into a small method, and call it at the start and after each seat.
+3. Simplify both methods in `BoxOffice` to one loop each.
+
+<Hints>
+<Hint>
+
+It gets much easier with one rule: between two calls, `row` and `column` always point to a real seat, or `row` is past the last row. Then `hasNext()` only has to compare `row` with the number of rows.
+
+</Hint>
+<Hint>
+
+The small method moves on until the rule is true again:
+
+```java
+private void skipToSeat() {
+    while (row < seats.length) {
+        if (column == seats[row].length) {
+            // go to the start of the next row
+        } else if (seats[row][column] == null) {
+            // a pillar: go on
+        } else {
+            return;
+        }
+    }
+}
+```
+
+In `next()`, keep the seat in a variable, add 1 to `column`, and call `skipToSeat()` before you return the seat.
+
+</Hint>
+</Hints>
+
+**Go further:** the best seats are in the middle. Add a second way to walk through the theater, `fromTheMiddle()`, which also returns an `Iterable<Seat>`.
+
+## What changed
+
+- **Pillars are handled once.** No caller can forget them.
+- **The table is private again.** Tomorrow it could become a list, and `BoxOffice` wouldn't notice.
+- **One collection can offer several walks,** as the **Go further** task shows.
+
+Writing an iterator by hand is good practice, but often there's a shorter way. Here, `Theater` could copy all real seats into a list once and return `list.iterator()`. For a few hundred seats that's perfectly fine.

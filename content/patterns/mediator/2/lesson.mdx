@@ -1,0 +1,57 @@
+export const version = 1;
+
+## Problem
+
+In a smart home, devices react to each other. When the front door is locked from outside, the lamp and the heating go off. When a window opens, the heating pauses.
+
+Each device calls the others directly. `Door` knows `Lamp` and `Heating`, and `Window` knows `Heating`. Run the code: the window is closed while nobody is home, and the heating starts again in an empty house. `Window` can't prevent that, because it doesn't know about the door. Should it know the door as well?
+
+## How the pattern fits
+
+- The **mediator** is a new class, `HomeControl`. It hears what happened and decides what follows.
+- The **colleagues** are the four devices. `Door` and `Window` report events, `Lamp` and `Heating` do as they're told. None of them knows another device.
+
+At the auction, everybody was the same kind of participant. Here the devices are all different, and the value is in the **rules between them**: "heat only if somebody is home *and* the window is closed".
+
+## Your task
+
+1. Create `HomeControl` with the lamp, the heating, and two fields: `somebodyHome` and `windowOpen`.
+2. Give it the methods `doorLocked()`, `doorUnlocked()`, `windowOpened()` and `windowClosed()`.
+3. Put the rule for the heating into one private method, and call it after every event.
+4. Let `Door` and `Window` know only `HomeControl`.
+
+<Hints>
+<Hint>
+
+The window opens, the door is locked, the window closes, and the heating goes on in an empty house. The door and the window each know only half of the rule. When exactly should the heating be on? You need both facts in one place.
+
+</Hint>
+<Hint>
+
+Each event changes one fact, then the same method decides:
+
+```java
+public void windowClosed() {
+    windowOpen = false;
+    updateHeating();
+}
+
+private void updateHeating() {
+    // on if somebody is home and the window is closed
+}
+```
+
+`doorLocked()` also turns off the lamp.
+
+</Hint>
+</Hints>
+
+**Go further:** add a rule: when the door is locked and a window is still open, print a warning. How many classes do you touch?
+
+## What changed
+
+- **An empty house isn't heated.** The rule now sees the door *and* the window.
+- **The rules can be read in one place.** Before, they were spread over the devices.
+- **Devices are simple and replaceable.** A new window sensor only has to report two events.
+
+Watch `HomeControl`, though. A mediator attracts code. If it grows to hundreds of lines, split it by topic, for example into heating and light.

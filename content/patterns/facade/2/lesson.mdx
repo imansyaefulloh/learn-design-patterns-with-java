@@ -1,0 +1,56 @@
+export const version = 1;
+
+## Problem
+
+When a customer returns a rental car, four things happen. The mileage is recorded, the fuel is checked, the bill is made, and the car becomes free again.
+
+`FrontDesk` does all of it, step by step, with three different classes. It works. But read `returnCar` and look for the parts that are about *talking to a customer*. There are two lines. The rest is knowledge about how the company works inside.
+
+The company now wants a self-service machine in the parking lot. It would need the same steps, and the same three classes.
+
+## How the pattern fits
+
+- The **facade** is a new class, `CarReturn`, with one method that does the whole job.
+- The **subsystem** is `Fleet`, `FuelGauge` and `Billing`. They don't change, and don't know about the facade.
+- The **client** is `FrontDesk`. It greets the customer and prints the total.
+
+At the clinic, the facade cured a forgotten step. Here nothing is broken yet. The facade prepares for a second client, before there are two copies.
+
+## Your task
+
+1. Create `CarReturn` with `int complete(String plate, int mileage)`, which returns the total in cents.
+2. Move the steps and the calculation there. The order matters: read the old mileage before you record the new one.
+3. Reduce `FrontDesk` to a greeting, one call, and the total.
+
+<Hints>
+<Hint>
+
+Go through `returnCar` and ask about each line: is this about the customer, or about the car? The greeting and the total are for the customer. All the rest moves.
+
+</Hint>
+<Hint>
+
+`FrontDesk` doesn't need the fleet, the fuel gauge or the billing any more, only the facade:
+
+```java
+public void returnCar(String customer, String plate, int mileage) {
+    System.out.println("Welcome back, " + customer + "!");
+    int cents = carReturn.complete(plate, mileage);
+    // print the total as before
+}
+```
+
+If you record the new mileage first, the difference between old and new is always 0.
+
+</Hint>
+</Hints>
+
+**Go further:** write the `ReturnMachine` for the parking lot. It shows no greeting, just the amount. How many of the old classes does it mention?
+
+## What changed
+
+- **`FrontDesk` is about customers again.** It has one dependency instead of three.
+- **The order of the steps is written down once,** in the class that is named after them.
+- **The small classes are still there.** The mechanic who only needs `FuelGauge` can use it directly.
+
+Resist the wish to add everything to `CarReturn` because it's already there. Reserving a car is a different job, so it deserves a different facade.

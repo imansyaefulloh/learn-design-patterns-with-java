@@ -1,0 +1,57 @@
+export const version = 1;
+
+## Problem
+
+Two friends publish a podcast. For each episode, the sound is made louder, a transcript is written, and the episode is added to the feed that listeners subscribe to.
+
+Any of these steps can fail, and each tool fails in its own way: `SoundTool` throws an exception, `Transcriber` returns `null`, and `Feed` returns an error code. `Studio` has to know all three habits.
+
+Run the code. The second episode has no transcript, yet the program happily says "published", with `null` in the feed. One check is missing.
+
+## How the pattern fits
+
+A facade can hide more than the steps. It can also offer **one clear way to fail**.
+
+- The **facade** is a new class, `EpisodePublisher`, with a method `publish`.
+- Its answer is a small record, `Result`: did it work, and what should the user read?
+- The **subsystem** stays as inconsistent as it is. Only the facade has to deal with it.
+
+## Your task
+
+1. Create the record `Result(boolean published, String message)`.
+2. Create `EpisodePublisher` with `Result publish(String title, int minutes)`.
+3. Handle all three kinds of failure there, and stop at the first one.
+4. Let `Studio` print only the message.
+
+<Hints>
+<Hint>
+
+The three tools report problems in three different ways. `SoundTool` throws an exception, `Transcriber` returns `null`, and `Feed` returns a number. `Studio` handles only two of them. Which one does it forget?
+
+</Hint>
+<Hint>
+
+Turn each kind of failure into the same `Result`, and return at once:
+
+```java
+String transcript = transcriber.transcribe(title);
+if (transcript == null) {
+    return new Result(false, title + ": not published, nobody is speaking");
+}
+// add it to the feed, and check the number that comes back
+```
+
+For the first tool, return the `Result` inside the `catch` block.
+
+</Hint>
+</Hints>
+
+**Go further:** a missing transcript is annoying, but maybe it shouldn't stop an episode. Change the facade so that it publishes anyway and mentions the problem. Does `Studio` have to change?
+
+## What changed
+
+- **The missing check is in place.** The second episode isn't published without a transcript.
+- **Callers handle one kind of failure,** not three.
+- **Rules about failures can change in one class.**
+
+Take care not to hide too much. "Something went wrong" would be simple, but useless. A good facade translates failures into words its user understands, and still says which step failed.

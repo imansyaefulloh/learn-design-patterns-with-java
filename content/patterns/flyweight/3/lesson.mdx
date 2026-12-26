@@ -1,0 +1,54 @@
+export const version = 1;
+
+## Problem
+
+A weather service loads 30,000 readings from lines of text. Each line contains the temperature *and* a full description of the station: name, country and altitude.
+
+`ReadingLoader` turns each line into a `Reading` with a new `Station`. There are only three stations, but the program creates 30,000 of them. You can't use an enum this time, because the stations come from the data.
+
+## How the pattern fits
+
+- The **flyweight** is `Station`. It's a record, so it never changes and is safe to share.
+- The **unique part** is the temperature, which stays in `Reading`.
+- The **factory** is a new class, `Stations`. It remembers every station it has seen, and returns the existing one when the same data comes again.
+
+A record makes this very short. Two records with the same values are equal, so a `Station` can be its own key in a map.
+
+## Your task
+
+1. Create `Stations` with a `Map<Station, Station>` and a method `Station get(String name, String country, int altitude)`.
+2. In `get`, use `putIfAbsent` or `computeIfAbsent` to keep only the first of equal stations.
+3. Use it in `ReadingLoader`, and check the last line of the output.
+
+<Hints>
+<Hint>
+
+`Station` is a record, so two stations with the same values are equal, and a map finds one when you ask with the other. A `Set` would only tell you *that* it knows the station. The map can also give you the object it has stored.
+
+</Hint>
+<Hint>
+
+Create a station first, then ask whether there's an equal one already:
+
+```java
+public Station get(String name, String country, int altitude) {
+    Station station = new Station(name, country, altitude);
+    // return the one that's already known, or remember this one
+}
+```
+
+Be careful with `putIfAbsent`: it returns `null` when the station is new. `computeIfAbsent` always returns the station you need.
+
+</Hint>
+</Hints>
+
+**Go further:** use the text of the station as the key instead, and split it only when the key is new. What do you save?
+
+## What changed
+
+- **Three stations stay in memory instead of 30,000.** `Main` counts them by identity: it asks whether two variables point to the *same* object, not whether they look alike.
+- **The loader looks the same.** It asks `Stations` instead of using `new`, and that's all.
+
+A temporary `Station` is still created for each line, just to look it up. It's thrown away at once, which is cheap. What costs memory is what you *keep*.
+
+Java does something similar with text: equal string literals in your code share one object. And as always with flyweights, measure first. For a few hundred readings, nobody would notice the difference.

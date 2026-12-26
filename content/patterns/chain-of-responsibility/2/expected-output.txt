@@ -1,0 +1,10 @@
+Blog
+  Sam: published
+  Zoe: waiting for a moderator
+  Max: refused, please don't shout
+  Eva: refused, it is empty
+Forum
+  Sam: published
+  Zoe: published
+  Max: refused, please don't shout
+  Eva: refused, it is empty

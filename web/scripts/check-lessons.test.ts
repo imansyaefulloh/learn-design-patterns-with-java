@@ -11,6 +11,15 @@ const TEXT = `export const version = 1;
 ## Pattern idea
 <Diagram alt="A diagram" />
 ## Your task
+<Hints>
+<Hint>
+
+Look at the loop.
+
+</Hint>
+</Hints>
+
+**Go further:** add one more.
 ## What changed
 ## When to use it, and when not to
 `;
@@ -61,6 +70,22 @@ describe("checkLesson", () => {
     expect(await checkLesson(folder)).toEqual(['sample/lesson.mdx: missing or misplaced section "Your task"']);
   });
 
+  it("reports a task without hints, or with more than two", async () => {
+    const hint = "<Hint>\n\nLook at the loop.\n\n</Hint>\n";
+    write("lesson.mdx", TEXT.replace(hint, ""));
+    expect(await checkLesson(folder)).toEqual(["sample/lesson.mdx: the task needs one or two hints, but has 0"]);
+    write("lesson.mdx", TEXT.replace(hint, hint.repeat(3)));
+    expect(await checkLesson(folder)).toEqual(["sample/lesson.mdx: the task needs one or two hints, but has 3"]);
+  });
+
+  it("reports hints outside the task or after the extra challenge", async () => {
+    const hints = TEXT.slice(TEXT.indexOf("<Hints>"), TEXT.indexOf("**Go"));
+    for (const place of ["## What changed\n", "**Go further:** add one more.\n"]) {
+      write("lesson.mdx", TEXT.replace(hints, "").replace(place, place + hints));
+      expect(await checkLesson(folder)).toEqual(["sample/lesson.mdx: the task needs one or two hints, but has 0"]);
+    }
+  });
+
   it("reports sections in the wrong order", async () => {
     write("lesson.mdx", TEXT.replace("## Problem\n", "").concat("## Problem\n"));
     expect((await checkLesson(folder)).join()).toContain("section");
@@ -77,6 +102,22 @@ describe("checkLesson", () => {
     const errors = (await checkLesson(folder)).join();
     expect(errors).toContain("sample/diagram.svg: file is missing");
     expect(errors).toContain("sample/solution: Main.java is missing");
+  });
+
+  it("checks an extra example against its own sections, without a diagram", async () => {
+    rmSync(join(folder, "diagram.svg"));
+    write("lesson.mdx", "export const version = 1;\n\n## Problem\n## How the pattern fits\n## Your task\n<Hint>\n</Hint>\n## What changed\n");
+    expect(await checkLesson(folder, "sample/2")).toEqual([]);
+    write("lesson.mdx", "export const version = 1;\n\n## Problem\n## Your task\n<Hint>\n</Hint>\n## What changed\n");
+    expect(await checkLesson(folder, "sample/2")).toEqual([
+      'sample/2/lesson.mdx: missing or misplaced section "How the pattern fits"',
+    ]);
+  });
+
+  it("reports an extra example that hasn't been written", async () => {
+    const errors = (await checkLesson(join(folder, "3"), "sample/3")).join();
+    expect(errors).toContain("sample/3/lesson.mdx: file is missing");
+    expect(errors).toContain("sample/3/starter: Main.java is missing");
   });
 
   it("reports files the run API would refuse", async () => {

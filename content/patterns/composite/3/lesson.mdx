@@ -1,0 +1,56 @@
+export const version = 1;
+
+## Problem
+
+People search for an apartment with rules such as "at most 900 dollars, and a balcony *or* a garden".
+
+`ApartmentSearch` has a field for each rule and combines them in one long condition. It knows a single combination. "Cheap with a balcony, or large with a garden" is impossible, and so is any other mix that nobody planned for.
+
+## How the pattern fits
+
+A composite doesn't have to be a tree of *things*. It can be a tree of **rules**, where a group of rules is a rule itself.
+
+- The **component** is the interface `Rule`, with one method: `boolean accepts(Apartment apartment)`.
+- The **leaves** are simple rules. `Rule` has a single method, so a lambda is enough.
+- The **composites** are `AllOf` and `AnyOf`. Each holds a list of rules, which may contain other groups.
+
+## Your task
+
+1. Create the interface `Rule`.
+2. Create the records `AllOf(List<Rule> rules)` and `AnyOf(List<Rule> rules)`, which implement it.
+3. Reduce `ApartmentSearch` to one method, `find(List<Apartment> apartments, Rule rule)`.
+4. In `Main`, build the first search from lambdas and groups. The first line of output must stay the same.
+5. Add the search that was impossible before: (at most 700 dollars and a balcony) or (at least 80 m² and a garden).
+
+<Hints>
+<Hint>
+
+`AllOf` can stop as soon as one rule says no. `AnyOf` can stop as soon as one says yes. In both cases, think about what it means if the loop reaches its end.
+
+</Hint>
+<Hint>
+
+A group is a rule too, so you can put one group into another:
+
+```java
+Rule first = new AllOf(List.of(
+        apartment -> apartment.rent() <= 900,
+        new AnyOf(List.of(balcony, garden))));
+```
+
+Here `balcony` is a `Rule` such as `Apartment::balcony`. For the new search, it's the other way around: an `AnyOf` on the outside, with two `AllOf` groups in it.
+
+</Hint>
+</Hints>
+
+**Go further:** add a `Not` rule that turns the answer around. Is it a leaf or a composite?
+
+## What changed
+
+- **Any combination is possible,** and none of them needs a change in `ApartmentSearch`.
+- **The search is data.** You can build it from the check boxes a user has ticked.
+- **Groups nest freely,** because `AllOf` never asks whether a rule is simple or a group.
+
+The output has one more line than the starter's, for the new search.
+
+Java offers something similar: `Predicate` has the methods `and`, `or` and `negate`. For code that only filters, use those. Classes of your own pay off when rules must do more, such as describe themselves to the user or be saved.

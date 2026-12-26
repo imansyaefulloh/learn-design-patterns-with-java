@@ -1,0 +1,59 @@
+export const version = 1;
+
+## Problem
+
+An adventure game has a desert world and an ice world. Each needs an enemy, a treasure and a weather text that belong together.
+
+`Level` picks them one by one, with a `switch` for each. Run the code and read the ice level carefully. A **water bottle** is hidden in the snow: somebody forgot to add the ice world to `treasure()`, and the `default` branch quietly answered for the desert.
+
+Nothing in the code says that these three choices are one decision.
+
+## How the pattern fits
+
+- The **abstract factory** is a new interface, `World`. It has one method for each thing a level needs.
+- The **concrete factories** are `DesertWorld` and `IceWorld`. Each creates a complete, matching set.
+- The **products** are the `Enemy` record, and two plain strings. Products can be that simple.
+- The **client** is `Level`. It gets one world and never asks which one.
+
+## Your task
+
+1. Create the interface `World` with `Enemy enemy()`, `String treasure()` and `String weather()`.
+2. Write `DesertWorld` and `IceWorld`. In the ice world, the treasure is a `"warm blanket"`.
+3. Give `Level` a `World` instead of a name, and remove all three `switch` statements.
+4. Update `Main`, and check that the ice level now makes sense.
+
+<Hints>
+<Hint>
+
+Read only the `case "ice"` lines in the three `switch` statements. One of them doesn't have such a line. That's the mistake, and the compiler couldn't see it. What does the compiler say if a class that implements `World` leaves out a method?
+
+</Hint>
+<Hint>
+
+Everything about one world moves into one class, and `Level` only asks for it:
+
+```java
+public class IceWorld implements World {
+    @Override
+    public String weather() {
+        return "Snow falls on the frozen lake.";
+    }
+
+    // the enemy, and the treasure that was missing
+}
+```
+
+In `Level`, `weather()` becomes `world.weather()`.
+
+</Hint>
+</Hints>
+
+**Go further:** add a jungle world. Then add a method `music()` to `World`. The compiler helps you with both. What does it point out each time?
+
+## What changed
+
+- **The bug can't come back.** A world that doesn't implement `treasure()` doesn't compile.
+- **One choice instead of three.** `new Level(new IceWorld())` decides everything at once.
+- **`Level` is only about playing.** It works with worlds that don't exist yet.
+
+New *worlds* are easy, but a new *kind of thing* is not: adding `music()` means changing every world. In this case that's what you want, because each world needs its own music. If it isn't, give the interface a `default` method.

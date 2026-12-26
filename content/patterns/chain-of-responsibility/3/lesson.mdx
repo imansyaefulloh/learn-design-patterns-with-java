@@ -1,0 +1,56 @@
+export const version = 1;
+
+## Problem
+
+A ticket machine gives change. It has tubes for 200, 50 and 10 cents, and each tube holds a limited number of coins.
+
+`ChangeMaker` treats the tubes one after the other, with a copy of the same four lines for each. A tube for 100 cents would be the next copy, and it would have to go to the right place. Another machine in the city has other tubes, so it needs its own class.
+
+## How the pattern fits
+
+Until now, one handler dealt with the whole request. Here, **everyone does a part** and passes the rest on.
+
+- The **handler** is a new class, `CoinTube`. It pays what it can, and gives the remaining amount to the next tube.
+- All handlers have the same class. They only differ in their data: the value of the coin and the number of coins.
+- The **end of the chain** matters. If something is left over after the last tube, the machine must say so.
+
+## Your task
+
+1. Create `CoinTube` with a coin value, a number of coins and the next tube, which may be `null`.
+2. Write `int pay(int cents)`. It uses as many coins as possible, asks the next tube to pay the rest, and returns what is still missing at the end.
+3. Build the chain in `MachineSetup`, from the largest coin to the smallest.
+4. Let `ChangeMaker` hold only the first tube, and print the result.
+
+<Hints>
+<Hint>
+
+`give` contains the same block three times, only with other numbers. One such block is what a tube does. The amount that's left over goes to the next tube. What does the last tube do with it?
+
+</Hint>
+<Hint>
+
+A tube can't give more coins than it has, and doesn't need more than fit into the amount:
+
+```java
+public int pay(int cents) {
+    int used = Math.min(cents / value, coins);
+    // take the coins out, and print them if there are any
+    int rest = cents - used * value;
+    return next == null ? rest : next.pay(rest);
+}
+```
+
+In `MachineSetup`, create the tube for the 10s first, because the others need it as their next one.
+
+</Hint>
+</Hints>
+
+**Go further:** add a tube for 100 cents. Then put it in the wrong place on purpose. Is the change still correct? Is it still sensible?
+
+## What changed
+
+- **The rule for a tube exists once.** Four lines, instead of four lines per coin.
+- **Machines differ in their setup, not in their code.**
+- **The leftover can't be ignored,** because `pay` returns it.
+
+This simple method always starts with the largest coin. That isn't always enough: with one 50 cent coin and three 20 cent coins, it can't pay 60 cents, although 20 + 20 + 20 would work. A chain sees one step at a time, so for problems that need the whole picture, choose another solution.

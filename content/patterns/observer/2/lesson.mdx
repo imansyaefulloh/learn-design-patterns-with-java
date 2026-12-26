@@ -1,0 +1,60 @@
+export const version = 1;
+
+## Problem
+
+A sensor measures how wet the soil in a garden is. A pump and a phone want to know.
+
+`MoistureSensor` doesn't know them, which is good. Instead, `Garden` asks the sensor again and again, and passes the value on when it has changed. This is called **polling**. Run the code: the sensor was asked six times, for only three different values.
+
+`Garden` also remembers the last value for everybody, and every new device has to be added to its loop.
+
+## How the pattern fits
+
+Turn it around. The sensor knows best when its value changes, so it should speak up.
+
+- The **subject** is `MoistureSensor`. It keeps a list of listeners.
+- The **observers** need no interface of their own. Java's `IntConsumer` means "something that accepts a number", so a lambda or a method reference will do.
+- `Garden` disappears. Its only job was asking.
+
+## Your task
+
+1. Give `MoistureSensor` a list of `IntConsumer` and a method `onChange(IntConsumer listener)`.
+2. In `measure`, compare the new value with the last one. If it has changed, tell every listener with `accept(value)`.
+3. In `Main`, connect the devices: `sensor.onChange(pump::react)`, and the same for the phone.
+4. Delete `Garden` and the method `read()`.
+
+<Hints>
+<Hint>
+
+`Garden` remembers the last value because it has to ask again and again. The sensor knows right away when there's a new value. So the `last` field and the comparison move into `MoistureSensor`.
+
+</Hint>
+<Hint>
+
+The sensor stops early if nothing has changed:
+
+```java
+public void measure(int moisture) {
+    if (moisture == last) {
+        return;
+    }
+    // remember the value, then tell every listener
+}
+```
+
+Nobody asks the sensor any more, so the line in `Main` that counts the questions can go too.
+
+</Hint>
+</Hints>
+
+**Go further:** let `onChange` return a `Runnable` that removes the listener again. Lambdas are hard to remove otherwise. Why?
+
+## What changed
+
+- **No useless questions.** Listeners hear about three changes, and nobody asks six times.
+- **The memory of the last value moved** to the object it belongs to.
+- **A new device is one line in `Main`.**
+
+The last line of the starter's output, about the questions, is gone.
+
+Polling isn't always wrong. If a value changes a thousand times per second and you show it once per second, asking once per second is better than being told a thousand times.

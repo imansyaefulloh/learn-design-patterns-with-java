@@ -23,6 +23,11 @@ describe("App", () => {
     expect(screen.getByRole("link", { name: /all patterns/i })).toHaveAttribute("href", "/");
   });
 
+  it.each(["/patterns/strategy/4", "/patterns/strategy/1", "/patterns/strategy/starter"])("shows the same help for %s", async (path) => {
+    open(path);
+    expect(await screen.findByRole("heading", { name: /page not found/i })).toBeVisible();
+  });
+
   it("shows the same help for an unknown pattern", async () => {
     open("/patterns/not-a-pattern");
     expect(await screen.findByRole("heading", { name: /page not found/i })).toBeVisible();

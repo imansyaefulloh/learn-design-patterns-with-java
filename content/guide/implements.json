@@ -1,0 +1,31 @@
+{
+  "boxes": [
+    {
+      "id": "s",
+      "col": 0,
+      "row": 0,
+      "kind": "interface",
+      "title": "Shape",
+      "lines": [
+        "area()"
+      ]
+    },
+    {
+      "id": "c",
+      "col": 0,
+      "row": 1,
+      "title": "Circle",
+      "lines": [
+        "radius: double",
+        "area()"
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "from": "c",
+      "to": "s",
+      "type": "implements"
+    }
+  ]
+}

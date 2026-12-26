@@ -1,0 +1,20 @@
+Best rating:
+  Taro
+  Lotus
+  Basil
+  Corner Grill
+Closest:
+  Corner Grill
+  Lotus
+  Basil
+  Taro
+Cheapest:
+  Corner Grill
+  Basil
+  Taro
+  Lotus
+Best rating, then closest:
+  Lotus
+  Taro
+  Basil
+  Corner Grill

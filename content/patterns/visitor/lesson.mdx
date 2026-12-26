@@ -24,13 +24,44 @@ A **Visitor** moves each task out into its own class, with one method for each k
 
 The step that looks strange is `accept`. Why not call the visitor directly? In a loop, Java knows only that it has *some* `Exhibit`. The object itself knows exactly what it is. So you ask the object, and `Painting` answers by calling `visitPainting(this)`. This is called *double dispatch*.
 
+Follow one call, `exhibit.accept(insuranceValue)`, for the painting "Winter Harbor":
+
+1. The object is a `Painting`, so Java runs the `accept` method of `Painting`.
+2. Its only line is `return visitor.visitPainting(this);`. Here, `this` is certainly a `Painting`.
+3. The visitor is an `InsuranceValue`, so its `visitPainting` runs. It calculates 1000 + 50 × 120 = 7000.
+4. The result goes back through `accept` to the loop.
+
+So the method that runs was chosen twice: first by the kind of exhibit, then by the task.
+
 ## Your task
 
 1. Create `ExhibitVisitor<R>` with `R visitPainting(Painting painting)` and `R visitStatue(Statue statue)`. `R` stands for the type of the result, because one task returns a number and another returns text.
-2. In `Exhibit`, replace `valueInDollars()` and `careTask()` with `<R> R accept(ExhibitVisitor<R> visitor);`.
+2. In `Exhibit`, replace `valueInDollars()` and `careTask()` with `<R> R accept(ExhibitVisitor<R> visitor);`. The `<R>` at the start means that `accept` works for any type of result: give it an `ExhibitVisitor<Integer>`, and you get an `Integer` back.
 3. Implement `accept` in both records. Each is a single line.
 4. Move the formulas into `InsuranceValue` and the care rules into `CareTask`.
 5. Use both visitors in `Main`.
+
+<Hints>
+<Hint>
+
+Each exhibit answers only one question in `accept`: "what am I?" A painting answers by calling `visitPainting`, a statue by calling `visitStatue`. The visitor knows what to do with each of them.
+
+</Hint>
+<Hint>
+
+This is the line that connects both sides:
+
+```java
+@Override
+public <R> R accept(ExhibitVisitor<R> visitor) {
+    return visitor.visitPainting(this);
+}
+```
+
+`InsuranceValue` returns numbers, so it implements `ExhibitVisitor<Integer>`. In its methods, you get the exhibit as a parameter. So `ageInYears` becomes `painting.ageInYears()`.
+
+</Hint>
+</Hints>
 
 **Go further:** add a `PackingInstructions` visitor. You shouldn't have to open `Painting` or `Statue`. Then add a `Photograph` exhibit, and see how much *that* takes.
 

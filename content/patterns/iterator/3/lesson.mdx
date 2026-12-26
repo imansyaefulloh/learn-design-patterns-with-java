@@ -1,0 +1,61 @@
+export const version = 2;
+
+## Problem
+
+A bank delivers transactions in pages. `Reports` needs them for two things: the total, and the first shop above a certain amount.
+
+Compare the two methods in `Reports`. Each is about ten lines long, and only one or two of those lines are the actual report. The rest is about pages: start at 0, load, check for empty, go to the next, load again.
+
+Every new report will repeat that, and it's easy to get wrong. Leave out `page++` and the loop never ends. And if the bank switches from page numbers to something else, you have to rewrite every report.
+
+## How the pattern fits
+
+The repeating dates were easy to calculate. Here, getting the next element can mean loading a page, so the iterator has more to remember. This is the hardest of the three examples.
+
+- The **iterable collection** is a new class, `TransactionHistory`.
+- The **iterator** is a new class, `PageIterator`. It asks `BankApi` for a page only when it needs one.
+- The **client** is `Reports`. It sees transactions, and no pages.
+
+## Your task
+
+1. Write `PageIterator`, which implements `Iterator<Transaction>`. It needs the current page, a position in it, and the number of the next page.
+2. Load a page only when it's needed, inside `hasNext()`. Calling `hasNext()` twice in a row must not skip anything.
+3. Let `next()` throw a `NoSuchElementException` when there's nothing left. That's what Java expects.
+4. Write `TransactionHistory`, which implements `Iterable<Transaction>`.
+5. Give `Reports` an `Iterable<Transaction>`, and shorten both methods to a simple `for` loop. In `Main`, pass it a `TransactionHistory`.
+
+The output should stay exactly the same, *including* the lines about loading pages. Finding the first shop should still stop after page 0.
+
+<Hints>
+<Hint>
+
+You need a new page in two cases: at the very beginning, and when you've used up the current page. An *empty* page is something else. It means that there's nothing more to come, so don't load another one after it.
+
+</Hint>
+<Hint>
+
+`hasNext()` loads if it has to, and only then answers:
+
+```java
+public boolean hasNext() {
+    // No page yet, or this one is used up and wasn't empty?
+    // Then load the next page, and start at position 0.
+    return index < current.size();
+}
+```
+
+A second call finds a page with something left in it, so it changes nothing. In `next()`, call `hasNext()` first.
+
+</Hint>
+</Hints>
+
+**Go further:** write a report that prints the largest transaction. How many lines does it take now?
+
+## What changed
+
+- **The reports say what they mean.** `firstShopAbove` is a loop and a condition.
+- **The page logic exists once,** so you can test it once.
+- **`Reports` accepts any `Iterable`.** In a test, you can give it a plain `List`.
+- **Nothing is loaded too early.** The iterator fetches a page when someone asks for it.
+
+The tricky part didn't vanish. `PageIterator` needs some care, but only one person has to think it through, one time.

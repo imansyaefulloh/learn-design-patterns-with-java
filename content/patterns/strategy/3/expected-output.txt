@@ -1,0 +1,8 @@
+Bill: 100.00
+  Kim pays 33.34
+  Raj pays 33.33
+  Elsa pays 33.33
+Bill: 100.00
+  Kim pays 25.00
+  Raj pays 42.00
+  Elsa pays 33.00

@@ -1,0 +1,57 @@
+export const version = 1;
+
+## Problem
+
+An energy advisor visits homes and writes two reports: what each device costs per year, and how to save money. A solar panel has a negative cost, because it earns money.
+
+The devices are simple records, and the reports are separate classes, `CostReport` and `AdviceReport`. That's a good start. But each report finds out the type of a device with a chain of `instanceof`. When solar panels were added, `CostReport` was updated and `AdviceReport` wasn't. Run the code: the advice for the solar panel is "nothing to say", although there's a lot to say about cleaning it.
+
+## How the pattern fits
+
+The goal is the same as in the other examples: operations live outside the classes, and **no type can be forgotten**. Since Java 21, you can reach it without `accept` methods.
+
+- The **elements** are the records `Fridge`, `Lamp` and `SolarPanel`. Their interface, `Device`, becomes `sealed`: it lists every class that may implement it.
+- An **operation** is a method with a `switch` over the device. Because `Device` is sealed, the compiler knows all types and refuses a `switch` that misses one.
+
+## Your task
+
+1. Add `sealed` and `permits Fridge, Lamp, SolarPanel` to `Device`.
+2. Rewrite `CostReport` with a `switch` that has a `case` for each record, and *no* `default`.
+3. Do the same in `AdviceReport`. Leave out the solar panel at first, and read the compiler's message.
+4. Add the missing advice: "clean it twice a year".
+
+<Hints>
+<Hint>
+
+With `sealed`, the compiler knows that there are only three kinds of devices. It can only warn you about a missing one if the `switch` has no `default`, because a `default` would silently accept anything.
+
+</Hint>
+<Hint>
+
+A `case` can take the record apart, so you get its values as variables:
+
+```java
+int kwh = switch (device) {
+    case Fridge(int kwhPerYear) -> kwhPerYear;
+    // the lamp has two values, and the solar panel counts as negative
+};
+```
+
+In `AdviceReport`, write `return switch (device) { … };` in the same way.
+
+</Hint>
+</Hints>
+
+**Go further:** add a `Heater` record. How many errors do you get, and are they in the right places?
+
+## What changed
+
+- **The compiler keeps the list.** Forgetting a type is an error now, not a wrong report.
+- **Much less code than a classic visitor.** No `accept`, no visitor interface.
+- **Record patterns unpack the data.** `case Lamp(int watts, int hoursPerDay)` gives you both values at once.
+
+The output differs in one line, the advice for the solar panel.
+
+Never add a `default` branch to such a `switch`. It would answer for every type you add later, and the compiler would stay silent.
+
+So when do you still need the classic pattern? When others must be able to add operations to your library in older Java versions, or when a visitor has to keep a state while it walks through a large structure. For new code, start with `sealed` and `switch`.

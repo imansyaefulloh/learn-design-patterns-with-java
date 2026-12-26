@@ -31,6 +31,28 @@ From outside, it looks as if the book had changed its class. Inside, it only rep
 
 The output should stay the same.
 
+<Hints>
+<Hint>
+
+Take one state, for example "available", and read all three methods of `LibraryBook` as if the other states didn't exist. You find one branch in each method. These three branches are the whole class `Available`.
+
+</Hint>
+<Hint>
+
+Each method prints its message and says which state comes next:
+
+```java
+public BookState borrow(String title) {
+    System.out.println(title + ": enjoy reading");
+    return new Borrowed();
+}
+```
+
+The book has to keep this answer. If you only call `state.borrow(title)`, the book stays in its old state. What's missing in front of the call?
+
+</Hint>
+</Hints>
+
 **Go further:** add an `InRepair` state that a book enters through a new `sendToRepair()` action. The compiler will show you every place that needs a decision.
 
 ## What changed

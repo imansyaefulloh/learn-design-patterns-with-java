@@ -1,0 +1,55 @@
+export const version = 1;
+
+## Problem
+
+An app sets up smart homes. It supports two brands, Lumo and Nordhus. A lamp from one brand doesn't understand a motion sensor from the other, so every room must use a single brand.
+
+`RoomSetup` creates the devices itself. Its `if` compares the brand twice, and the classes `LumoLamp`, `LumoSensor`, `NordhusLamp` and `NordhusSensor` are all named there. Only discipline prevents a Lumo lamp from meeting a Nordhus sensor.
+
+## How the pattern fits
+
+This time the products have behavior, so each kind gets its own interface. They exist already: `Lamp` and `Sensor`.
+
+- The **abstract factory** is a new interface, `Brand`, with `createLamp` and `createSensor`.
+- The **concrete factories** are `Lumo` and `Nordhus`.
+- The **client** is `RoomSetup`. It connects a lamp with a sensor, and knows only the interfaces.
+
+## Your task
+
+1. Create the interface `Brand` with `Lamp createLamp(String room)` and `Sensor createSensor(Lamp lamp)`.
+2. Write `Lumo` and `Nordhus`, using the four device classes that are already there.
+3. Pass a `Brand` to the constructor of `RoomSetup`, and remove every mention of a concrete device.
+4. In `Main`, choose the brand once per home.
+
+<Hints>
+<Hint>
+
+Both `if` statements in `addRoom` ask for the brand. If somebody changes only one of them, a lamp gets a sensor from another brand. A `Brand` object answers both questions, so the two answers always fit together.
+
+</Hint>
+<Hint>
+
+The room setup creates the lamp first, because the sensor needs it:
+
+```java
+public void addRoom(String room) {
+    Lamp lamp = brand.createLamp(room);
+    // ask the same brand for the sensor
+    sensor.motion();
+}
+```
+
+Each brand class has two methods with one line each.
+
+</Hint>
+</Hints>
+
+**Go further:** write a `FakeBrand` whose lamp only counts how often it was switched on. Now you can test `RoomSetup` without any device.
+
+## What changed
+
+- **Mixed brands aren't possible inside a room.** Both devices come from the same factory.
+- **`RoomSetup` knows no brand.** Search it for "Lumo": there's nothing to find.
+- **The choice moved to the edge.** `Main` decides, everything else just works with what it gets.
+
+The solution has more files than the starter, and that is the usual price. With one brand it would be a waste. With two brands and two devices it's about even. With five of each, the starter would be very hard to keep correct.

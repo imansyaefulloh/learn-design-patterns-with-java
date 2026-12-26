@@ -1,0 +1,4 @@
+Leo opens the profile of Leo: Designer, salary 3900
+Leo opens the profile of Nina: (not allowed)
+Mara opens the profile of Nina: Engineer, salary 4600
+Leo searches for Nina: (not allowed)

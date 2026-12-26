@@ -1,0 +1,59 @@
+export const version = 1;
+
+## Problem
+
+A company offers city tours. Every tour has the same frame: welcome the guests, walk through some stops, take a break if the tour is long, and say goodbye.
+
+`TourGuide` contains all tours in one class. Inside `run`, `if (tour.equals("food"))` appears three times, at different points of the same sequence. The frame, which should be the clearest part, is hard to see.
+
+## How the pattern fits
+
+- The **abstract class** is `CityTour`. Its `final` method `run()` is the frame.
+- **Steps that must be filled in** are abstract: `name()` and `walk()`.
+- A **hook** is a step with a harmless default. `needsBreak()` returns `false`, and only long tours override it.
+- The **concrete classes** are `FoodTour` and `OldTownTour`.
+
+The shop reports had a required step and a hook too. That hook *did* something: it printed the tasks. This one *answers a question*, and `run()` uses the answer to decide what happens.
+
+## Your task
+
+1. Make an abstract class `CityTour` with a `final void run()` that contains the frame.
+2. Declare `name()` and `walk()` as `protected abstract`, and `needsBreak()` as an ordinary method that returns `false`.
+3. Write `FoodTour` and `OldTownTour`. Only the old town tour needs a break.
+4. Use both in `Main`, and delete `TourGuide`.
+
+<Hints>
+<Hint>
+
+The three `if` statements in `run` always ask the same question. The welcome only differs in the name, the middle part is completely different, and the break is a yes or no. That gives you the three methods.
+
+</Hint>
+<Hint>
+
+`run` contains the frame, and asks the subclass where the tours differ:
+
+```java
+public final void run() {
+    System.out.println("Welcome to the " + name() + " tour!");
+    walk();
+    if (needsBreak()) {
+        System.out.println("  Take a break");
+    }
+    // say goodbye
+}
+```
+
+`FoodTour` doesn't mention the break at all, because `needsBreak()` already returns `false`.
+
+</Hint>
+</Hints>
+
+**Go further:** guests of a night tour get a lamp after the welcome. Add a hook for it. What should its default do?
+
+## What changed
+
+- **The frame is visible.** `run()` reads like the plan of a tour.
+- **Every tour is in one place,** instead of in three branches.
+- **Required and optional steps are clearly different.** Forget `walk()`, and the class doesn't compile. Forget `needsBreak()`, and the default applies.
+
+Keep the number of hooks small. Each one is a question that every author of a tour has to understand. When you count more hooks than steps, separate objects are probably the better design.

@@ -1,0 +1,56 @@
+export const version = 1;
+
+## Problem
+
+In a role-playing game, a hero finds gear: a sharp sword, a heavy shield, a magic ring. Gear changes the hero's attack and defense, and it can be found or lost during the game.
+
+The first version uses inheritance. `HeroWithSword` extends `Hero`, and `HeroWithSwordAndShield` extends that. Now the hero finds a ring. Do you need `HeroWithRing`, `HeroWithSwordAndRing`, and all the others? And how do you put a sword into the hands of a hero who *already exists*?
+
+## How the pattern fits
+
+- The **component** is an interface, `Fighter`, with `attack()`, `defense()` and `description()`.
+- The **concrete component** is `Hero`.
+- The **base decorator** is `Gear`. It wraps a fighter and passes every question on. With three methods, this saves a lot of repetition.
+- The **concrete decorators** are `Sword`, `Shield` and `Ring`. Each overrides only what it changes.
+
+## Your task
+
+1. Create the interface `Fighter`, and let `Hero` implement it.
+2. Write the abstract class `Gear`, which implements `Fighter` by asking the wrapped one.
+3. Write `Sword` (attack +5) and `Shield` (defense +4, attack -1).
+4. Add the ring, which the starter couldn't offer: it doubles the attack.
+5. In `Main`, let the hero find the gear one by one, by wrapping the same `Fighter` variable again.
+
+<Hints>
+<Hint>
+
+`Gear` passes all three questions on to the fighter it wraps, and changes nothing. A piece of gear only overrides the methods where it makes a difference. Which ones does a sword need?
+
+</Hint>
+<Hint>
+
+In a subclass of `Gear`, `super` gives you the answer of the wrapped fighter:
+
+```java
+@Override
+public int attack() {
+    return super.attack() + 5;
+}
+```
+
+In `Main`, wrap the same variable again each time: `runa = new Sword(runa);`. The ring doubles everything that's inside it, so it matters when it's found.
+
+</Hint>
+</Hints>
+
+**Go further:** give the hero two swords. What would it take to forbid that?
+
+## What changed
+
+- **Gear is picked up while the game runs.** Inheritance decides when you write the code; wrapping decides when it runs.
+- **Three kinds of gear are three classes,** not one for every combination.
+- **`Gear` keeps each decorator short.** `Sword` doesn't mention defense at all.
+
+The output continues where the starter had to stop, with the ring.
+
+Order matters again: a ring around a sword doubles the bonus of the sword, too. And losing gear is awkward, because the sword may be buried in the middle of the chain. If players often drop things, a plain list of items is the better design.

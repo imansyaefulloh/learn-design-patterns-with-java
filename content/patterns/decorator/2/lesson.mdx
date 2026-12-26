@@ -1,0 +1,55 @@
+export const version = 1;
+
+## Problem
+
+A chat prepares messages before it shows them. It can hide rude words, shorten long texts, and add the sender's name. Each chat room uses a different selection.
+
+`MessageFormatter` has a `boolean` for every step, and the order of the steps is fixed inside `format`. Run the code and look at the last line. The family room wants 20 characters of *message*, but the name is added first and uses up part of them. Another order would need another `boolean`.
+
+## How the pattern fits
+
+- The **component** is a new interface, `Formatter`, with `String format(String sender, String text)`.
+- The **concrete component** is `PlainText`, which returns the text unchanged.
+- The **decorators** are `HideRudeWords`, `Shorten` and `WithName`. Each wraps another formatter, takes its result, and changes one thing.
+
+For the parcel, the order only mattered for the price of the insurance. Here it changes what people read, and *you* choose it by the order of wrapping.
+
+## Your task
+
+1. Create `Formatter` and `PlainText`.
+2. Turn each step into a decorator that holds an `inner` formatter. Let `inner` work first, then change its result.
+3. Build both rooms in `Main`. The team room should print what it printed before.
+4. For the family room, shorten first and add the name last.
+
+<Hints>
+<Hint>
+
+The innermost formatter works first, and the outermost one last. In the old class, the text was shortened *after* the name was added, so the name used up some of the 20 characters. Which formatter has to be on the outside?
+
+</Hint>
+<Hint>
+
+Each decorator lets `inner` work first, then changes the result:
+
+```java
+@Override
+public String format(String sender, String text) {
+    String result = inner.format(sender, text);
+    // shorten the result if it's too long
+}
+```
+
+For the family room, start with `new PlainText()` and wrap it three times: hide the rude words, shorten, add the name.
+
+</Hint>
+</Hints>
+
+**Go further:** add a decorator that counts messages. It returns the text unchanged. Does its position matter?
+
+## What changed
+
+- **The order is visible.** Read a chain from the inside out: plain text, hide, shorten, name.
+- **Every room picks its own steps,** and no step knows about the others.
+- **The family room is fixed.** Only the message is shortened, so the output differs from the starter's.
+
+The freedom has a price: a wrong order compiles without complaint. If only a few orders make sense, give them names, with a method such as `familyRoom()`, so nobody has to build the chain again.

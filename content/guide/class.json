@@ -1,0 +1,15 @@
+{
+  "boxes": [
+    {
+      "id": "p",
+      "col": 0,
+      "row": 0,
+      "title": "Parcel",
+      "lines": [
+        "weight: int",
+        "price()"
+      ]
+    }
+  ],
+  "arrows": []
+}

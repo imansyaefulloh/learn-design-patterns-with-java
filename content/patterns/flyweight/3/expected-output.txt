@@ -1,0 +1,2 @@
+First: Reading[station=Station[name=Tromso, country=Norway, altitude=10], celsius=0]
+30000 readings, 3 station objects

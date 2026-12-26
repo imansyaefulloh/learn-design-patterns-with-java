@@ -1,11 +1,16 @@
 import { indentWithTab } from "@codemirror/commands";
 import { java } from "@codemirror/lang-java";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { EditorState, Prec } from "@codemirror/state";
+import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
+import { EditorState, Prec, type Text } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
+import type { LocatedError } from "./compileErrors";
+
+/** The line starts at 1, the column at 0. */
+export type Position = { line: number; column: number };
 
 type Props = {
   value: string;
@@ -13,6 +18,11 @@ type Props = {
   /** Read out by screen readers, such as "Main.java". */
   label: string;
   describedBy: string;
+  /** Their lines are underlined. */
+  errors: LocatedError[];
+  /** Puts the cursor there, once. */
+  jump: Position | undefined;
+  onJumped: () => void;
   onChange: (value: string) => void;
   onRun: () => void;
 };
@@ -26,6 +36,15 @@ const theme = EditorView.theme(
     ".cm-cursor": { borderLeftColor: "#ffb454" },
     "&.cm-focused": { outline: "2px solid #7ab8ff", outlineOffset: "-2px" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "#33507a !important" },
+    ".cm-lintRange-error": {
+      backgroundImage: "none",
+      textDecoration: "underline wavy #ff8a7d 1px",
+      textUnderlineOffset: "4px",
+      textDecorationSkipInk: "none",
+    },
+    ".cm-tooltip": { backgroundColor: "#0d1a2c", color: "#e3ebf5", border: "1px solid #2b4263", borderRadius: "6px" },
+    ".cm-diagnostic": { padding: "8px 12px", fontSize: "13px", whiteSpace: "pre-wrap" },
+    ".cm-diagnostic-error": { borderLeft: "3px solid #ff8a7d" },
     ".cm-matchingBracket": { backgroundColor: "#33507a", color: "inherit" },
   },
   { dark: true },
@@ -40,12 +59,23 @@ const highlighting = HighlightStyle.define([
   { tag: [tags.function(tags.variableName), tags.definition(tags.variableName)], color: "#e3ebf5" },
 ]);
 
+function toDiagnostics(errors: LocatedError[], doc: Text): Diagnostic[] {
+  return errors.flatMap(({ lineNow, message }) => {
+    if (!lineNow || lineNow > doc.lines) return [];
+    const { from, to, text } = doc.line(lineNow);
+    const code = text.trim();
+    const start = from + text.indexOf(code);
+    return [{ from: start, to: Math.min(start + code.length, to), severity: "error" as const, message }];
+  });
+}
+
 /** A Java editor. Give it a new `key` to show a different file. */
-export function CodeEditor({ value, readOnly, label, describedBy, onChange, onRun }: Props) {
+export function CodeEditor({ value, readOnly, label, describedBy, errors, jump, onJumped, onChange, onRun }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const changed = useEffectEvent(onChange);
   const runRequested = useEffectEvent(onRun);
+  const jumped = useEffectEvent(onJumped);
   const initialValue = useEffectEvent(() => value);
 
   useEffect(() => {
@@ -83,6 +113,21 @@ export function CodeEditor({ value, readOnly, label, describedBy, onChange, onRu
       editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
     }
   }, [value]);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (editor) editor.dispatch(setDiagnostics(editor.state, toDiagnostics(errors, editor.state.doc)));
+  }, [errors]);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || !jump) return;
+    const line = editor.state.doc.line(Math.min(jump.line, editor.state.doc.lines));
+    const position = Math.min(line.from + jump.column, line.to);
+    editor.dispatch({ selection: { anchor: position }, effects: EditorView.scrollIntoView(position, { y: "center" }) });
+    editor.focus();
+    jumped();
+  }, [jump]);
 
   return <div ref={parent} className="h-full min-h-0" />;
 }

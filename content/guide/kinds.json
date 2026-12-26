@@ -1,0 +1,26 @@
+{
+  "boxes": [
+    {
+      "id": "s",
+      "col": 0,
+      "row": 0,
+      "kind": "interface",
+      "title": "Shape",
+      "lines": [
+        "area()"
+      ]
+    },
+    {
+      "id": "r",
+      "col": 1,
+      "row": 0,
+      "kind": "abstract",
+      "title": "Report",
+      "lines": [
+        "print()",
+        "title()"
+      ]
+    }
+  ],
+  "arrows": []
+}

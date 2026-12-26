@@ -1,0 +1,6 @@
+Pump: off at 45%
+Phone: the soil is at 45%
+Pump: on at 28%
+Phone: the soil is at 28%
+Pump: off at 52%
+Phone: the soil is at 52%

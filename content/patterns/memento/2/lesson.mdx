@@ -1,0 +1,60 @@
+export const version = 1;
+
+## Problem
+
+An adventure game saves a checkpoint before a dangerous room. If the hero falls, the game goes back to it.
+
+`Game` does the saving. It reads the hero's health, position and keys through getters, keeps them in fields of its own, and writes them back through setters. Run the code. After the fall, the hero is back at the bridge with full health, but still carries the key from the cave. The key was added to the game last week, and nobody updated `Game`.
+
+The setters are a problem of their own: any class could call `setHealth(9999)`.
+
+## How the pattern fits
+
+- The **originator** is `Hero`. Only the hero knows everything that belongs to a checkpoint.
+- The **memento** is `Checkpoint`, a small `final` class *inside* `Hero`. Its fields and constructor are private. `Hero` can still use them, because it's the enclosing class. Nobody else can. A public record wouldn't hide anything, because everyone can read the values of a record.
+- The **caretaker** is `Game`. It keeps the checkpoint, and can't look inside.
+
+## Your task
+
+1. In `Hero`, add a `public static final class Checkpoint` with private final fields and a private constructor.
+2. Add `Checkpoint save()` and `void restore(Checkpoint checkpoint)`. Copy the set of keys.
+3. Let `Game` keep a single `Checkpoint` instead of three values.
+4. Replace the setters of `Hero` with methods that say what happens: `enter(String newRoom)`, `take(String key)` and `fall()`. Use them in `Game`.
+5. Remove the getters. Nobody needs them now.
+
+<Hints>
+<Hint>
+
+Run the code. After the fall, the hero still has the cave key, because `Game` only saves the health and the room. If the hero saves itself, `Game` doesn't have to know what belongs to a hero.
+
+</Hint>
+<Hint>
+
+The set of keys has to be copied twice, once in each direction:
+
+```java
+public Checkpoint save() {
+    return new Checkpoint(health, room, Set.copyOf(keys));
+}
+
+public void restore(Checkpoint checkpoint) {
+    health = checkpoint.health;
+    room = checkpoint.room;
+    // a new HashSet with the saved keys
+}
+```
+
+`Set.copyOf` returns a set that can't change. If the hero used it directly, picking up the next key would fail.
+
+</Hint>
+</Hints>
+
+**Go further:** keep a list of checkpoints, one per room, and let the player choose. Does `Hero` have to change?
+
+## What changed
+
+- **The key is gone after the fall,** as it should be. The output differs from the starter's.
+- **New fields have one home.** Add coins to `Hero`, and you see `save` and `restore` right next to them.
+- **No setters.** Other classes can let the hero fall, but they can't set the health to 9999.
+
+The budget plan's version was closed too. Here you see what that protects. If `Game` could read a checkpoint, it would soon depend on what's inside, and every change to the hero could break the game.

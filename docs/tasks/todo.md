@@ -165,18 +165,18 @@ Connect the Run button to the API.
 
 ### [ ] T17: Create the GitHub repository and core CI [You]
 Create the repository, push, and run the web, server and lesson checks on every pull request and push to `main`. The owner confirms the account, name and visibility first.
-- [ ] The three jobs pass on `main`.
-- [ ] `main` accepts changes only through pull requests with passing checks.
-- [ ] Workflow permissions are read-only, and third-party actions are pinned to a commit SHA.
+- [x] The three jobs pass on `main`.
+- [x] `main` accepts changes only through pull requests with passing checks.
+- [x] Workflow permissions are read-only, and third-party actions are pinned to a commit SHA.
 
 **Verify:** open a pull request with a deliberately failing test and confirm that merging is blocked.
 **Depends on:** T7, T13, T16 · **Size:** S · **Files:** `.github/workflows/ci.yml`
 
 ### [ ] T18: Run sandbox tests in CI
 Add jobs for the sandbox and Compose files.
-- [ ] CI installs gVisor and runs the hostile code tests with it.
-- [ ] CI validates the development Compose setup. T27 adds production.
-- [ ] Both jobs are required before merging.
+- [x] CI installs gVisor and runs the hostile code tests with it.
+- [x] CI validates the development Compose setup. T27 adds production.
+- [x] Both jobs are required before merging.
 
 **Verify:** the job log shows the `runsc` runtime, and weakening one sandbox option on a test branch fails the job.
 **Depends on:** T17 · **Size:** S · **Files:** `.github/workflows/ci.yml`
@@ -274,9 +274,9 @@ Run prebuilt images with production limits.
 
 ### [ ] T28: Add end-to-end tests to CI
 Test the learner journey against the production setup.
-- [ ] One test covers: open a lesson, edit, run, view the solution, mark as done, reload, and find the work intact.
-- [ ] Others cover a compile error and a timeout.
-- [ ] The job is required before merging and saves traces when it fails.
+- [x] One test covers: open a lesson, edit, run, view the solution, mark as done, reload, and find the work intact.
+- [x] Others cover a compile error and a timeout.
+- [x] The job is required before merging and saves traces when it fails.
 
 **Verify:** `npm run test:e2e` passes locally and in CI, 3 times in a row.
 **Depends on:** T17, T24, T25, T27 · **Size:** M · **Files:** `web/playwright.config.ts`, `web/e2e/lesson.spec.ts`, `.github/workflows/ci.yml`

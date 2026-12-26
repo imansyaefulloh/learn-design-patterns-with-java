@@ -29,6 +29,30 @@ Notice who calls whom. Usually your code calls a library. Here the base class ca
 
 `Main` and the output should stay the same.
 
+<Hints>
+<Hint>
+
+Compare the two `print` methods line by line. Only two places differ: the name in the title, and what happens between the total and "Report finished". Each of these becomes a method that the subclasses can fill in.
+
+</Hint>
+<Hint>
+
+The shared method keeps the order of the steps, and calls the two others at the right moment:
+
+```java
+public final void print(List<Integer> salesInCents) {
+    System.out.println("=== " + shopName() + " ===");
+    // calculate and print the total
+    printTasks(total);
+    System.out.println("Report finished");
+}
+```
+
+`printTasks` gets the total because the bookshop needs it for its decision.
+
+</Hint>
+</Hints>
+
 **Go further:** add the average sale to every report. Then add a third shop without any tasks. How many methods does it need?
 
 ## What changed

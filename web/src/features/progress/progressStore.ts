@@ -38,6 +38,12 @@ export function isDone(slug: string): boolean {
   return readProgress(slug)?.done ?? false;
 }
 
+/** True once the learner has changed the code and hasn't finished yet. */
+export function isStarted(slug: string): boolean {
+  const progress = readProgress(slug);
+  return progress !== undefined && progress.files !== null && !progress.done;
+}
+
 function isProgress(value: unknown): value is Progress {
   if (typeof value !== "object" || value === null) return false;
   const { files, done, version } = value as Record<string, unknown>;

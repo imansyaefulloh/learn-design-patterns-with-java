@@ -1,0 +1,59 @@
+export const version = 1;
+
+## Problem
+
+A cookbook app creates recipes with ingredients and steps. `Recipe` takes two lists, and `Main` fills them.
+
+Run the code and compare the two pancake recipes. The second one should be a vegan *variation*. Instead, both now contain oat milk. The variation reused the list of the original, and the `Recipe` never made a copy.
+
+There's a smaller problem too. To read a recipe in the code, you have to match two lists, a title and a number of servings in your head.
+
+## How the pattern fits
+
+This builder **collects**. Its methods can be called many times, and each call adds something.
+
+- The **product** is `Recipe`, a record with unmodifiable lists.
+- The **builder** is `RecipeBuilder`. It owns the lists while they grow.
+- A second way to start, `RecipeBuilder.from(recipe)`, makes variations safe.
+
+## Your task
+
+1. Create `RecipeBuilder`. Its constructor takes the title. Add the methods `title`, `serves`, `ingredient` and `step`. The last two add to a list.
+2. In `build()`, pass `List.copyOf(…)` of both lists to the recipe.
+3. Add a static method `from(Recipe recipe)`, which returns a builder with copies of the contents.
+4. Add `replaceIngredient(String old, String replacement)`.
+5. In `Main`, create the vegan version with `from`. Give it a new `title`, and replace the milk.
+
+<Hints>
+<Hint>
+
+The old `Main` changed the pancakes by accident, because both recipes shared one list. So watch every place where a list changes hands. `build()` hands out copies. What must `from` do with the lists it gets?
+
+</Hint>
+<Hint>
+
+`from` fills the lists that the new builder already has:
+
+```java
+public static RecipeBuilder from(Recipe recipe) {
+    RecipeBuilder builder = new RecipeBuilder(recipe.title()).serves(recipe.servings());
+    builder.ingredients.addAll(recipe.ingredients());
+    // the steps, in the same way
+    return builder;
+}
+```
+
+For the milk, look at `Collections.replaceAll(list, old, replacement)`.
+
+</Hint>
+</Hints>
+
+**Go further:** let `build()` refuse a recipe without steps, as in the invitation example.
+
+## What changed
+
+- **The original stays as it was.** `List.copyOf` cuts the connection to the builder and to other recipes.
+- **The code looks like a recipe.** Read `Main` aloud and you could start cooking.
+- **Variations are cheap.** Start from a finished recipe and change one thing.
+
+Notice that the builder stays usable after `build()`. Each call gives you a new, independent recipe. Without the copies, that would be the same bug again, just better hidden.

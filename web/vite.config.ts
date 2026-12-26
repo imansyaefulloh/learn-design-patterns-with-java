@@ -3,11 +3,12 @@ import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { groupWhatChanged } from "./groupWhatChanged.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 export default defineConfig({
-  plugins: [{ enforce: "pre", ...mdx() }, react(), tailwindcss()],
+  plugins: [{ enforce: "pre", ...mdx({ rehypePlugins: [groupWhatChanged] }) }, react(), tailwindcss()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     // Lessons live outside web/, so their React imports must resolve from here.

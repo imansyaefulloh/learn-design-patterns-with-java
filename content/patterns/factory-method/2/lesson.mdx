@@ -1,0 +1,62 @@
+export const version = 1;
+
+## Problem
+
+`BackupJob` copies documents to a safe place every night. It can write to a USB disk or to a cloud account, and it always checks the space first and counts what it saved.
+
+Read `run` from top to bottom. The question "disk or cloud?" comes up in the first few lines, long before anything is saved:
+
+- A network drive needs another branch, and another `target` text that somebody has to spell correctly.
+- The interesting part, skipping files that don't fit, is mixed with details such as the size of a USB disk.
+- You can't test the skipping without choosing one of the real places.
+
+## How the pattern fits
+
+The steps of a backup never change. Only the *place* does, so creating the place becomes a method of its own.
+
+- The **product** is the `Storage` interface, which `BackupJob` already uses.
+- The **creator** is `BackupJob`. It keeps `run`, and gets an abstract `openStorage()`.
+- The **concrete creators** are `DiskBackup` and `CloudBackup`. Each opens one kind of storage.
+
+## Your task
+
+1. Make `BackupJob` abstract and add `protected abstract Storage openStorage();`.
+2. Call it at the start of `run`, and remove the `target` field with its `if`.
+3. Create `DiskBackup` and `CloudBackup`. Each one only overrides `openStorage()`.
+4. Use them in `Main`. The output should stay the same.
+
+<Hints>
+<Hint>
+
+After the `if` chain at its start, `run` never looks at `target` again. It only uses `storage`. So the loop, the size check and the printed lines can stay exactly as they are.
+
+</Hint>
+<Hint>
+
+A subclass takes over one branch of the old `if`, and nothing else:
+
+```java
+public class DiskBackup extends BackupJob {
+    @Override
+    protected Storage openStorage() {
+        // the storage that "disk" used to create
+    }
+}
+```
+
+The numbers and names, such as `2000`, move into the subclasses too.
+
+</Hint>
+</Hints>
+
+**Go further:** add a `TestStorage` with room for 10 MB, and a matching job. Check that large files are skipped, without a disk or an account.
+
+## What changed
+
+- **`run` reads like a description of a backup.** Open the storage, save what fits, report.
+- **A new place is a new class.** `BackupJob` stays closed, so the working backups can't break.
+- **No more magic words.** A typo in `"clod"` was found at night. A typo in `new CloudBackup()` is found by the compiler.
+
+Compare this with the contact import. There, the created parser did all the reading. Here, the job talks to the storage several times, and still never learns which one it is.
+
+If `BackupJob` had no steps of its own, you wouldn't need subclasses at all. Passing a `Storage` to the constructor would be simpler.

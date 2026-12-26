@@ -26,6 +26,18 @@
   --structural: #4a3fb5;
   --behavioral: #a2470b;
   --editor: #13233a;
+  --editor-deep: #0d1a2c;
+  --editor-line: #2b4263;
+  --editor-mark: #22375a;
+  --on-dark: #e3ebf5;
+  --on-dark-muted: #b4c3d6;
+  --amber: #ffb454;
+  --danger-on-dark: #ffb4ab;
+  --notice: #fff3dc;
+  --code-type: #8fd0ff;
+  --code-string: #a5dba0;
+  --code-number: #f2a6c0;
+  --code-comment: #9aabc2;
 }
 
 @theme inline {
@@ -53,6 +65,18 @@
   --color-structural: var(--structural);
   --color-behavioral: var(--behavioral);
   --color-editor: var(--editor);
+  --color-editor-deep: var(--editor-deep);
+  --color-editor-line: var(--editor-line);
+  --color-editor-mark: var(--editor-mark);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-amber: var(--amber);
+  --color-danger-on-dark: var(--danger-on-dark);
+  --color-notice: var(--notice);
+  --color-code-type: var(--code-type);
+  --color-code-string: var(--code-string);
+  --color-code-number: var(--code-number);
+  --color-code-comment: var(--code-comment);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -61,20 +85,36 @@
 @layer base {
   * { border-color: var(--border); }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  /* Learners must see "->" exactly as it is typed and printed. */
+  code, pre, .font-mono, .cm-editor { font-variant-ligatures: none; }
+  @media (prefers-reduced-motion: no-preference) { .lesson-pane { scroll-behavior: smooth; } }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+
 @layer components {
+  /* The usual focus color is too dark on navy. */
+  .dark-area { --ring: #7ab8ff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .code-swap { animation: code-swap 0.35s ease-out; }
+    @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
+  }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }
-  .lesson-text h2 { margin: 2rem 0 0.6rem; font-size: 1.35rem; font-weight: 650; line-height: 1.25; }
+  .lesson-text h2 { margin: 2.75rem 0 0.75rem; scroll-margin-top: 4rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; }
+  .lesson-text > h2:first-child { margin-top: 1.75rem; }
   .lesson-text h3 { margin: 1.4rem 0 0.4rem; font-weight: 650; }
   .lesson-text p { margin: 0.8rem 0; }
   .lesson-text ul, .lesson-text ol { margin: 0.8rem 0; padding-left: 1.4rem; }
   .lesson-text ul { list-style: disc; }
   .lesson-text ol { list-style: decimal; }
-  .lesson-text li { margin: 0.4rem 0; }
+  .lesson-text li { margin: 0.5rem 0; padding-left: 0.25rem; }
+  .lesson-text li::marker { color: var(--muted-foreground); }
+  .lesson-text ol > li::marker { color: var(--foreground); font-weight: 700; }
   .lesson-text code { border-radius: 4px; background: var(--muted); padding: 0.1em 0.3em; font-family: var(--font-mono); font-size: 0.86em; }
-  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: 6px; background: var(--editor); padding: 0.9rem 1rem; color: #e3ebf5; }
+  .lesson-text :not(pre) > code { overflow-wrap: anywhere; }
+  .lesson-text pre { margin: 1rem 0; overflow-x: auto; border-radius: var(--radius); background: var(--editor); padding: 1rem 1.25rem; color: #e3ebf5; }
   .lesson-text pre code { background: none; padding: 0; }
 }

@@ -1,0 +1,61 @@
+export const version = 2;
+
+## Problem
+
+Nurses at a hospital swap shifts. A nurse who needs a day off asks the colleagues in turn, until somebody says yes.
+
+Run the code. Tomas and Dario are both free from Friday to Sunday, but Tomas gets all three extra shifts. He simply comes before Dario in everybody's list.
+
+No nurse did anything wrong. Ella doesn't know that Tomas has already helped Priya, so she can't be fair. Each nurse sees only their own swaps, and **nobody sees the whole picture**.
+
+## How the pattern fits
+
+The auction room refused bids, and the home control reacted to events. This mediator **chooses**: it finds the right partner for each request.
+
+- The **mediator** is a new class, `ShiftPlanner`. It knows all nurses, and how often each one has helped.
+- The **colleagues** are the nurses. Each knows only the planner, and answers one question: "Can you work on this day?"
+
+## Your task
+
+1. Create `ShiftPlanner` with a list of nurses, and a method `add(Nurse nurse)`.
+2. Move the search into `boolean findReplacement(Nurse asking, String day)`. Skip the nurse who's asking, and return `false` if nobody is free.
+3. Replace the list in `Nurse` with the planner. A nurse joins the plan in the constructor.
+4. Simplify `Main`. No nurse has to be introduced to another one. The output should still be the same.
+5. Now make it fair. Let the planner count how often each nurse has helped, for example in a `Map<Nurse, Integer>`, and choose the free nurse with the lowest count.
+
+<Hints>
+<Hint>
+
+The search needs a list of all nurses, and the planner is the only one that should have it. A nurse can pass itself on with `this`: once in the constructor, to join the plan, and again in `swap`, to say who's asking.
+
+</Hint>
+<Hint>
+
+For the fair version, don't stop at the first free nurse. Remember the best one so far:
+
+```java
+Nurse best = null;
+for (Nurse nurse : nurses) {
+    if (nurse == asking || !nurse.canWork(day)) {
+        continue;
+    }
+    // is this nurse better than the best one so far?
+}
+```
+
+If `best` is still `null` after the loop, nobody is free. Otherwise, add 1 to that nurse's count.
+
+</Hint>
+</Hints>
+
+**Go further:** nobody should work more than two extra shifts. Which classes do you have to change?
+
+## What changed
+
+- **The work is shared.** Dario takes one of the three shifts, so the output differs from the starter's.
+- **The fair rule exists once.** `Nurse` doesn't contain it, and doesn't notice when it changes.
+- **`Main` lists the nurses,** and not who knows whom. Four nurses needed twelve entries in their lists. Now each one joins once.
+
+Could the nurses have been fair without a planner? Yes, if each of them asked everybody for their count, and all followed exactly the same rule. A decision that needs an overview is easier to make in the place that has one.
+
+If the planner only passed messages on, without deciding anything, Observer would be simpler.

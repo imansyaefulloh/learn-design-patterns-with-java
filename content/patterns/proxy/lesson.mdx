@@ -31,6 +31,30 @@ This kind is called a *caching proxy*. Others check permissions before passing a
 
 The bank should be called once.
 
+<Hints>
+<Hint>
+
+`PriceList` already remembers the rates in a `Map`, but `Refund` can't use it. Move this idea into a class that sits between the bank and everyone who asks. From the outside, it has to look just like the bank.
+
+</Hint>
+<Hint>
+
+The proxy implements `ExchangeRates` and also *holds* one. It only passes a question on if it has no answer yet:
+
+```java
+public int centsPerEuro(String currency) {
+    if (!known.containsKey(currency)) {
+        // ask the source, and remember the answer
+    }
+    return known.get(currency);
+}
+```
+
+In `Main`, create it once, and pass the same variable to both classes.
+
+</Hint>
+</Hints>
+
 **Go further:** rates change. Write a second proxy that refuses to be asked more than 100 times, and put it between the memory and the bank. Neither existing class needs to change.
 
 ## What changed
