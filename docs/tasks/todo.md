@@ -6,20 +6,20 @@ Order, decisions and risks: [plan.md](plan.md). Requirements: [SPEC.md](../SPEC.
 
 ## Phase 1: Prove the sandbox
 
-### [ ] T1: Set up the repository
+### [x] T1: Set up the repository
 Initialize git and the basic project files.
-- [ ] `git status` is clean after the first commit, which includes the docs.
-- [ ] `.env`, build output and dependency folders are ignored.
-- [ ] `README.md` says what the project is and links to the spec.
+- [x] `git status` is clean after the first commit, which includes the docs.
+- [x] `.env`, build output and dependency folders are ignored.
+- [x] `README.md` says what the project is and links to the spec.
 
 **Verify:** `git status --short` prints nothing, and `git check-ignore .env web/node_modules server/api/target` lists all three.
 **Depends on:** none · **Size:** S · **Files:** `.gitignore`, `README.md`
 
-### [ ] T2: Build the sandbox image
+### [x] T2: Build the sandbox image
 Create a Java 21 image that reads a submission from standard input, compiles it, runs `Main`, and reports whether compiling or running failed.
-- [ ] A valid program, a compile error and an exception each produce a distinguishable result.
-- [ ] It works with no network, a read-only filesystem, a non-root user, no capabilities and only the 32 MB temp space.
-- [ ] It works within 512 MB of memory and 128 processes.
+- [x] A valid program, a compile error and an exception each produce a distinguishable result.
+- [x] It works with no network, a read-only filesystem, a non-root user, no capabilities and only the 32 MB temp space.
+- [x] It works within 512 MB of memory and 128 processes.
 
 **Verify:** `docker build -t ldp-sandbox:local sandbox && sandbox/test.sh` passes all three cases with those restrictions on.
 **Depends on:** T1 · **Size:** M · **Files:** `sandbox/Dockerfile`, `sandbox/entrypoint.sh`, `sandbox/test.sh`
