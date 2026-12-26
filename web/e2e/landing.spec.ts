@@ -1,12 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { violations } from "./violations";
 
-test("the example on the landing page really runs", async ({ page }) => {
+test("both versions on the landing page really run, and print the same after the change", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "With Strategy" }).click();
-  await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByText("Express: 1700")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the full lesson" })).toBeVisible();
+  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  for (const name of ["Messy", "With Strategy"]) {
+    const version = page.getByRole("group", { name });
+    await version.getByRole("button", { name: `Run ${name}` }).click();
+    await expect(version.getByText("standard: 700 cents, days: 5\nexpress: 1700 cents, days: 1\ndrone: 1700 cents, days: 0")).toBeVisible({ timeout: 40_000 });
+  }
+  expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+});
+
+test("a question on the landing page can be answered right there", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Which pattern fits?" });
+  await section.getByRole("button", { name: "Strategy" }).click();
+  await expect(section.getByText("State fits better here.")).toBeVisible();
+  expect((await violations(page)).map(({ id }) => id)).toEqual([]);
 });
 
 test("the landing page remembers where a learner stopped", async ({ page }) => {
@@ -73,4 +84,22 @@ test("opening a lesson from the home page and going back never shows an empty pa
   await expect(card).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(scrolled, -1);
   expect(await page.evaluate(() => (window as unknown as { emptyFrames: number }).emptyFrames)).toBe(0);
+});
+
+test("everything on the landing page is fully visible once it was scrolled to", async ({ page }) => {
+  await page.goto("/");
+  const faint = () => page.locator(".reveal, .grow-in").evaluateAll((all) => all.filter((element) => getComputedStyle(element).opacity !== "1").length);
+  expect(await faint()).toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect.poll(faint).toBe(0);
+});
+
+test("nothing on the landing page moves when the system asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length)).toBe(0);
+  const visible = await page.locator(".reveal, .grow-in, .arrive").evaluateAll((all) => all.every((element) => getComputedStyle(element).opacity === "1"));
+  expect(visible).toBe(true);
 });

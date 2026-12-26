@@ -22,13 +22,13 @@ const questions = [
 
 export function Questions() {
   return (
-    <section id="questions" aria-labelledby="questions-title" className="border-t bg-card">
-      <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-6 py-16 lg:grid-cols-[14rem_1fr] lg:py-24">
-        <h2 id="questions-title" className="text-3xl font-semibold tracking-tight">Questions</h2>
+    <section id="questions" aria-labelledby="questions-title" className="bg-card">
+      <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-6 py-16 lg:grid-cols-[17rem_1fr] lg:py-24">
+        <h2 id="questions-title" className="reveal text-4xl leading-[1.05] font-semibold tracking-[-0.03em]">Questions</h2>
         <div>
           <div className="divide-y border-y">
             {questions.map(({ question, answer }) => (
-              <details key={question} className="group">
+              <details key={question} className="reveal unfold group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
                   {question}
                   <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -55,7 +55,7 @@ function DiagramGuideCard() {
   return (
     <Link
       to="/diagrams"
-      className="group mt-10 grid items-center gap-x-10 gap-y-5 rounded-lg border bg-background p-6 transition-colors hover:border-foreground sm:grid-cols-[1fr_auto]"
+      className="reveal group mt-10 grid items-center gap-x-10 gap-y-5 rounded-lg border bg-background p-6 transition-colors hover:border-foreground sm:grid-cols-[1fr_auto]"
     >
       <div>
         <h3 className="text-xl font-semibold tracking-tight">Never seen a class diagram?</h3>

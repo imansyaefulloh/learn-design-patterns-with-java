@@ -63,7 +63,7 @@ export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
     <section ref={pane} aria-label="Explanation" className="lesson-pane relative h-full overflow-auto -outline-offset-2 max-lg:h-auto max-lg:overflow-visible" tabIndex={0}>
       <div className="flex items-center gap-4 px-6 pt-6 pb-5">
         <span className={`grid size-16 shrink-0 place-items-center rounded-md ${colors[pattern.category]}`}>
-          <PatternGlyph slug={pattern.slug} className="size-10" />
+          <PatternGlyph moves slug={pattern.slug} className="size-10" />
         </span>
         <div>
           <p className={`text-sm font-medium ${colors[pattern.category].split(" ")[0]}`}>

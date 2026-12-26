@@ -8,6 +8,9 @@ import { LessonPage } from "@/pages/LessonPage";
 import { LessonLoader } from "@/pages/lessonLoader";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
+/** The pattern in the address of a lesson. */
+const patternIn = ({ pathname }: Location) => /^\/patterns\/([\w-]+)/.exec(pathname)?.[1];
+
 const EXAMPLES = 'nav[aria-label="Examples"]';
 
 export function App() {
@@ -59,6 +62,9 @@ function useShownLocation(loader: LessonLoader) {
       setShown(location);
       return;
     }
+    // The drawing on a pattern's tile moves to the top of its lesson, and back.
+    const pattern = patternIn(location) ?? patternIn(shown);
+    const findDrawing = () => document.querySelector<SVGElement>(`[data-drawing="${pattern}"]`);
     crossFade(() => {
       if (!isCurrent()) return;
       scrolled.current.set(shown.key, window.scrollY);
@@ -69,7 +75,7 @@ function useShownLocation(loader: LessonLoader) {
       const top = navigation === "POP" ? (scrolled.current.get(location.key) ?? 0) : 0;
       window.scrollTo({ top, behavior: "instant" });
       if (choseExample) document.querySelector<HTMLElement>(`${EXAMPLES} [aria-current]`)?.focus({ preventScroll: true });
-    });
+    }, findDrawing);
   });
 
   useEffect(() => {

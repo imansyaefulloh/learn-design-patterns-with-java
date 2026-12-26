@@ -37,9 +37,9 @@ const drawings: Record<string, ReactNode> = {
   visitor: <><path d="M14 27V16a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v11" {...dashed} /><circle cx="24" cy="8" r="4.500" {...solid} /><rect x="7" y="28" width="14" height="13" rx="1" /><circle cx="34" cy="34.500" r="6.500" /></>,
 };
 
-export function PatternGlyph({ slug, className }: { slug: string; className?: string }) {
+export function PatternGlyph({ slug, className, moves }: { slug: string; className?: string; /** Whether it moves along to the next page. */ moves?: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 48 48" aria-hidden data-drawing={moves ? slug : undefined} className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       {drawings[slug]}
     </svg>
   );
