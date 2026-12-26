@@ -5,6 +5,7 @@ An interactive site for learning all 22 design patterns in Java. Each lesson sta
 **Status:** all 22 lessons are written. The site is not live yet.
 
 - [Specification](docs/SPEC.md)
+- [Architecture, with diagrams](docs/architecture/README.md)
 - [How changes are made](CONTRIBUTING.md)
 - [Writing a lesson](docs/authoring-guide.md)
 - [Deployment guide](docs/deployment.md)
@@ -42,3 +43,5 @@ cd web && npm run test:e2e                        # browser tests, needs a runni
 | `server/api/` | Public API: checks submissions and queues runs |
 | `server/runner/` | Private service: starts one throwaway container per run |
 | `sandbox/` | The image that compiles and runs learner code, with no network |
+
+The [architecture pages](docs/architecture/README.md) show how these parts work together.
