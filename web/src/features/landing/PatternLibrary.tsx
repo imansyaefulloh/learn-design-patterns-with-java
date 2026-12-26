@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { PatternCard } from "@/components/PatternCard";
+import { PatternGlyph } from "@/components/PatternGlyph";
 import { categories, patterns, type Category, type Pattern } from "@/features/lesson/patterns";
 import type { PatternProgress } from "@/features/progress/patternProgress";
 
@@ -9,7 +10,10 @@ type ProgressByPattern = ReadonlyMap<string, PatternProgress>;
 const NONE: PatternProgress = { done: 0, started: 0, total: 0 };
 
 const fill: Record<Category, string> = { creational: "bg-creational", structural: "bg-structural", behavioral: "bg-behavioral" };
-const text: Record<Category, string> = { creational: "text-creational", structural: "text-structural", behavioral: "text-behavioral" };
+// With these widths, every group fills its last row: 5 + 3, 7 + 1 and 10 + 2 tiles.
+const width: Record<Category, string> = { creational: "lg:col-span-3", structural: "", behavioral: "sm:col-span-2" };
+// Large drawings for the tiles that are wider than one.
+const drawings: Record<Category, string[]> = { creational: ["abstract-factory", "prototype"], structural: [], behavioral: ["mediator"] };
 
 export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
   const [query, setQuery] = useState("");
@@ -18,11 +22,11 @@ export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
   const found = patterns.filter(({ title, summary }) => `${title} ${summary}`.toLowerCase().includes(wanted));
 
   return (
-    <section id="patterns" aria-labelledby="patterns-title" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-16 lg:py-24">
+    <section id="patterns" aria-labelledby="patterns-title" className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
-          <h2 id="patterns-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">All 22 patterns</h2>
-          <p className="mt-3 max-w-xl text-muted-foreground">Take them in any order. Each one has a 15 to 30 minute lesson, and two more examples for practice.</p>
+          <h2 id="patterns-title" className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl">All 22 patterns</h2>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">Take them in any order. Each one has a 15 to 30 minute lesson, and two more examples for practice.</p>
         </div>
         <label className="relative block w-full sm:w-80">
           <span className="sr-only">Search patterns</span>
@@ -103,12 +107,15 @@ type GroupProps = {
 function Group({ category, members, progress }: GroupProps) {
   if (members.length === 0) return null;
   return (
-    <section aria-labelledby={category.id} className="mt-12 grid gap-x-10 gap-y-4 border-t pt-8 lg:grid-cols-[14rem_1fr]">
-      <div>
-        <h3 id={category.id} className={`text-xl font-semibold ${text[category.id]}`}>{category.title}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">{category.summary}</p>
+    <section aria-labelledby={category.id} className="mt-8 grid gap-px overflow-hidden rounded-xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`relative flex flex-col justify-end gap-2 overflow-hidden p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
+        <div aria-hidden className="absolute inset-y-0 right-6 hidden items-center gap-10 lg:flex">
+          {drawings[category.id].map((slug) => <PatternGlyph key={slug} slug={slug} className="size-44 opacity-45" />)}
+        </div>
+        <h3 id={category.id} className="relative text-3xl font-semibold tracking-tight">{category.title}</h3>
+        <p className="relative max-w-56 leading-snug max-sm:max-w-xs">{category.summary}</p>
       </div>
-      <ul className="-mx-3 grid gap-x-6 gap-y-2 md:grid-cols-2 lg:-mt-3">
+      <ul className="contents">
         {members.map((pattern) => (
           <PatternCard key={pattern.slug} pattern={pattern} progress={progress.get(pattern.slug) ?? NONE} />
         ))}

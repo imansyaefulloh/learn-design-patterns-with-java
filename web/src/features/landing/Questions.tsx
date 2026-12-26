@@ -22,9 +22,9 @@ const questions = [
 
 export function Questions() {
   return (
-    <section id="questions" aria-labelledby="questions-title" className="border-t bg-card">
-      <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-6 py-16 lg:grid-cols-[14rem_1fr] lg:py-24">
-        <h2 id="questions-title" className="text-3xl font-semibold tracking-tight">Questions</h2>
+    <section id="questions" aria-labelledby="questions-title" className="bg-card">
+      <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-6 py-16 lg:grid-cols-[17rem_1fr] lg:py-24">
+        <h2 id="questions-title" className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em]">Questions</h2>
         <div>
           <div className="divide-y border-y">
             {questions.map(({ question, answer }) => (

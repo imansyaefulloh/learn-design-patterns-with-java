@@ -1,5 +1,5 @@
 import { Hero } from "@/features/landing/Hero";
-import { LessonSteps } from "@/features/landing/LessonSteps";
+import { LessonPreview } from "@/features/landing/LessonPreview";
 import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
 import { PracticeInvitation } from "@/features/landing/PracticeInvitation";
@@ -21,7 +21,7 @@ export function CatalogPage() {
       />
       <main>
         <Hero next={nextLesson(examplesOf)} />
-        <LessonSteps />
+        <LessonPreview />
         <PatternLibrary progress={progress} />
         <PracticeInvitation />
         <Questions />

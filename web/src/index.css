@@ -97,9 +97,13 @@
 @layer components {
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
+  .amber-area { --ring: var(--primary); }
+  .amber-area .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
+    .added-line { animation: added-line 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes added-line { from { background: var(--amber); transform: translateX(-12px); } }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }

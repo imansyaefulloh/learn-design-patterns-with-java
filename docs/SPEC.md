@@ -79,6 +79,13 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
 
+### Home page (`/`)
+
+- The top shows one small program twice, messy and with Strategy. **Add drone delivery** makes the same change to both and highlights the added lines, so visitors see what a pattern is for. Both versions run in the sandbox, only when asked.
+- All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows.
+- One practice question can be answered on the page. Like the practice page, it never calls an answer wrong.
+- The picture of a lesson is a real screenshot. `node scripts/lesson-picture.mjs` retakes it after the lesson page has changed.
+
 ### Practice page (`/practice/:number`)
 
 "Which pattern fits?" helps learners recognize when a pattern is useful, which the lessons can't teach one at a time.

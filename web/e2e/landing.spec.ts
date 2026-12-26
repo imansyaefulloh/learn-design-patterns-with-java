@@ -1,12 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { violations } from "./violations";
 
-test("the example on the landing page really runs", async ({ page }) => {
+test("both versions on the landing page really run, and print the same after the change", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "With Strategy" }).click();
-  await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByText("Express: 1700")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the full lesson" })).toBeVisible();
+  await page.getByRole("button", { name: "Add drone delivery" }).click();
+  for (const name of ["Messy", "With Strategy"]) {
+    const version = page.getByRole("group", { name });
+    await version.getByRole("button", { name: `Run ${name}` }).click();
+    await expect(version.getByText("standard: 700 cents, days: 5\nexpress: 1700 cents, days: 1\ndrone: 1700 cents, days: 0")).toBeVisible({ timeout: 40_000 });
+  }
+  expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+});
+
+test("a question on the landing page can be answered right there", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Which pattern fits?" });
+  await section.getByRole("button", { name: "Strategy" }).click();
+  await expect(section.getByText("State fits better here.")).toBeVisible();
+  expect((await violations(page)).map(({ id }) => id)).toEqual([]);
 });
 
 test("the landing page remembers where a learner stopped", async ({ page }) => {
