@@ -32,6 +32,32 @@ A method call is gone as soon as it has run. An object stays. You can put it in 
 
 The second undo should now print `Robot is at 3,0`.
 
+<Hints>
+<Hint>
+
+The old remote control only remembers the *last* action, as a word and a number. That's why the second undo has nothing to work with. If each action is an object that knows how to reverse itself, the remote control can keep as many as it wants.
+
+</Hint>
+<Hint>
+
+Going right and going down are both moves, so one class is enough:
+
+```java
+public class MoveRobot implements Command {
+    // the robot, and how many columns and rows it moves
+
+    @Override
+    public void undo() {
+        robot.move(-columns, -rows);
+    }
+}
+```
+
+In `RemoteControl`, call `history.push(command)` after running a command. `history.pop()` gives you the latest one back and removes it. Check for an empty history first.
+
+</Hint>
+</Hints>
+
 **Go further:** add `redo()`. You need a second stack. When should that one be emptied?
 
 ## What changed

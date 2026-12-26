@@ -21,6 +21,32 @@ The type parameter `T` is new here. A template can leave the *type* of its resul
 3. Let `MapDownload` and `ForecastDownload` extend it, and keep only their own work in them.
 4. The forecast should fall back to `"no forecast today"`. Check that it's tried three times now.
 
+<Hints>
+<Hint>
+
+Look closely at the two loops. The one for the forecast starts at 0 and also runs for 3, so it tries four times. If the loop exists only once, it can be wrong only once. Which part of it is different for the two downloads?
+
+</Hint>
+<Hint>
+
+The loop calls the part that differs, and stops as soon as that works:
+
+```java
+for (int number = 1; number <= 3; number++) {
+    try {
+        return attempt(number);
+    } catch (IllegalStateException problem) {
+        System.out.println("  failed: " + problem.getMessage());
+    }
+}
+// every attempt failed
+```
+
+Both downloads return a text, so they extend `Download<String>`.
+
+</Hint>
+</Hints>
+
 **Go further:** write the same thing without inheritance, as `static <T> T retry(IntFunction<T> attempt, T fallback)`. Call it with lambdas. Which version do you prefer?
 
 ## What changed

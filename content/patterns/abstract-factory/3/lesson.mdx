@@ -21,6 +21,29 @@ This time the products have behavior, so each kind gets its own interface. They 
 3. Pass a `Brand` to the constructor of `RoomSetup`, and remove every mention of a concrete device.
 4. In `Main`, choose the brand once per home.
 
+<Hints>
+<Hint>
+
+Both `if` statements in `addRoom` ask for the brand. If somebody changes only one of them, a lamp gets a sensor from another brand. A `Brand` object answers both questions, so the two answers always fit together.
+
+</Hint>
+<Hint>
+
+The room setup creates the lamp first, because the sensor needs it:
+
+```java
+public void addRoom(String room) {
+    Lamp lamp = brand.createLamp(room);
+    // ask the same brand for the sensor
+    sensor.motion();
+}
+```
+
+Each brand class has two methods with one line each.
+
+</Hint>
+</Hints>
+
 **Go further:** write a `FakeBrand` whose lamp only counts how often it was switched on. Now you can test `RoomSetup` without any device.
 
 ## What changed

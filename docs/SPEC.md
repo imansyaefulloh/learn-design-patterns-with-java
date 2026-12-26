@@ -63,6 +63,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 ```
 
 - The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
+- The task has one or two hints, closed at first. **Show a hint** opens them one at a time. They don't open **What changed**, and nothing about them is saved or counted.
 - **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution tab or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
 - Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and only that one decides whether the pattern counts as done.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
@@ -85,6 +86,7 @@ Every lesson has the same five sections: **Problem**, **Pattern idea** (with an 
 
 - Text, code, scenarios and diagrams are original. Nothing is copied or closely paraphrased from refactoring.guru.
 - Starter code must compile, run and show a believable problem, not a strawman.
+- Every task has one or two hints, placed before "Go further". The first points at the step where people get stuck, the second shows the shape of the code with the important part left out. `npm run check:lessons` checks that they're there.
 - Each lesson takes about 15 to 30 minutes.
 
 ### Saved progress

@@ -41,6 +41,28 @@ So the method that runs was chosen twice: first by the kind of exhibit, then by 
 4. Move the formulas into `InsuranceValue` and the care rules into `CareTask`.
 5. Use both visitors in `Main`.
 
+<Hints>
+<Hint>
+
+Each exhibit answers only one question in `accept`: "what am I?" A painting answers by calling `visitPainting`, a statue by calling `visitStatue`. The visitor knows what to do with each of them.
+
+</Hint>
+<Hint>
+
+This is the line that connects both sides:
+
+```java
+@Override
+public <R> R accept(ExhibitVisitor<R> visitor) {
+    return visitor.visitPainting(this);
+}
+```
+
+`InsuranceValue` returns numbers, so it implements `ExhibitVisitor<Integer>`. In its methods, you get the exhibit as a parameter. So `ageInYears` becomes `painting.ageInYears()`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `PackingInstructions` visitor. You shouldn't have to open `Painting` or `Statue`. Then add a `Photograph` exhibit, and see how much *that* takes.
 
 ## What changed

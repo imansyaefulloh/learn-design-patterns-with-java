@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { JavaCode } from "@/components/JavaCode";
 import { PatternGlyph } from "@/components/PatternGlyph";
 import { ExampleNav } from "./ExampleNav";
+import { Hint, Hints } from "./Hints";
 import type { Lesson } from "./lessons";
 import { categories, type Category, type Pattern } from "./patterns";
 import { SectionNav, exampleSections, lessonSections, sectionId } from "./SectionNav";
@@ -67,7 +68,7 @@ export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
       />
       <div className="lesson-text px-6 pb-16">
         <WhatChangedContext value={whatChanged}>
-          <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock, section: WhatChanged }} />
+          <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock, section: WhatChanged, Hints, Hint }} />
         </WhatChangedContext>
       </div>
     </section>

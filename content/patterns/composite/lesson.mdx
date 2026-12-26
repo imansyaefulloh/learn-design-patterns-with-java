@@ -28,6 +28,30 @@ A section doesn't need to know what its parts are. It asks for their minutes, an
 4. Notice that a course is just a section. Replace `Module` *and* `Course` with `Section`.
 5. Build the same course in `Main`. The final project can now sit next to the modules.
 
+<Hints>
+<Hint>
+
+A section may contain lessons and other sections. If its list has the type `List<CoursePart>`, it doesn't need to know which one it's looking at. What can you ask every part, no matter what it is?
+
+</Hint>
+<Hint>
+
+A section prints its own line, then lets each part print itself a little further to the right:
+
+```java
+public void print(String indent) {
+    System.out.println(indent + title + " (" + minutes() + " min)");
+    for (CoursePart part : parts) {
+        // print the part, with two more spaces
+    }
+}
+```
+
+`minutes()` works in the same way: it adds up what the parts answer.
+
+</Hint>
+</Hints>
+
 **Go further:** split "Light" into "Outdoors" and "Studio". You should only have to change `Main`.
 
 ## What changed

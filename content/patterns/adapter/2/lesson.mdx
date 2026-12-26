@@ -26,6 +26,28 @@ The thermometer adapter translated one number. This one translates in **both dir
 
 Don't touch `OldPostClient`.
 
+<Hints>
+<Hint>
+
+In `findQuotes`, everything between the comment about the old courier and the end of the `if` is translation. It turns grams into kilograms, a distance into a zone, and a text into a `Quote`. All of it can move into the adapter. What should the adapter return when the answer isn't `"OK"`?
+
+</Hint>
+<Hint>
+
+The adapter has two ways to answer:
+
+```java
+if (!parts[0].equals("OK")) {
+    return Optional.empty();
+}
+// calculate the cents as before, and return the quote with Optional.of(…)
+```
+
+In `QuoteFinder`, one line per courier is enough: `courier.quote(grams, distanceKm).ifPresent(quotes::add)`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a third courier whose class returns prices in whole dollars and delivery time in hours. What do you have to change outside the new adapter?
 
 ## What changed

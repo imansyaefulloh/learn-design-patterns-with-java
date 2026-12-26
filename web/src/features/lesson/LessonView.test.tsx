@@ -182,6 +182,57 @@ describe("LessonView", () => {
     });
   });
 
+  describe("hints", () => {
+    const first = () => screen.queryByText("What differs between the rules?");
+    const second = () => screen.queryByText("Give each rule a class.");
+
+    it("are closed at first", () => {
+      show();
+      expect(screen.getByRole("button", { name: "Show a hint" })).toBeVisible();
+      expect(first()).not.toBeInTheDocument();
+      expect(second()).not.toBeInTheDocument();
+    });
+
+    it("open one at a time, and the focus moves to the new one", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Show a hint" }));
+      expect(first()).toBeVisible();
+      expect(second()).not.toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Hint 1 of 2" })).toHaveFocus();
+
+      await user.click(screen.getByRole("button", { name: "Show the next hint" }));
+      expect(first()).toBeVisible();
+      expect(second()).toBeVisible();
+      expect(screen.getByRole("group", { name: "Hint 2 of 2" })).toHaveFocus();
+      expect(screen.queryByRole("button", { name: /hint/i })).not.toBeInTheDocument();
+    });
+
+    it("stay open while the learner edits, runs and marks the lesson as done", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Show a hint" }));
+      await user.type(editor(), "!");
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      await user.click(screen.getByRole("button", { name: "Mark as done" }));
+      expect(first()).toBeVisible();
+      expect(second()).not.toBeInTheDocument();
+    });
+
+    it("don't open the explanation of the solution, and save nothing", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Show a hint" }));
+      expect(screen.getByText("Each rule has its own class.")).not.toBeVisible();
+      expect(localStorage.getItem("ldp:v1:strategy")).toBeNull();
+    });
+
+    it("sit in the task of a real lesson, before the extra challenge", async () => {
+      show(await loadLesson("strategy"));
+      const button = screen.getByRole("button", { name: "Show a hint" });
+      const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(follows(screen.getByRole("heading", { name: "Your task" }), button)).toBe(true);
+      expect(follows(button, screen.getByText("Go further:"))).toBe(true);
+    });
+  });
+
   describe("the explanation of the solution", () => {
     const text = () => screen.getByText("Each rule has its own class.");
     const button = () => screen.queryByRole("button", { name: "Show the explanation" });

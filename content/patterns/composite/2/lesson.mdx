@@ -19,6 +19,31 @@ A company wants to know how many people work in each team, and how many hours th
 3. Let `Team` implement it as well. Replace the two lists and both `add` methods with one.
 4. Write `headcount()` and `hours()` with a single loop each.
 
+<Hints>
+<Hint>
+
+Compare the two methods of `Team`. `headcount()` asks each inner team for its own number, so it works at any depth. `hours()` looks at the people of each inner team itself, and misses the teams inside those.
+
+</Hint>
+<Hint>
+
+With a single list, both methods look the same:
+
+```java
+public int hours() {
+    int total = 0;
+    for (Member member : members) {
+        // add what this member answers
+    }
+    return total;
+}
+```
+
+Don't check whether a member is a person or a team. Both know the answer.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `String names()` method that lists everyone in a team, however deep they are.
 
 ## What changed

@@ -21,6 +21,31 @@ For expenses, each handler knew the next one. Here, the chain is simply a **list
 3. Create `Moderation`, which gets a `List<Check>` and has `String review(Comment comment)`.
 4. In `Main`, build one chain for the blog and another one for the forum. The forum has no `LinkCheck`.
 
+<Hints>
+<Hint>
+
+A check has two possible answers: a decision, or "I have no objection". The method returns a `String`, so you need a value for the second case. `null` works, as long as only `Moderation` has to deal with it.
+
+</Hint>
+<Hint>
+
+The first check that decides ends the search:
+
+```java
+public String review(Comment comment) {
+    for (Check check : checks) {
+        String decision = check.decide(comment);
+        // return it if there is one
+    }
+    return "published";
+}
+```
+
+`!forum` disappears from the rule about links. The forum simply gets a list without `LinkCheck`.
+
+</Hint>
+</Hints>
+
 **Go further:** return an `Optional<String>` instead of `null`. Can you write `review` as a single stream?
 
 ## What changed

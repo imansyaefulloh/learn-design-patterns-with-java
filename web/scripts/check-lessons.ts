@@ -13,6 +13,7 @@ const EXTRA_EXAMPLES = ["2", "3"];
 
 const SECTIONS = ["Problem", "Pattern idea", "Your task", "What changed", "When to use it, and when not to"];
 const EXTRA_SECTIONS = ["Problem", "How the pattern fits", "Your task", "What changed"];
+const MAX_HINTS = 2;
 const FILE_NAME = /^[A-Z][A-Za-z0-9_]{0,94}\.java$/;
 const MAX_FILES = 20;
 const MAX_BYTES = 64 * 1024;
@@ -39,6 +40,12 @@ function checkText(folder: string, name: string, extra: boolean): string[] {
     const found = headings.indexOf(section, position);
     if (found === -1) errors.push(`${name}/lesson.mdx: missing or misplaced section "${section}"`);
     else position = found + 1;
+  }
+  // The hints belong to the task, and come before the extra challenge.
+  const task = /^## Your task$(.*?)(?=^\*\*Go further|^## )/ms.exec(text)?.[1];
+  const hints = task?.match(/^<Hint>$/gm)?.length ?? 0;
+  if (task !== undefined && (hints < 1 || hints > MAX_HINTS)) {
+    errors.push(`${name}/lesson.mdx: the task needs one or two hints, but has ${hints}`);
   }
   return errors;
 }

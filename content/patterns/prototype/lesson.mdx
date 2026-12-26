@@ -31,6 +31,31 @@ Two terms help when talking about this. A *shallow copy* duplicates the object b
 
 When you run it, the spring exam should have two questions, with the first about the cell wall.
 
+<Hints>
+<Hint>
+
+In `Main`, both exams end up with the very same list. A second list alone wouldn't help much: it would still contain the same question objects, so `setText` would change both exams. The questions have to be copied too. Who knows best how to copy a question, if `Exam` can't tell which type it is?
+
+</Hint>
+<Hint>
+
+`Exam.copy()` never asks for the type of a question. It leaves that to the question:
+
+```java
+public Exam copy() {
+    Exam copy = new Exam(title);
+    for (Question question : questions) {
+        // add a copy of this question to the new exam
+    }
+    return copy;
+}
+```
+
+Inside `Exam`, you can use `copy.questions` directly, even though the field is private.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `NumberQuestion` with a correct answer and a tolerance. Then check `Exam.copy()`. Did it need to change?
 
 ## What changed

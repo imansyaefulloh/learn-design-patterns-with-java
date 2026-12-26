@@ -21,6 +21,29 @@ A scene is an `Action` itself, so a scene may contain another scene. If that rem
 3. In `undo()`, go through the list backwards.
 4. Build the evening scene in `Main`, and run and undo it. Then delete `SceneButtons`.
 
+<Hints>
+<Hint>
+
+The old `eveningOff` forgets to open the blinds. If every action can undo itself, a scene only has to ask each one, and nothing gets forgotten. The lamp is special: which brightness should it go back to?
+
+</Hint>
+<Hint>
+
+Read the old brightness when the action *runs*, not when it's created. It may change in between:
+
+```java
+@Override
+public void run() {
+    before = home.brightness();
+    home.setBrightness(percent);
+}
+```
+
+For the way back through the list, `actions.reversed()` gives you the actions from last to first.
+
+</Hint>
+</Hints>
+
 **Go further:** build a "Movie" scene that contains the evening scene and also turns the lamp off completely. Undo it. Is the lamp as bright as in the beginning?
 
 ## What changed

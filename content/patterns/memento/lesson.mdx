@@ -35,6 +35,29 @@ Java supports this well. A class nested inside `BudgetPlan` can have private fie
 
 The third line should now match the first one.
 
+<Hints>
+<Hint>
+
+`Main` keeps the same map that the plan goes on changing, so the "old version" changes too. A version needs a map of its own. And if only `BudgetPlan` can look inside a version, nobody else can change it by accident.
+
+</Hint>
+<Hint>
+
+Because `Version` is nested inside `BudgetPlan`, the plan can read its private fields:
+
+```java
+public void restore(Version version) {
+    amounts.clear();
+    amounts.putAll(version.amounts);
+    // and the note
+}
+```
+
+`VersionHistory` never looks inside. It calls `push` with what `plan.save()` returns, and later gives it back to `plan.restore(…)`.
+
+</Hint>
+</Hints>
+
 **Go further:** give each version a name, such as "before the trip", and let the history list them. Which class should hold the name?
 
 ## What changed

@@ -33,6 +33,28 @@ The name is easy to misread. It isn't a class called a factory. It's one *method
 4. Add `CsvImportJob` and `PairImportJob`, each with only `createParser()`.
 5. Update `Main` to use them.
 
+<Hints>
+<Hint>
+
+Look at the two lines in the `if` chain that create a contact. Only one word differs between them: the name of the parser class. That's the single decision the subclasses have to make. Everything else in `run` can stay where it is.
+
+</Hint>
+<Hint>
+
+`run` can call `createParser()` although `ImportJob` has no body for it. Java uses the version of the subclass you created in `Main`:
+
+```java
+public class CsvImportJob extends ImportJob {
+    @Override
+    protected ContactParser createParser() {
+        // return the parser that reads this format
+    }
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** a new partner sends lines such as `Dina <dina@example.com>`. Add support for it. If you had to open `ImportJob`, look again at what it still knows about formats.
 
 ## What changed

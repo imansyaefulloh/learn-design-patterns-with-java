@@ -31,6 +31,28 @@ If you know Factory Method, compare them. Factory Method is about *one* object, 
 4. Give `Invoice` a constructor that takes a `CountryFactory`. Delete every `if`.
 5. Update `Main` to pass in a factory.
 
+<Hints>
+<Hint>
+
+Every `if` in `Invoice` asks the same question: which country is it? Go through the three private methods and collect all the answers for Germany. You need two groups: one about tax, and one about how the invoice looks.
+
+</Hint>
+<Hint>
+
+`Invoice` no longer has to know the country, only the two objects it gets from the factory:
+
+```java
+public Invoice(CountryFactory country) {
+    this.taxRule = country.createTaxRule();
+    // and the format, in the same way
+}
+```
+
+After that, `print` calls the same three methods as before, but on these two fields.
+
+</Hint>
+</Hints>
+
 **Go further:** add a country of your choice with its own tax rate. Then leave out one of its creation methods and see what the compiler says. Compare that with forgetting `money` in the starter.
 
 ## What changed

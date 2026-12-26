@@ -33,6 +33,32 @@ The `if` chain disappears because Java picks the right method for you, based on 
 3. Change `ShippingCalculator` so it accepts a `ShippingMethod`, not a `String`. No `if` should be left that asks which method it is.
 4. Update `Main` to loop over shipping method objects.
 
+<Hints>
+<Hint>
+
+Read both `if` chains and look only at the lines for `"express"`. There's one part in `costInCents` and one in `deliveryDays`. Together they're everything the program knows about express shipping, so they belong in one class.
+
+</Hint>
+<Hint>
+
+Every class has the same three methods and only knows its own rules:
+
+```java
+public class ExpressShipping implements ShippingMethod {
+    @Override
+    public String name() {
+        return "express";
+    }
+
+    // costInCents and deliveryDays, with the lines from the two chains
+}
+```
+
+`ShippingCalculator` then calls `method.costInCents(parcel)`. It doesn't ask which method it is.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `DroneDelivery` that costs $12.00 and takes 0 days, but only accepts parcels up to 2,000 grams. How should it say no? Notice which files you had to change.
 
 ## What changed

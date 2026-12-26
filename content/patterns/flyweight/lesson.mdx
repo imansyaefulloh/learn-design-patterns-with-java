@@ -29,6 +29,28 @@ One seat map like this is no problem for a modern computer. But a ticket shop ke
 
 The last line should now report 3 category objects. Everything else stays the same.
 
+<Hints>
+<Hint>
+
+The constructor of `Seat` creates a new category for every seat, although there are only three different ones. Where can you create these three so that it happens only once, no matter how many seats there are?
+
+</Hint>
+<Hint>
+
+Constants of the class are created once. `forRow` only chooses between them:
+
+```java
+private static final SeatCategory FRONT =
+        new SeatCategory("Front", 9000, "gold", "Close to the action");
+
+public static SeatCategory forRow(int row) {
+    // the same conditions as in Seat, but without "new"
+}
+```
+
+</Hint>
+</Hints>
+
 **Go further:** suppose each event has its own prices, loaded from a file. Three constants no longer work. Change `SeatCategories` so that it keeps a `Map` and creates each category when it's first needed.
 
 ## What changed

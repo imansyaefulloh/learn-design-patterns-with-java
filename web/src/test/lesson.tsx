@@ -8,7 +8,7 @@ export const sampleLesson: Lesson = {
   version: 1,
   // Like a compiled MDX file, it uses the components it is given.
   Explanation: ({ components = {} }) => {
-    const { h2: H2 = "h2", pre: Pre = "pre", section: Section = "section" } = components as Record<string, ElementType | undefined>;
+    const { h2: H2 = "h2", pre: Pre = "pre", section: Section = "section", Hints = "div", Hint = "div" } = components as Record<string, ElementType | undefined>;
     return (
       <>
         <H2>Problem</H2>
@@ -16,6 +16,14 @@ export const sampleLesson: Lesson = {
         <Pre>
           <code className="language-java">{"int a = 1;\n"}</code>
         </Pre>
+        <Hints>
+          <Hint>
+            <p>What differs between the rules?</p>
+          </Hint>
+          <Hint>
+            <p>Give each rule a class.</p>
+          </Hint>
+        </Hints>
         <Section>
           <H2>What changed</H2>
           <p>Each rule has its own class.</p>

@@ -20,6 +20,32 @@ At the auction, everybody was the same kind of participant. Here the devices are
 3. Put the rule for the heating into one private method, and call it after every event.
 4. Let `Door` and `Window` know only `HomeControl`.
 
+<Hints>
+<Hint>
+
+The window opens, the door is locked, the window closes, and the heating goes on in an empty house. The door and the window each know only half of the rule. When exactly should the heating be on? You need both facts in one place.
+
+</Hint>
+<Hint>
+
+Each event changes one fact, then the same method decides:
+
+```java
+public void windowClosed() {
+    windowOpen = false;
+    updateHeating();
+}
+
+private void updateHeating() {
+    // on if somebody is home and the window is closed
+}
+```
+
+`doorLocked()` also turns off the lamp.
+
+</Hint>
+</Hints>
+
 **Go further:** add a rule: when the door is locked and a window is still open, print a warning. How many classes do you touch?
 
 ## What changed

@@ -22,6 +22,29 @@ What a report *says* and how it *looks* are two separate questions. Each gets it
 3. Create `Report` with a protected `format` field, and the two subclasses that use it.
 4. Delete the four old classes, and combine the new ones in `Main`.
 
+<Hints>
+<Hint>
+
+`MemberText` and `MemberCsv` contain the same numbers. `MemberText` and `MoneyText` print them in the same way. Sort every line by asking: would this change with the *content*, or with the *format*?
+
+</Hint>
+<Hint>
+
+A report only lists its content. It never calls `System.out.println`:
+
+```java
+public void print() {
+    format.title("Members");
+    format.row("Adults", 120);
+    // one more row
+}
+```
+
+A format prints a single line in each method. For the title, compare the first lines of the old classes: `"== Members =="` and `"Members;Value"`.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `HtmlFormat` that prints `<h1>` and `<p>` lines. Both reports should be able to use it right away.
 
 ## What changed

@@ -21,6 +21,37 @@ You don't always need an interface of your own. Java already has one for "someth
 3. In `iterator()`, return an `Iterator` that starts at entry 1 and stops after `entryCount()`.
 4. Give `PhoneList` an `Iterable<Contact>`, and use plain `for` loops.
 
+<Hints>
+<Hint>
+
+An iterator answers two questions: is there another entry, and which one is it? For both, it only has to remember a position. The old phone book starts counting at 1, so the last valid position is `entryCount()` itself.
+
+</Hint>
+<Hint>
+
+This goes into `iterator()`:
+
+```java
+return new Iterator<>() {
+    private int position = 1;
+
+    @Override
+    public boolean hasNext() {
+        // is the position still inside the book?
+    }
+
+    @Override
+    public Contact next() {
+        // split the entry, move on, return a Contact
+    }
+};
+```
+
+If there's no entry left, `next()` should throw a `NoSuchElementException`.
+
+</Hint>
+</Hints>
+
 **Go further:** pass `List.of(new Contact("Test", "1"))` to `PhoneList`. It works, because a list is an `Iterable` too. That's a very cheap way to test it.
 
 ## What changed

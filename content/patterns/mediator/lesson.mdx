@@ -31,6 +31,27 @@ Think of an airport tower. Pilots don't agree on the landing order among themsel
 
 Ben's bid should now be refused.
 
+<Hints>
+<Hint>
+
+Each bidder only knows the bids they heard. Caro never met Ben, so Ben still believes that 100 is the highest bid. If the highest bid exists only once, everybody plays by the same number. Which object should hold it?
+
+</Hint>
+<Hint>
+
+The bidder only passes the bid on, and tells the room who's bidding:
+
+```java
+public void bid(int amount) {
+    room.placeBid(this, amount);
+}
+```
+
+In `placeBid`, go through all bidders and skip the one who made the bid: `if (bidder != from)`. The room calls `hear`, so this method can't be private any more.
+
+</Hint>
+</Hints>
+
 **Go further:** let the room close the auction. After `close()`, it announces the winner and refuses new bids. Do you need to change `Bidder`?
 
 ## What changed

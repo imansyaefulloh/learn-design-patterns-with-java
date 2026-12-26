@@ -20,6 +20,28 @@ The goal is the same as in the other examples: operations live outside the class
 3. Do the same in `AdviceReport`. Leave out the solar panel at first, and read the compiler's message.
 4. Add the missing advice: "clean it twice a year".
 
+<Hints>
+<Hint>
+
+With `sealed`, the compiler knows that there are only three kinds of devices. It can only warn you about a missing one if the `switch` has no `default`, because a `default` would silently accept anything.
+
+</Hint>
+<Hint>
+
+A `case` can take the record apart, so you get its values as variables:
+
+```java
+int kwh = switch (device) {
+    case Fridge(int kwhPerYear) -> kwhPerYear;
+    // the lamp has two values, and the solar panel counts as negative
+};
+```
+
+In `AdviceReport`, write `return switch (device) { … };` in the same way.
+
+</Hint>
+</Hints>
+
 **Go further:** add a `Heater` record. How many errors do you get, and are they in the right places?
 
 ## What changed

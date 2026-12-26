@@ -31,6 +31,28 @@ Read `new Insurance(new Tracking(parcel))` from the inside out: take a parcel, a
 4. Write `GiftWrap`, `Tracking` and `Insurance`. None of them needs an `if`.
 5. In `Main`, build the three parcels by wrapping.
 
+<Hints>
+<Hint>
+
+Each extra adds something to the parcel it wraps. So it first asks `inner`, and then changes the answer. `GiftWrap` doesn't know whether `inner` is a plain parcel or one that already has tracking.
+
+</Hint>
+<Hint>
+
+An extra only needs its constructor and two short methods. One of them, for `GiftWrap`:
+
+```java
+@Override
+public String description() {
+    return inner.description() + ", gift wrapped";
+}
+```
+
+Insurance costs 10% of everything *inside* it. So in `Main`, the insurance has to be the outermost layer: `new Insurance(new Tracking(…))`.
+
+</Hint>
+</Hints>
+
 **Go further:** swap the order of `Insurance` and `GiftWrap`. The price changes. Explain why, and decide which order your shop should use.
 
 ## What changed

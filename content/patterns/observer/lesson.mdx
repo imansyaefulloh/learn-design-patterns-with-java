@@ -32,6 +32,27 @@ It works like a newsletter. The writer doesn't know the readers personally, and 
 4. In `updateStatus`, tell every listener. Keep the check for an unchanged status.
 5. Register both listeners in `Main`.
 
+<Hints>
+<Hint>
+
+`updateStatus` calls `sendUpdate` on one object and `refresh` on the other. Both get the same information. Once both classes have the *same* method, the tracker can treat them alike and doesn't need to know who's listening.
+
+</Hint>
+<Hint>
+
+The two fixed calls become a loop:
+
+```java
+for (StatusListener listener : List.copyOf(listeners)) {
+    // tell the listener which parcel it is, and its new status
+}
+```
+
+`List.copyOf` makes the loop safe if a listener removes itself in the middle of it. The tracker no longer creates any listener. That happens in `Main`, with `addListener`.
+
+</Hint>
+</Hints>
+
 **Go further:** the interface has only one method, so a lambda can be a listener. Add one that prints "Please rate us!" when a parcel is delivered. You don't need a new class.
 
 ## What changed
