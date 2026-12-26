@@ -590,11 +590,11 @@ describe("LessonView", () => {
     expect(screen.queryByRole("link", { name: /^continue with/i })).not.toBeInTheDocument();
   });
 
-  it("celebrates the last lesson", async () => {
+  it("celebrates the last main lesson", async () => {
     for (const { slug } of patterns) writeProgress(slug, { files: null, done: slug !== "strategy", version: 1, updatedAt: "" });
     show();
     await user.click(screen.getByRole("button", { name: "Mark as done" }));
-    expect(screen.getByText(/that was the last one/i)).toBeVisible();
+    expect(screen.getByText(/finished the main lesson of every pattern/i)).toBeVisible();
   });
 
   describe("examples", () => {
@@ -645,7 +645,7 @@ describe("LessonView", () => {
       for (const { slug } of patterns) writeProgress(slug, { files: null, done: slug !== "strategy", version: 1, updatedAt: "" });
       show(secondExample);
       await user.click(screen.getByRole("button", { name: "Mark as done" }));
-      expect(screen.queryByText(/that was the last one/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/finished the main lesson of every pattern/i)).not.toBeInTheDocument();
     });
 
     it("links only to the sections an extra example has", () => {

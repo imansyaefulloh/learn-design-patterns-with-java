@@ -7,7 +7,7 @@ import type { NextLesson } from "@/features/progress/nextLesson";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
-  "inline-flex h-12 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-primary transition-colors hover:bg-white";
+  "inline-flex min-h-12 items-center gap-2 rounded-md bg-amber px-5 py-2.5 font-semibold text-primary transition-colors hover:bg-white";
 
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
@@ -35,8 +35,8 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             {next ? (
-              <Link to={`/patterns/${next.pattern.slug}`} className={primary}>
-                {invitation[next.reason]} {next.pattern.title} <ArrowRight aria-hidden className="size-4" />
+              <Link to={`/patterns/${next.id}`} className={primary}>
+                {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="size-4" />
               </Link>
             ) : (
               <a href="#patterns" className={primary}>Look back at the patterns</a>

@@ -17,7 +17,7 @@ export function DoneBar({ lesson }: { lesson: Lesson }) {
           Continue with {next.title} <ArrowRight aria-hidden className="size-4" />
         </Link>
       )}
-      {finished && <p className="font-semibold text-amber">That was the last one. You've finished every pattern!</p>}
+      {finished && <p className="font-semibold text-amber">You've finished the main lesson of every pattern!</p>}
       {example && (
         <Link to={`/patterns/${example.id}`} className="font-medium underline underline-offset-4 hover:text-white">
           Try another example: {example.title}

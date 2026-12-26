@@ -37,13 +37,13 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Catalog page (`/`)
 
-- Shows 22 patterns in three groups, each with a one-line summary and a "done" mark from saved progress:
+- Shows 22 patterns in three groups, each with a one-line summary and saved progress, such as "2 of 3 done":
   - **Creational (5):** Factory Method, Abstract Factory, Builder, Prototype, Singleton
   - **Structural (7):** Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy
   - **Behavioral (10):** Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor
-- Shows overall progress, such as "4 of 22 done".
+- Counts every example in the overall progress, such as "5 of 66 examples done, in 3 of 22 patterns". A pattern whose examples are only started says "In progress".
 - Opens with a short example that visitors can run in two versions, messy and improved, using the same sandbox as the lessons.
-- Offers the best next lesson: the unfinished one changed last, or the next in line. New visitors start with Strategy.
+- Offers the best next lesson: the unfinished example changed last, then the first lesson of a new pattern, then the extra examples. New visitors start with Strategy.
 - Finds patterns by name or by what they do.
 - Explains how a lesson works and answers common questions. It makes no claims we can't prove, such as invented reviews or user numbers.
 
@@ -65,7 +65,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
 - The task has one or two hints, closed at first. **Show a hint** opens them one at a time. They don't open **What changed**, and nothing about them is saved or counted.
 - **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution or Compare tab, or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
-- Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and only that one decides whether the pattern counts as done.
+- Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and **Continue with** moves on to the next pattern once that one is done. The home page counts all three.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
 - The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.

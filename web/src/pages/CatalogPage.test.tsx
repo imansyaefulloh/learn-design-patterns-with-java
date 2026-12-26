@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { writeProgress } from "@/features/progress/progressStore";
 import { CatalogPage } from "./CatalogPage";
 
-vi.mock("@/features/lesson/lessons", () => ({ availableSlugs: new Set(["strategy", "observer"]) }));
+vi.mock("@/features/lesson/lessons", () => ({
+  examplesOf: (slug: string) =>
+    ["strategy", "observer"].includes(slug) ? [slug, `${slug}/2`, `${slug}/3`].map((id) => ({ id, title: id })) : [],
+}));
 
 const show = () =>
   render(
@@ -29,24 +32,35 @@ describe("CatalogPage", () => {
     expect(screen.getAllByText("Coming soon")).toHaveLength(20);
   });
 
-  it("shows overall progress and marks finished lessons", () => {
+  it("counts every example, on the card and in total", () => {
     writeProgress("strategy", done);
+    writeProgress("strategy/3", done);
+    writeProgress("observer/2", done);
     show();
-    expect(screen.getByText("1 of 22 done")).toBeVisible();
-    expect(screen.getByRole("link", { name: /^strategy.*done/i })).toBeVisible();
-    expect(screen.getByRole("link", { name: /^observer/i })).not.toHaveAccessibleName(/done/i);
+    expect(screen.getByRole("link", { name: /^strategy 2 of 3 done/i })).toBeVisible();
+    expect(screen.getByRole("link", { name: /^observer 1 of 3 done/i })).toBeVisible();
+    expect(screen.getByText("3 of 6 examples done, in 2 of 22 patterns")).toBeVisible();
   });
 
-  it("starts at zero", () => {
+  it("starts at zero, without counting on the cards", () => {
     show();
-    expect(screen.getByText("0 of 22 done")).toBeVisible();
+    expect(screen.getByText("0 of 6 examples done")).toBeVisible();
+    expect(screen.getByRole("link", { name: /^strategy/i })).not.toHaveAccessibleName(/of 3|done|progress/i);
   });
 
-  it("marks lessons that were started but not finished", () => {
-    writeProgress("observer", { ...done, files: [{ name: "Main.java", content: "" }], done: false });
+  it.each(["observer", "observer/2"])("marks a pattern as in progress when only %s was started", (id) => {
+    writeProgress(id, { ...done, files: [{ name: "Main.java", content: "" }], done: false });
     show();
     expect(screen.getByRole("link", { name: /^observer.*in progress/i })).toBeVisible();
-    expect(screen.getByRole("link", { name: /continue with observer/i })).toHaveAttribute("href", "/patterns/observer");
+    expect(screen.getByRole("link", { name: /continue with observer/i })).toHaveAttribute("href", `/patterns/${id}`);
+  });
+
+  it("keeps showing the count when another example is started", () => {
+    writeProgress("observer", done);
+    writeProgress("observer/2", { ...done, files: [{ name: "Main.java", content: "" }], done: false });
+    show();
+    expect(screen.getByRole("link", { name: /^observer 1 of 3 done/i })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Continue with Observer, example 2" })).toBeVisible();
   });
 
   it("invites new visitors to start with Strategy", () => {
@@ -54,12 +68,20 @@ describe("CatalogPage", () => {
     expect(screen.getByRole("link", { name: /start with strategy/i })).toHaveAttribute("href", "/patterns/strategy");
   });
 
-  it("congratulates someone who finished everything", () => {
+  it("doesn't call it finished while extra examples are left", () => {
     writeProgress("strategy", done);
     writeProgress("observer", done);
     show();
-    expect(screen.queryByRole("link", { name: /(start|continue) with/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/finished all/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Next up: Strategy, example 2" })).toHaveAttribute("href", "/patterns/strategy/2");
+  });
+
+  it("congratulates someone who finished everything", () => {
+    for (const slug of ["strategy", "observer"]) for (const id of [slug, `${slug}/2`, `${slug}/3`]) writeProgress(id, done);
+    show();
+    expect(screen.queryByRole("link", { name: /(start|continue) with|next up/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /look back at the patterns/i })).toBeVisible();
+    expect(screen.getByText(/finished all of them/i)).toBeVisible();
   });
 
   it("finds patterns by name or by what they do", async () => {
