@@ -1,9 +1,10 @@
 import { isValidElement, useRef, type ComponentProps } from "react";
 import { JavaCode } from "@/components/JavaCode";
 import { PatternGlyph } from "@/components/PatternGlyph";
+import { ExampleNav } from "./ExampleNav";
 import type { Lesson } from "./lessons";
 import { categories, type Category, type Pattern } from "./patterns";
-import { SectionNav, sectionId } from "./SectionNav";
+import { SectionNav, exampleSections, lessonSections, sectionId } from "./SectionNav";
 
 const colors: Record<Category, string> = {
   creational: "text-creational bg-creational/8",
@@ -24,7 +25,7 @@ function CodeBlock({ children }: ComponentProps<"pre">) {
   return <pre tabIndex={0}>{typeof code === "string" ? <JavaCode code={code} /> : children}</pre>;
 }
 
-export function Explanation({ lesson, pattern }: { lesson: Lesson; pattern: Pattern }) {
+export function Explanation({ lesson, pattern, done }: { lesson: Lesson; pattern: Pattern; done: boolean }) {
   const pane = useRef<HTMLElement>(null);
   const Diagram = ({ alt }: { alt: string }) => (
     <div className="my-5 rounded-lg border p-4">
@@ -45,7 +46,8 @@ export function Explanation({ lesson, pattern }: { lesson: Lesson; pattern: Patt
           <p className="mt-0.5 text-sm text-muted-foreground">{pattern.summary}</p>
         </div>
       </div>
-      <SectionNav pane={pane} />
+      <ExampleNav lesson={lesson} done={done} />
+      <SectionNav pane={pane} sections={lesson.id === lesson.slug ? lessonSections : exampleSections} />
       <div className="lesson-text px-6 pb-16">
         <lesson.Explanation components={{ Diagram, h2: Heading, pre: CodeBlock }} />
       </div>

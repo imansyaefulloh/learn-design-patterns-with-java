@@ -1,47 +1,69 @@
 import type { MDXContent } from "mdx/types";
+import titles from "../../../../content/examples.json";
 
 export type SourceFile = { name: string; content: string };
 
+/** The first example is the pattern's lesson, such as "observer". The others are extra practice, such as "observer/2". */
+export type Example = { id: string; title: string };
+
 export type Lesson = {
+  /** The example's address, folder and storage key. */
+  id: string;
+  /** The pattern it belongs to. */
   slug: string;
   /** Raised when the starter code changes in a way learners should know about. */
   version: number;
   Explanation: MDXContent;
-  diagramUrl: string;
+  /** Only for the pattern's own lesson. */
+  diagramUrl?: string;
   starter: SourceFile[];
   solution: SourceFile[];
 };
 
 type LessonModule = { default: MDXContent; version: number };
 
-const explanations = import.meta.glob<LessonModule>("../../../../content/patterns/*/lesson.mdx");
+const explanations = import.meta.glob<LessonModule>("../../../../content/patterns/{*,*/*}/lesson.mdx");
 const diagrams = import.meta.glob<string>("../../../../content/patterns/*/diagram.svg", {
   query: "?url",
   import: "default",
 });
-const sources = import.meta.glob<string>("../../../../content/patterns/*/{starter,solution}/*.java", {
+const sources = import.meta.glob<string>("../../../../content/patterns/{*,*/*}/{starter,solution}/*.java", {
   query: "?raw",
   import: "default",
 });
 
-const folder = (slug: string) => `../../../../content/patterns/${slug}/`;
+const folder = (id: string) => `../../../../content/patterns/${id}/`;
 
 export const availableSlugs: ReadonlySet<string> = new Set(
-  Object.keys(explanations).map((path) => path.split("/").at(-2) ?? ""),
+  Object.keys(titles).filter((slug) => `${folder(slug)}lesson.mdx` in explanations),
 );
 
-export async function loadLesson(slug: string): Promise<Lesson> {
-  const loadExplanation = explanations[`${folder(slug)}lesson.mdx`];
-  const loadDiagram = diagrams[`${folder(slug)}diagram.svg`];
-  if (!loadExplanation || !loadDiagram) throw new Error(`Lesson "${slug}" is not available`);
+export function examplesOf(slug: string): Example[] {
+  const own = Object.hasOwn(titles, slug) ? titles[slug as keyof typeof titles] : [];
+  return own
+    .map((title, index) => ({ id: index === 0 ? slug : `${slug}/${index + 1}`, title }))
+    .filter(({ id }) => `${folder(id)}lesson.mdx` in explanations);
+}
+
+export async function loadLesson(id: string): Promise<Lesson> {
+  const loadExplanation = explanations[`${folder(id)}lesson.mdx`];
+  if (!loadExplanation) throw new Error(`Lesson "${id}" is not available`);
 
   const [explanation, diagramUrl, starter, solution] = await Promise.all([
     loadExplanation(),
-    loadDiagram(),
-    loadFiles(`${folder(slug)}starter/`),
-    loadFiles(`${folder(slug)}solution/`),
+    diagrams[`${folder(id)}diagram.svg`]?.(),
+    loadFiles(`${folder(id)}starter/`),
+    loadFiles(`${folder(id)}solution/`),
   ]);
-  return { slug, version: explanation.version, Explanation: explanation.default, diagramUrl, starter, solution };
+  return {
+    id,
+    slug: id.split("/")[0] ?? id,
+    version: explanation.version,
+    Explanation: explanation.default,
+    diagramUrl,
+    starter,
+    solution,
+  };
 }
 
 export function sortFiles(files: SourceFile[]): SourceFile[] {

@@ -79,6 +79,22 @@ describe("checkLesson", () => {
     expect(errors).toContain("sample/solution: Main.java is missing");
   });
 
+  it("checks an extra example against its own sections, without a diagram", async () => {
+    rmSync(join(folder, "diagram.svg"));
+    write("lesson.mdx", "export const version = 1;\n\n## Problem\n## How the pattern fits\n## Your task\n## What changed\n");
+    expect(await checkLesson(folder, "sample/2")).toEqual([]);
+    write("lesson.mdx", "export const version = 1;\n\n## Problem\n## Your task\n## What changed\n");
+    expect(await checkLesson(folder, "sample/2")).toEqual([
+      'sample/2/lesson.mdx: missing or misplaced section "How the pattern fits"',
+    ]);
+  });
+
+  it("reports an extra example that hasn't been written", async () => {
+    const errors = (await checkLesson(join(folder, "3"), "sample/3")).join();
+    expect(errors).toContain("sample/3/lesson.mdx: file is missing");
+    expect(errors).toContain("sample/3/starter: Main.java is missing");
+  });
+
   it("reports files the run API would refuse", async () => {
     write("starter/helper.java", "class Helper { }");
     write("solution/Big.java", `class Big { /* ${"x".repeat(65_536)} */ }`);

@@ -1,13 +1,25 @@
 import { useEffect, useState, type MouseEvent, type RefObject } from "react";
 
-/** Every lesson has these headings, in this order. */
-const sections = [
+type Section = { heading: string; label: string };
+
+const withId = (section: Section) => ({ ...section, id: sectionId(section.heading) });
+
+/** Every pattern's own lesson has these headings, in this order. */
+export const lessonSections = [
   { heading: "Problem", label: "Problem" },
   { heading: "Pattern idea", label: "Idea" },
   { heading: "Your task", label: "Your task" },
   { heading: "What changed", label: "What changed" },
   { heading: "When to use it, and when not to", label: "When to use it" },
-].map((section) => ({ ...section, id: sectionId(section.heading) }));
+].map(withId);
+
+/** Extra examples are shorter, because the idea was explained in the lesson. */
+export const exampleSections = [
+  { heading: "Problem", label: "Problem" },
+  { heading: "How the pattern fits", label: "How it fits" },
+  { heading: "Your task", label: "Your task" },
+  { heading: "What changed", label: "What changed" },
+].map(withId);
 
 export function sectionId(heading: string): string {
   return heading.toLowerCase().replaceAll(/[^a-z]+/g, "-");
@@ -16,7 +28,7 @@ export function sectionId(heading: string): string {
 /** Distance from the top of the pane at which a heading counts as reached. */
 const REACHED = 120;
 
-export function SectionNav({ pane }: { pane: RefObject<HTMLElement | null> }) {
+export function SectionNav({ pane, sections }: { pane: RefObject<HTMLElement | null>; sections: typeof lessonSections }) {
   const [current, setCurrent] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -34,7 +46,7 @@ export function SectionNav({ pane }: { pane: RefObject<HTMLElement | null> }) {
     }
     document.addEventListener("scroll", follow, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", follow, { capture: true });
-  }, [pane]);
+  }, [pane, sections]);
 
   // Without adding to the browser's history, so Back still leaves the lesson.
   function jump(event: MouseEvent, id: string) {

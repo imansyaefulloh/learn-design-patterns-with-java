@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableSlugs, loadLesson, sortFiles } from "./lessons";
+import { availableSlugs, examplesOf, loadLesson, sortFiles } from "./lessons";
 import { findPattern, patterns } from "./patterns";
 
 describe("patterns", () => {
@@ -35,6 +35,26 @@ describe("lessons", () => {
     expect(lesson.starter[0]?.name).toBe("Main.java");
     expect(lesson.solution[0]?.name).toBe("Main.java");
     expect(lesson.starter.every((file) => file.content.length > 0)).toBe(true);
+  });
+
+  it("offers three examples for every pattern, the first at the pattern's own address", () => {
+    for (const { slug } of patterns) {
+      const examples = examplesOf(slug);
+      expect(examples.map(({ id }) => id)).toEqual([slug, `${slug}/2`, `${slug}/3`]);
+      expect(new Set(examples.map(({ title }) => title)).size).toBe(3);
+    }
+  });
+
+  it.each(patterns.flatMap(({ slug }) => examplesOf(slug).slice(1).map(({ id }) => id)))("loads the extra example %s", async (id) => {
+    const lesson = await loadLesson(id);
+    expect(lesson).toMatchObject({ id, slug: id.split("/")[0] });
+    expect(lesson.diagramUrl).toBeUndefined();
+    expect(lesson.starter[0]?.name).toBe("Main.java");
+    expect(lesson.solution[0]?.name).toBe("Main.java");
+  });
+
+  it("has no examples for an unknown pattern", () => {
+    expect(examplesOf("constructor")).toEqual([]);
   });
 
   it("rejects a lesson that has not been written", async () => {

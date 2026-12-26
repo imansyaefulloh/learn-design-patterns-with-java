@@ -26,7 +26,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
       {workspace.outdated && <UpdateNotice onReset={workspace.reset} onKeep={workspace.keepCode} />}
       <main className="flex min-h-0 flex-1 flex-col">
         <LessonLayout
-          explanation={<Explanation lesson={lesson} pattern={pattern} />}
+          explanation={<Explanation lesson={lesson} pattern={pattern} done={workspace.done} />}
           code={
             <CodePane
               source={source}
@@ -50,7 +50,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
                 }}
                 onToggleDone={workspace.toggleDone}
               />
-              {workspace.done && <DoneBar slug={lesson.slug} />}
+              {workspace.done && <DoneBar lesson={lesson} />}
             </>
           }
           output={<OutputPane state={state} />}
