@@ -1,10 +1,12 @@
 // Checks every lesson: required files and sections, and that all Java code compiles and runs.
+// Without a slug, it also checks the questions of the practice page.
 // Usage: npm run check:lessons [-- slug ...]   Needs Java 21 or later.
 import { execFile } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
+import { checkPractice } from "./check-practice.ts";
 
 const run = promisify(execFile);
 
@@ -94,7 +96,11 @@ if (import.meta.main) {
   };
   await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
 
+  const practice = chosen.length > 0 ? undefined : await checkPractice(join(root, "../practice"));
+  errors.push(...(practice?.errors ?? []));
+
   for (const error of errors) console.error(error);
-  console.log(`${examples.length} examples checked, ${errors.length} problems found`);
+  const checked = `${examples.length} examples${practice ? ` and ${practice.count} practice questions` : ""}`;
+  console.log(`${checked} checked, ${errors.length} problems found`);
   process.exitCode = errors.length > 0 ? 1 : 0;
 }
