@@ -112,6 +112,75 @@ describe("LessonView", () => {
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
   });
 
+  describe("comparing the output with the solution's", () => {
+    const status = () => screen.getByRole("status");
+    async function editAndRun(stdout: string, extra: Partial<RunResult> = {}) {
+      run.mockResolvedValue({ ...success, stdout, ...extra });
+      show();
+      await user.type(editor(), "!");
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      await waitFor(() => expect(status()).not.toHaveTextContent(/running/i));
+    }
+
+    it("says that it matches, and never that the code is correct", async () => {
+      await editAndRun("hi\n");
+      expect(status()).toHaveTextContent("Your output matches the solution's.");
+      expect(screen.getByText(/doesn't show how your code is built/i)).toBeVisible();
+      expect(screen.getByRole("region", { name: "Output" })).not.toHaveTextContent(/correct|right|well done|solved/i);
+    });
+
+    it("explains a match before anything was changed", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(await screen.findByText(/the starter already prints this/i)).toBeVisible();
+    });
+
+    it("highlights the first line that differs and shows the solution's", async () => {
+      await editAndRun("hello\nmore\n");
+      expect(status()).toHaveTextContent("Line 1 differs from the solution's output.");
+      expect(screen.getByRole("mark")).toHaveTextContent(/^hello$/);
+      expect(screen.getByText("hi")).toBeVisible();
+      expect(screen.getByText(/fine if you changed/i)).toBeVisible();
+    });
+
+    it("says when the output goes on after the solution's has ended", async () => {
+      await editAndRun("hi\nextra\n");
+      expect(status()).toHaveTextContent("The solution's output ends after line 1. Yours goes on.");
+      expect(screen.getByRole("mark")).toHaveTextContent(/^extra$/);
+    });
+
+    it("says when lines are missing at the end", async () => {
+      run.mockResolvedValue({ ...success, stdout: "hi\n" });
+      show({ ...sampleLesson, expectedOutput: "hi\n\nbye\n" });
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      await waitFor(() => expect(status()).toHaveTextContent("Your output ends after line 1. The solution's goes on."));
+      expect(screen.getByText("(an empty line)")).toBeVisible();
+      expect(screen.queryByRole("mark")).not.toBeInTheDocument();
+    });
+
+    it("compares a program that prints nothing", async () => {
+      await editAndRun("");
+      expect(status()).toHaveTextContent("The solution prints something.");
+      expect(screen.getByText("hi")).toBeVisible();
+    });
+
+    it.each<[string, Partial<RunResult>]>([
+      ["failed", { status: "RUNTIME_ERROR", stderr: "Exception" }],
+      ["was cut", { truncated: true }],
+    ])("doesn't compare output that %s", async (_, extra) => {
+      await editAndRun("other\n", extra);
+      expect(screen.getByRole("region", { name: "Output" })).not.toHaveTextContent(/solution/i);
+    });
+
+    it("doesn't compare the solution with itself", async () => {
+      show();
+      await user.click(screen.getByRole("tab", { name: "Solution" }));
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(await screen.findByText("hi")).toBeVisible();
+      expect(status()).not.toHaveTextContent(/matches|differs/);
+    });
+  });
+
   describe("compile errors", () => {
     const errors: RunResult = {
       ...success, status: "COMPILE_ERROR", stdout: "", exitCode: 1,

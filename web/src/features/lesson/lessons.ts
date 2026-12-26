@@ -16,6 +16,8 @@ export type Lesson = {
   Explanation: MDXContent;
   /** Only for the pattern's own lesson. */
   diagramUrl?: string;
+  /** What the solution prints. */
+  expectedOutput: string;
   starter: SourceFile[];
   solution: SourceFile[];
 };
@@ -28,6 +30,11 @@ const diagrams = import.meta.glob<string>("../../../../content/patterns/*/diagra
   import: "default",
 });
 const sources = import.meta.glob<string>("../../../../content/patterns/{*,*/*}/{starter,solution}/*.java", {
+  query: "?raw",
+  import: "default",
+});
+
+const outputs = import.meta.glob<string>("../../../../content/patterns/{*,*/*}/expected-output.txt", {
   query: "?raw",
   import: "default",
 });
@@ -47,11 +54,13 @@ export function examplesOf(slug: string): Example[] {
 
 export async function loadLesson(id: string): Promise<Lesson> {
   const loadExplanation = explanations[`${folder(id)}lesson.mdx`];
-  if (!loadExplanation) throw new Error(`Lesson "${id}" is not available`);
+  const loadOutput = outputs[`${folder(id)}expected-output.txt`];
+  if (!loadExplanation || !loadOutput) throw new Error(`Lesson "${id}" is not available`);
 
-  const [explanation, diagramUrl, starter, solution] = await Promise.all([
+  const [explanation, diagramUrl, expectedOutput, starter, solution] = await Promise.all([
     loadExplanation(),
     diagrams[`${folder(id)}diagram.svg`]?.(),
+    loadOutput(),
     loadFiles(`${folder(id)}starter/`),
     loadFiles(`${folder(id)}solution/`),
   ]);
@@ -61,6 +70,7 @@ export async function loadLesson(id: string): Promise<Lesson> {
     version: explanation.version,
     Explanation: explanation.default,
     diagramUrl,
+    expectedOutput,
     starter,
     solution,
   };

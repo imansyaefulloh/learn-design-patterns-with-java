@@ -72,6 +72,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - Compile errors, exceptions, timeouts and "server busy" each get a distinct, plain-language message.
 - Compile errors are also shown in the editor: their lines are underlined, with the message on hover, and the tabs of their files are marked. Selecting an error in the output opens the file at that line.
 - A mark moves along with its line, and disappears once that line is edited. The next run replaces all marks.
+- When the learner's code ran to the end, its output is compared with the solution's. The page says that it matches, or highlights the first line that differs. It never says "correct", because output can't show whether the pattern was used. If the untouched starter already matches, the page says so.
 - Reset asks for confirmation, then restores the starter code.
 - Below 1024 px wide, panes stack vertically. Lessons must be readable there, but coding comfort on a phone is not a goal.
 
@@ -438,7 +439,7 @@ export function OutputPane({ state }: { state: RunState }) {
 | Idea | Why it's deferred |
 |---|---|
 | Accounts and syncing across devices | Adds sign-up friction and personal data |
-| Automatic checking or grading | Output can't show whether a pattern was used, and structural tests multiply the work per lesson |
+| Automatic checking or grading | The page compares output, but doesn't judge the code. Output can't show whether a pattern was used, and structural tests multiply the work per lesson |
 | Side-by-side diff with the solution | Switching tabs is enough for V1 |
 | Keyboard input for programs | Lessons don't need it |
 | Java basics lessons | The audience already knows them |

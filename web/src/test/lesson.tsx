@@ -20,6 +20,7 @@ export const sampleLesson: Lesson = {
     );
   },
   diagramUrl: "data:image/svg+xml,",
+  expectedOutput: "hi\n",
   starter: [
     { name: "Main.java", content: "// my main" },
     { name: "Order.java", content: "// my order" },
