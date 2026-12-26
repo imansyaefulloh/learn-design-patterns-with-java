@@ -131,6 +131,42 @@ test("section links move through the explanation and show where you are", async 
   await expect(sections.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "location");
 });
 
+test("comparing shows both versions side by side, line by line", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await expect(editor(page)).toBeVisible();
+  const watched = page.getByRole("heading", { name: "Your task" });
+  await watched.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  const before = await watched.boundingBox();
+
+  await page.getByRole("tab", { name: "Compare" }).click();
+  const yours = page.getByRole("group", { name: "Your code" });
+  const solution = page.getByRole("group", { name: "Solution" });
+  await page.getByRole("tab", { name: /ShippingCalculator/ }).click();
+  const [left, right] = [await yours.boundingBox(), await solution.boundingBox()];
+  expect(left?.x).toBe(0);
+  expect(right?.x).toBeCloseTo(640, -1);
+  // The same line is at the same height on both sides.
+  const line = "public class ShippingCalculator {";
+  expect((await yours.getByText(line).boundingBox())?.y).toBe((await solution.getByText(line).boundingBox())?.y);
+  await expect(solution.locator("mark").first()).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.getByRole("tab", { name: "Your code" }).click();
+  await page.waitForTimeout(300);
+  expect(Math.abs(((await watched.boundingBox())?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2);
+});
+
+test("comparing works on a phone, one version below the other", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/patterns/strategy");
+  await page.getByRole("tab", { name: "Compare" }).click();
+  const yours = await page.getByRole("group", { name: "Your code" }).boundingBox();
+  const solution = await page.getByRole("group", { name: "Solution" }).boundingBox();
+  expect(solution?.x).toBe(yours?.x);
+  expect(solution?.y).toBeGreaterThanOrEqual((yours?.y ?? 0) + (yours?.height ?? 0));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("hints open one at a time, and stay accessible", async ({ page }) => {
   await page.goto("/patterns/iterator");
   await page.getByRole("button", { name: "Show a hint" }).click();

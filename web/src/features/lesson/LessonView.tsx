@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Position } from "./CodeEditor";
-import { CodePane } from "./CodePane";
+import { CodePane, type View } from "./CodePane";
 import { findErrors, locate, type LocatedError } from "./compileErrors";
 import { compareOutput } from "./compareOutput";
 import { DoneBar } from "./DoneBar";
@@ -13,12 +13,14 @@ import type { Lesson, SourceFile } from "./lessons";
 import { StorageNotice, UpdateNotice } from "./Notices";
 import { OutputPane } from "./OutputPane";
 import type { Pattern } from "./patterns";
-import { useRun, type RunState, type Source } from "./useRun";
+import { useRun, type RunState } from "./useRun";
 import { useWorkspace } from "./useWorkspace";
 
 export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Pattern }) {
   const workspace = useWorkspace(lesson);
-  const [source, setSource] = useState<Source>("yours");
+  const [view, setView] = useState<View>("yours");
+  // While comparing, Run still runs the learner's code.
+  const source = view === "solution" ? "solution" : "yours";
   const [explained, setExplained] = useState(workspace.done);
   const explain = useCallback(() => setExplained(true), []);
   const [selected, setSelected] = useState(MAIN_FILE);
@@ -36,7 +38,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
   const untouched = state.kind === "finished" && sameFiles(state.files, lesson.starter);
 
   function openError({ file, line, lineNow, column }: LocatedError) {
-    setSource(ranSource);
+    setView(ranSource);
     setSelected(file);
     setJump({ line: lineNow ?? line, column });
   }
@@ -48,19 +50,21 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
       {workspace.outdated && <UpdateNotice onReset={workspace.reset} onKeep={workspace.keepCode} />}
       <main className="flex min-h-0 flex-1 flex-col">
         <LessonLayout
+          wideCode={view === "compare"}
           explanation={<Explanation lesson={lesson} pattern={pattern} done={workspace.done} open={explained} onOpen={explain} />}
           code={
             <CodePane
-              source={source}
+              view={view}
               files={files}
+              solution={lesson.solution}
               selected={selected}
               errors={marks}
               jump={jump}
               onSelect={setSelected}
               onJumped={() => setJump(undefined)}
-              onSourceChange={(next) => {
-                setSource(next);
-                if (next === "solution") explain();
+              onViewChange={(next) => {
+                setView(next);
+                if (next !== "yours") explain();
               }}
               onEdit={workspace.edit}
               onAdd={workspace.add}
@@ -76,7 +80,7 @@ export function LessonView({ lesson, pattern }: { lesson: Lesson; pattern: Patte
                 onRun={runShown}
                 onReset={() => {
                   workspace.reset();
-                  setSource("yours");
+                  setView("yours");
                 }}
                 onToggleDone={() => {
                   workspace.toggleDone();
