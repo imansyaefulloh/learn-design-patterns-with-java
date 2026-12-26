@@ -1,5 +1,5 @@
 const token =
-  /(?<comment>\/\/.*)|(?<string>"[^"\n]*")|(?<keyword>\b(?:public|private|static|final|class|interface|void|int|long|boolean|if|else|for|while|switch|case|return|throw|new|extends|implements|record|sealed)\b)|(?<number>\b\d+\b)|(?<type>\b[A-Z]\w*\b)/g;
+  /(?<comment>\/\/.*|^[ \t]*\/?\*.*)|(?<string>"[^"\n]*")|(?<keyword>\b(?:public|private|static|final|class|interface|void|int|long|boolean|if|else|for|while|switch|case|return|throw|new|extends|implements|record|sealed|permits|enum|abstract|default|import|package|protected|synchronized|this|super|try|catch|double|char|instanceof|null|true|false)\b)|(?<number>\b\d+\b)|(?<type>\b[A-Z]\w*\b)/gm;
 
 const colors: Record<string, string> = {
   comment: "text-code-comment italic",

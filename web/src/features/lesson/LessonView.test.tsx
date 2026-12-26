@@ -411,6 +411,75 @@ describe("LessonView", () => {
     });
   });
 
+  describe("comparing the code with the solution", () => {
+    const compare = () => user.click(screen.getByRole("tab", { name: "Compare" }));
+    const side = (name: string) => within(screen.getByRole("group", { name }));
+
+    it("shows the learner's current code next to the solution, read-only", async () => {
+      show();
+      await user.type(editor(), "!");
+      await compare();
+      expect(side("Your code").getByText("// my main!")).toBeVisible();
+      expect(side("Solution").getByText("// solved main")).toBeVisible();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    });
+
+    it("marks differing lines, and says that different isn't wrong", async () => {
+      show();
+      await compare();
+      expect(screen.getByText("// my main").closest("mark")).not.toBeNull();
+      expect(screen.getByText(/different isn't wrong/i)).toBeVisible();
+      expect(document.body).not.toHaveTextContent(/\bcorrect\b/i);
+    });
+
+    it("lists the files of both sides, and says who has them", async () => {
+      show();
+      await compare();
+      const files = within(screen.getByRole("tablist", { name: "Files" }));
+      expect(files.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+        "Main.java", "Order.javaonly yours", "Discount.javaonly in the solution",
+      ]);
+      await user.click(files.getByRole("tab", { name: /Discount/ }));
+      expect(side("Your code").getByText("You don't have this file.")).toBeVisible();
+      expect(screen.getByText("// solved discount").closest("mark")).toBeNull();
+      await user.click(files.getByRole("tab", { name: /Order/ }));
+      expect(side("Solution").getByText("The solution doesn't have this file.")).toBeVisible();
+    });
+
+    it("says when a file is the same", async () => {
+      show({ ...sampleLesson, solution: sampleLesson.starter });
+      await compare();
+      expect(screen.getByText("This file is the same in both.")).toBeVisible();
+      expect(document.querySelector("mark")).toBeNull();
+    });
+
+    it("runs the learner's code", async () => {
+      show();
+      await compare();
+      await user.click(screen.getByRole("button", { name: "Run" }));
+      expect(run).toHaveBeenCalledWith(sampleLesson.starter);
+      expect(await screen.findByText(/your code finished/i)).toBeVisible();
+    });
+
+    it("opens the explanation of the solution, and keeps an open hint", async () => {
+      show();
+      await user.click(screen.getByRole("button", { name: "Show a hint" }));
+      await compare();
+      await user.click(screen.getByRole("tab", { name: "Your code" }));
+      expect(screen.getByText("Each rule has its own class.")).toBeVisible();
+      expect(screen.getByText("What differs between the rules?")).toBeVisible();
+      expect(editor()).toHaveValue("// my main");
+    });
+
+    it("returns to the learner's code after a reset", async () => {
+      show();
+      await compare();
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      await user.click(screen.getByRole("button", { name: "Reset code" }));
+      expect(editor()).toHaveValue("// my main");
+    });
+  });
+
   describe("files", () => {
     it("adds a file, opens it, and includes it in the next run", async () => {
       show();

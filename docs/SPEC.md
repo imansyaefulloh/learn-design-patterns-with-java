@@ -51,7 +51,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ```
 ┌──────────────────┬──────────────────────────────────┐
-│ Explanation      │ [Your code] [Solution]           │
+│ Explanation      │ [Your code] [Solution] [Compare] │
 │                  │ Main.java | Order.java | +       │
 │ Problem          │                                  │
 │ Pattern idea     │   code editor                    │
@@ -64,12 +64,13 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 - The explanation opens with the pattern's drawing, category and summary. Links to its five sections stay visible and show the current one.
 - The task has one or two hints, closed at first. **Show a hint** opens them one at a time. They don't open **What changed**, and nothing about them is saved or counted.
-- **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution tab or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
+- **What changed** is closed at first, because it explains the solution. It opens with its button, its section link, the Solution or Compare tab, or the done mark, and when the browser's page search finds it. It's never locked, and nothing about it is saved: finished lessons show it open.
 - Every pattern has three examples, and links at the top switch between them. Each keeps its own code and done mark. The first one is the full lesson, and only that one decides whether the pattern counts as done.
 - Moving between the home page, lessons and examples keeps the current page until the next one is ready, then fades over. Pane sizes stay as they are. There is no fade when the system asks for reduced motion.
 - The header links to the previous and next lesson. Once a lesson is done, the page offers the next unfinished one and a feedback link.
 - Panes are resizable. Explanation and output scroll independently of the editor.
 - **Your code** is editable. **Solution** is read-only. Run executes whichever is showing, and the output says which one ran.
+- **Compare** shows the learner's code and the solution side by side, both read-only, one file at a time and matched by name. It covers the explanation while it's open. On narrow screens, one version is below the other. Differing lines get a soft background, never red or green, because different isn't wrong. Indentation and empty lines don't count. Run still runs the learner's code.
 - Ctrl/Cmd+Enter runs the code. Run is disabled while a run is in progress.
 - Compile errors, exceptions, timeouts and "server busy" each get a distinct, plain-language message.
 - Compile errors are also shown in the editor: their lines are underlined, with the message on hover, and the tabs of their files are marked. Selecting an error in the output opens the file at that line.
