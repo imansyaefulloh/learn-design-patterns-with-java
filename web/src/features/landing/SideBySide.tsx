@@ -16,7 +16,7 @@ const flow = { standard: "fill-way-standard/25", express: "fill-way-express/28",
 export function SideBySide() {
   const [changed, setChanged] = useState(false);
   return (
-    <div className="grid gap-y-5 lg:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)]">
+    <div className="linked grid gap-y-5 lg:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)]">
       <Panel version="messy" changed={changed} />
       <div className="max-lg:order-first">
         <div className="flex items-center justify-center lg:h-20">
@@ -62,7 +62,7 @@ function Panel({ version, changed }: { version: Version; changed: boolean }) {
         >
           <span className="block w-max min-w-full">
             {codeOf(version, changed).map(({ text, way }, index) => (
-              <span key={index} className={`block h-5.5 px-4 xl:px-5 ${way ? band[way] : ""} ${way === "drone" ? "edited" : ""}`}>
+              <span key={index} data-way={way} className={`block h-5.5 px-4 xl:px-5 ${way ? band[way] : ""} ${way === "drone" ? "edited" : ""}`}>
                 <JavaCode code={`${text}\n`} />
               </span>
             ))}
@@ -93,7 +93,7 @@ function Ribbons({ changed }: { changed: boolean }) {
       className="ribbons mt-4 w-full max-lg:hidden"
     >
       {ribbonsOf(changed).map(({ way, key, from, to }) => (
-        <path key={key} d={`M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + 1}C50 ${to + 1} 50 ${from + 1} 0 ${from + 1}Z`} className={flow[way]} />
+        <path key={key} data-way={way} d={`M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + 1}C50 ${to + 1} 50 ${from + 1} 0 ${from + 1}Z`} className={flow[way]} />
       ))}
     </svg>
   );

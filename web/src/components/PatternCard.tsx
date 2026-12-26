@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { Category, Pattern } from "@/features/lesson/patterns";
 import type { PatternProgress } from "@/features/progress/patternProgress";
@@ -7,14 +8,16 @@ import { PatternGlyph } from "./PatternGlyph";
 const glyphColor: Record<Category, string> = { creational: "text-creational", structural: "text-structural", behavioral: "text-behavioral" };
 const hover: Record<Category, string> = { creational: "hover:bg-creational-fill", structural: "hover:bg-structural-fill", behavioral: "hover:bg-behavioral-fill" };
 
+type Props = { pattern: Pattern; progress: PatternProgress; /** Whether its drawing plays by itself, once. */ plays?: boolean };
+
 /** A tile on the wall of patterns. On phones, it's a row. */
-export function PatternCard({ pattern, progress }: { pattern: Pattern; progress: PatternProgress }) {
+export function PatternCard({ pattern, progress, plays }: Props) {
   const content = (
     <>
       <PatternGlyph
         moves
         slug={pattern.slug}
-        className={`size-14 shrink-0 transition-[color,scale] duration-200 group-hover:text-white motion-safe:group-hover:scale-110 sm:size-20 ${glyphColor[pattern.category]}`}
+        className={`${plays ? "plays" : ""} size-14 shrink-0 transition-[color,scale] duration-200 group-hover:text-white motion-safe:group-hover:scale-110 sm:size-20 ${glyphColor[pattern.category]}`}
       />
       <div className="min-w-0 flex-1 sm:mt-auto sm:flex-none">
         <h4 className="text-lg leading-tight font-semibold">{pattern.title}</h4>
@@ -25,7 +28,7 @@ export function PatternCard({ pattern, progress }: { pattern: Pattern; progress:
   );
   const layout = "flex h-full items-center gap-5 p-5 sm:min-h-60 sm:flex-col sm:items-start";
   return (
-    <li className="reveal shadow-[0_0_0_1px_var(--border)]">
+    <li style={{ "--name": `tile-${pattern.slug}` } as CSSProperties} className="tile sorted reveal bg-card shadow-[0_0_0_1px_var(--border)]">
       {progress.total === 0 ? (
         <div className={layout}>{content}</div>
       ) : (

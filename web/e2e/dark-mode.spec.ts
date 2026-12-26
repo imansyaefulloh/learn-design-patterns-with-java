@@ -41,20 +41,13 @@ test("the choice is remembered, and there before anything is drawn", async ({ pa
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
 });
 
-test("diagrams and the picture of a lesson have dark versions", async ({ page }) => {
-  const shown = (name: string | RegExp) => page.getByRole("img", { name }).evaluate((image: HTMLImageElement) => image.currentSrc);
+test("diagrams have dark versions", async ({ page }) => {
   await page.goto("/patterns/strategy");
   await expect(page.getByRole("img").first()).toBeVisible();
   const diagram = page.getByRole("region", { name: "Explanation" }).getByRole("img");
   const dark = await diagram.evaluate((image: HTMLImageElement) => image.currentSrc);
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(() => diagram.evaluate((image: HTMLImageElement) => image.currentSrc)).not.toBe(dark);
-
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  await page.getByRole("img", { name: /^A lesson/ }).scrollIntoViewIfNeeded();
-  await expect.poll(() => shown(/^A lesson/)).toContain("dark");
-  expect((await page.getByRole("img", { name: /^A lesson/ }).boundingBox())?.width).toBeGreaterThan(700);
 });
 
 test("states that only appear after a click are readable", async ({ page }) => {

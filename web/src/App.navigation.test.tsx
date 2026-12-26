@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadLesson, type Lesson } from "@/features/lesson/lessons";
 import { sampleLesson } from "@/test/lesson";
 import { App } from "./App";
+// The app loads it on demand. Loaded here, the first test doesn't have to wait for it.
+import "@/features/lesson/LessonView";
 
 vi.mock("@/features/lesson/CodeEditor", () => ({ CodeEditor: ({ value }: { value: string }) => <textarea readOnly value={value} /> }));
 vi.mock("@/features/lesson/lessons", async (original) => ({ ...(await original<object>()), loadLesson: vi.fn() }));

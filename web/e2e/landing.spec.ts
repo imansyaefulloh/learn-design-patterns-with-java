@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { violations } from "./violations";
 
 for (const width of [320, 390, 768, 1024, 1280, 1600]) {
@@ -32,6 +32,135 @@ test("a question on the landing page can be answered right there", async ({ page
   await section.getByRole("button", { name: "Strategy" }).click();
   await expect(section.getByText("State fits better here.")).toBeVisible();
   expect((await violations(page)).map(({ id }) => id)).toEqual([]);
+});
+
+const names = async (page: Page) => (await violations(page)).map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }));
+
+/** Clicks what is on the screen. click() may scroll first, and scrolling is what changes the story. */
+async function clickInPlace(page: Page, name: string) {
+  const button = page.getByRole("button", { name });
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const { x, y, width, height } = (await button.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  await page.mouse.click(x + width / 2, y + height / 2);
+}
+
+for (const [width, height] of [[1024, 680], [1280, 800], [1600, 1000]] as const) {
+  test(`the lesson story changes its code while scrolling at ${width} px, and stays in view`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const story = page.getByRole("region", { name: /You understand a pattern/ });
+    const steps = story.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3 }) });
+    const code = story.getByRole("region", { name: "ParcelTracker.java" });
+    const scrollTo = async (index: number) => {
+      await steps.nth(index).evaluate((step) => step.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect(steps.nth(index)).toHaveAttribute("aria-current", "step");
+    };
+
+    await scrollTo(0);
+    await expect(code.getByText("email.sendUpdate(status);")).toHaveCSS("opacity", "1");
+
+    await scrollTo(1);
+    await expect(code).toBeHidden();
+    await clickInPlace(page, "Warehouse");
+    await clickInPlace(page, "Deliver the parcel");
+    await expect(story.getByRole("status").getByRole("listitem")).toHaveCount(3);
+    await expect.poll(() => names(page)).toEqual([]);
+
+    for (const index of [2, 3]) {
+      await scrollTo(index);
+      const place = await code.boundingBox();
+      expect(place?.y).toBeGreaterThan(0);
+      expect((place?.y ?? 0) + (place?.height ?? 0)).toBeLessThan(height);
+      expect(await code.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
+    }
+    await expect(story.getByRole("group", { name: "Output" })).toBeVisible();
+    await expect(story.getByRole("button", { name: "Deliver the parcel" })).toBeHidden();
+    await expect.poll(() => names(page)).toEqual([]);
+
+    await scrollTo(0);
+    await expect(code.locator('[data-shown="true"]')).toHaveCount(9);
+  });
+}
+
+test("the lesson story works with the keyboard alone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("region", { name: "With Strategy code" }).evaluate((code: HTMLElement) => code.focus({ preventScroll: true }));
+  await page.getByRole("heading", { name: "Meet the pattern" }).evaluate((step) => step.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(page.getByRole("button", { name: "Email" })).toBeVisible();
+  // Hidden steps don't catch the focus on the way.
+  for (const name of ["Email", "Support screen", "Warehouse"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name })).toBeFocused();
+  }
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Deliver the parcel" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Warehouse: P-17 is delivered")).toBeVisible();
+});
+
+for (const width of [320, 390, 768]) {
+  test(`the lesson story has buttons at ${width} px, and nothing below it moves`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const top = () => page.locator("#patterns").evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const before = await top();
+    for (const name of ["Pattern", "Fix", "Compare", "Problem"]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-current", "step");
+      expect(await top()).toBe(before);
+      await expect.poll(() => names(page)).toEqual([]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test("picking a problem leaves the patterns that help, and the way to a lesson still works", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const wall = page.locator("#patterns");
+  const banner = wall.getByRole("heading", { level: 3 });
+  await wall.scrollIntoViewIfNeeded();
+  // Quickly one after the other, while the first one still moves.
+  await wall.getByRole("button", { name: "Users want an undo button" }).click();
+  await wall.getByRole("button", { name: "My if branches keep growing" }).click();
+  await expect(banner).toHaveText(["Behavioral"]);
+  await expect(wall.getByRole("heading", { level: 4 })).toHaveText(["Strategy", "State"]);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.change)).toBeUndefined();
+  await expect.poll(() => names(page)).toEqual([]);
+  await wall.getByRole("link", { name: /^State/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "State" })).toBeVisible();
+});
+
+test("the next card takes the focus, and the deck keeps its size", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const deck = page.getByRole("region", { name: "Which pattern fits?" });
+  const card = deck.getByRole("group");
+  await deck.getByRole("button", { name: "State" }).click();
+  const height = (await card.boundingBox())?.height ?? 0;
+  for (const [button, next, answer] of [["Next card", "Card 2 of 3", "No pattern needed"], ["Next card", "Card 3 of 3", "Decorator"]] as const) {
+    await deck.getByRole("button", { name: button }).click();
+    await expect(deck.getByRole("group", { name: next })).toBeFocused();
+    await deck.getByRole("button", { name: answer }).click();
+    expect(Math.abs(((await card.boundingBox())?.height ?? 0) - height)).toBeLessThan(30);
+    await expect.poll(() => names(page)).toEqual([]);
+  }
+  await deck.getByRole("button", { name: "Finish" }).click();
+  await expect(deck.getByRole("group", { name: "All cards done" })).toBeFocused();
+  await expect.poll(() => names(page)).toEqual([]);
+});
+
+test("a drawing acts out its pattern when pointed at", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.getByRole("link", { name: /^Builder/ });
+  const playing = () => tile.evaluate((element) => element.getAnimations({ subtree: true }).filter((animation) => (animation as CSSAnimation).animationName?.startsWith("act-")).length);
+  await tile.scrollIntoViewIfNeeded();
+  expect(await playing()).toBe(0);
+  await tile.hover();
+  expect(await playing()).toBe(3);
+  await expect.poll(playing).toBe(0);
 });
 
 test("the landing page remembers where a learner stopped", async ({ page }) => {
@@ -113,6 +242,10 @@ test("nothing on the landing page moves when the system asks for less motion", a
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Add drone delivery" }).click();
+  await page.getByRole("button", { name: "Users want an undo button" }).click();
+  await page.getByRole("button", { name: "State", exact: true }).click();
+  await page.getByRole("button", { name: "Next card" }).click();
+  await page.getByRole("link", { name: /^Memento/ }).hover();
   expect(await page.evaluate(() => document.getAnimations().filter((animation) => !(animation instanceof CSSTransition)).length)).toBe(0);
   const visible = await page.locator(".reveal, .grow-in, .arrive").evaluateAll((all) => all.every((element) => getComputedStyle(element).opacity === "1"));
   expect(visible).toBe(true);
