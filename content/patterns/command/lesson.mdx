@@ -1,0 +1,51 @@
+export const version = 1;
+
+## Problem
+
+A remote control moves a warehouse robot and takes boxes from a shelf. It also has an undo button.
+
+Run the code. The first undo puts the box back. The second should move the robot back up, but it says "nothing to undo".
+
+`RemoteControl` remembers only one action, as a word and a number. To remember more, it would need a list of words and a list of numbers. That works until an action needs two numbers, or none.
+
+There's a second problem. Every new action means a new method, a new word, *and* a new branch in `undo()`. Doing something and undoing it are two halves of one idea, but they live far apart. Forget the second half and undo quietly does the wrong thing.
+
+## Pattern idea
+
+**Command** turns an action into an object. The object holds everything the action needs, and has a method to run it.
+
+<Diagram alt="RemoteControl uses the Command interface. MoveRobot and TakeBoxes implement it. MoveRobot uses Robot, and TakeBoxes uses Shelf." />
+
+- The **command** is the interface, with `execute()` and here also `undo()`.
+- A **concrete command**, such as `MoveRobot`, stores the details of one action.
+- The **receiver** does the real work, `Robot` or `Shelf`.
+- The **invoker** starts commands without knowing what they do, `RemoteControl`.
+
+A method call is gone as soon as it has run. An object stays. You can put it in a list, run it later, send it somewhere, or take it back.
+
+## Your task
+
+1. Create a `Command` interface with `execute()` and `undo()`.
+2. Write `MoveRobot` and `TakeBoxes`. Each gets what it needs in its constructor.
+3. Reduce `RemoteControl` to two methods: `run(Command command)` and `undo()`. Keep the commands that ran in a `Deque`, Java's type for a stack.
+4. Use commands in `Main`.
+
+The second undo should now print `Robot is at 3,0`.
+
+**Go further:** add `redo()`. You need a second stack. When should that one be emptied?
+
+## What changed
+
+- **Undo works any number of steps back.** That's why the last line of the output is different.
+- **Doing and undoing sit side by side** in one small class, so it's hard to forget one of them.
+- **`RemoteControl` knows no robots and no shelves.** It would work just as well for a drawing program.
+
+Undoing isn't always this easy. `MoveRobot` can calculate the way back. A command that *deletes* something has to remember what it deleted.
+
+## When to use it, and when not to
+
+**Use it when** you need to do more with an action than just run it: undo it, put it in a queue, record it, or run several together.
+
+**Skip it when** you only want to call something later. A `Runnable` with a lambda is a ready-made command without undo: `queue.add(() -> robot.move(1, 0))`.
+
+**Easy to confuse:** Strategy objects look similar. A strategy is one of several ways to do the *same* thing. Commands are *different* things to do.

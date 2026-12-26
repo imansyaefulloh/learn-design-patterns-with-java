@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 294" width="556" height="294" font-family="system-ui, sans-serif">
+<defs><marker id="uses" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#51627a" stroke-width="1.5"/></marker>
+<marker id="implements" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#ffffff" stroke="#51627a"/></marker></defs>
+<path d="M176 52L196 53" stroke="#51627a" stroke-width="1.5" fill="none" marker-end="url(#uses)"/>
+<path d="M128 130L196 97" stroke="#51627a" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#implements)"/>
+<path d="M428 130L360 97" stroke="#51627a" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#implements)"/>
+<path d="M94 164L94 248" stroke="#51627a" stroke-width="1.5" fill="none" marker-end="url(#uses)"/>
+<path d="M462 164L462 248" stroke="#51627a" stroke-width="1.5" fill="none" marker-end="url(#uses)"/>
+<rect x="12" y="12" width="164" height="74" rx="6" fill="#ffffff" stroke="#13233a" stroke-width="1.5"/><text x="94" y="34" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">RemoteControl</text><path d="M12 44h164" stroke="#b9c7d6"/><text x="22" y="61" font-family="ui-monospace, monospace" font-size="11" fill="#13233a">run(command)</text><text x="22" y="77" font-family="ui-monospace, monospace" font-size="11" fill="#13233a">undo()</text>
+<rect x="196" y="12" width="164" height="88" rx="6" fill="#eaf1fb" stroke="#13233a" stroke-width="1.5"/><text x="278" y="28" text-anchor="middle" font-size="11" fill="#51627a">interface</text><text x="278" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">Command</text><path d="M196 56h164" stroke="#b9c7d6"/><text x="206" y="73" font-family="ui-monospace, monospace" font-size="11" fill="#13233a">execute()</text><text x="206" y="89" font-family="ui-monospace, monospace" font-size="11" fill="#13233a">undo()</text>
+<rect x="12" y="130" width="164" height="34" rx="6" fill="#ffffff" stroke="#13233a" stroke-width="1.5"/><text x="94" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">MoveRobot</text>
+<rect x="380" y="130" width="164" height="34" rx="6" fill="#ffffff" stroke="#13233a" stroke-width="1.5"/><text x="462" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">TakeBoxes</text>
+<rect x="12" y="248" width="164" height="34" rx="6" fill="#ffffff" stroke="#13233a" stroke-width="1.5"/><text x="94" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">Robot</text>
+<rect x="380" y="248" width="164" height="34" rx="6" fill="#ffffff" stroke="#13233a" stroke-width="1.5"/><text x="462" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="#13233a">Shelf</text>
+</svg>

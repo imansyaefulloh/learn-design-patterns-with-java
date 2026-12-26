@@ -1,0 +1,17 @@
+{
+  "boxes": [
+    { "id": "remote", "col": 0, "row": 0, "title": "RemoteControl", "lines": ["run(command)", "undo()"] },
+    { "id": "command", "col": 1, "row": 0, "kind": "interface", "title": "Command", "lines": ["execute()", "undo()"] },
+    { "id": "move", "col": 0, "row": 1, "title": "MoveRobot" },
+    { "id": "take", "col": 2, "row": 1, "title": "TakeBoxes" },
+    { "id": "robot", "col": 0, "row": 2, "title": "Robot" },
+    { "id": "shelf", "col": 2, "row": 2, "title": "Shelf" }
+  ],
+  "arrows": [
+    { "from": "remote", "to": "command", "type": "uses" },
+    { "from": "move", "to": "command", "type": "implements" },
+    { "from": "take", "to": "command", "type": "implements" },
+    { "from": "move", "to": "robot", "type": "uses" },
+    { "from": "take", "to": "shelf", "type": "uses" }
+  ]
+}

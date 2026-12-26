@@ -1,0 +1,5 @@
+Robot is at 3,0
+Robot is at 3,2
+Shelf has boxes: 4
+Undo: Shelf has boxes: 5
+Undo: Robot is at 3,0
