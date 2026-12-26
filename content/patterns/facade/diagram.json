@@ -1,0 +1,17 @@
+{
+  "boxes": [
+    { "id": "web", "col": 0, "row": 0, "title": "Website" },
+    { "id": "phone", "col": 2, "row": 0, "title": "PhoneDesk" },
+    { "id": "facade", "col": 1, "row": 1, "title": "VisitBooking", "lines": ["book(…)"] },
+    { "id": "cal", "col": 0, "row": 2, "title": "DoctorCalendar" },
+    { "id": "rec", "col": 1, "row": 2, "title": "PatientRecords" },
+    { "id": "rest", "col": 2, "row": 2, "title": "Billing, Reminders" }
+  ],
+  "arrows": [
+    { "from": "web", "to": "facade", "type": "uses" },
+    { "from": "phone", "to": "facade", "type": "uses" },
+    { "from": "facade", "to": "cal", "type": "uses" },
+    { "from": "facade", "to": "rec", "type": "uses" },
+    { "from": "facade", "to": "rest", "type": "uses" }
+  ]
+}

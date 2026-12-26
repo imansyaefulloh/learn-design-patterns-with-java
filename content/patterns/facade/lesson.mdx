@@ -1,0 +1,50 @@
+export const version = 1;
+
+## Problem
+
+Booking a visit at a clinic involves four systems: the doctor's calendar, the patient records, billing and reminders. They have to be used in the right order.
+
+Patients can book on the website or by phone, and both classes contain all the steps. Run the code and compare the first two bookings. One line is missing for Bruno, who called.
+
+**Phone patients never get a reminder.** Someone added reminders to `Website` and didn't know that `PhoneDesk` does the same job. Nothing in the code told them.
+
+A mobile app would bring a third copy. Each copy has to know four classes, the right order and the price of a visit, although all it wants to say is "book this visit".
+
+## Pattern idea
+
+A **Facade** is one simple class in front of a complicated group of classes. It offers what callers actually want to do, and takes care of the details.
+
+<Diagram alt="Website and PhoneDesk both use VisitBooking. VisitBooking uses DoctorCalendar, PatientRecords, Billing and Reminders." />
+
+- The **facade** is `VisitBooking`, with the single method `book`.
+- The **subsystem** is everything behind it. Those classes don't change, and they don't know that the facade exists.
+- The **clients** are `Website` and `PhoneDesk`. They now depend on one class.
+
+A facade doesn't lock anything away. Code with special needs, such as a monthly billing report, can still use `Billing` directly.
+
+## Your task
+
+1. Create `VisitBooking` with a method `boolean book(String patient, String doctor, String time)`.
+2. Move the steps into it, including the reminder. Give the price a name.
+3. Return `false` when the time is taken. Let each caller choose its own words for the patient.
+4. Reduce `Website` and `PhoneDesk` to one call and one message each.
+
+Bruno should now get his reminder.
+
+**Go further:** add a `cancel` method. Which systems need to know about a canceled visit, and in what order?
+
+## What changed
+
+- **The missing reminder is fixed for everyone,** and it can't go missing again for just one caller. That's why the output differs from the starter.
+- **The order of the steps is written down once.**
+- **Callers know one class,** where they used to know up to four. If the clinic replaces its billing system, neither caller notices.
+
+Notice what `VisitBooking` leaves out: the messages to patients. A mobile app could show "09:00 is taken" in its own way.
+
+## When to use it, and when not to
+
+**Use it when** several places repeat the same steps across several classes, or when a library is powerful but you need only a small part of it.
+
+**Skip it when** there's one caller and a few calls. Then the facade is just one more file to open.
+
+**Don't let it grow into everything.** A class called `ClinicManager` with forty methods isn't a facade. It's the old mess with a door in front. Make several small ones, each around one thing that people want to do.

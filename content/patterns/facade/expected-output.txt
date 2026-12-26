@@ -1,0 +1,13 @@
+Records: file opened for Ana
+Calendar: Dr. Silva reserved at 10:00
+Billing: invoice for patient 300, 5000 cents
+Reminders: patient 300 will be reminded about 10:00
+Website: see you at 10:00
+
+Records: file opened for Bruno
+Calendar: Dr. Silva reserved at 11:00
+Billing: invoice for patient 500, 5000 cents
+Reminders: patient 500 will be reminded about 11:00
+Phone desk: see you at 11:00
+
+Phone desk: sorry, 09:00 is taken
