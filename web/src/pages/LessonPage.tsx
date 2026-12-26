@@ -1,27 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { flushSync } from "react-dom";
 import { useParams } from "react-router";
 import { examplesOf, loadLesson, type Example, type Lesson } from "@/features/lesson/lessons";
 import { LessonHeader } from "@/features/lesson/LessonHeader";
 import { LessonView } from "@/features/lesson/LessonView";
 import { findPattern, type Pattern } from "@/features/lesson/patterns";
+import { crossFade } from "@/lib/crossFade";
 import { NotFoundPage } from "./NotFoundPage";
+
+const EXAMPLES = 'nav[aria-label="Examples"]';
 
 export default function LessonPage() {
   const { slug, example: number } = useParams();
   const pattern = findPattern(slug);
   const example = examplesOf(slug ?? "").find(({ id }) => id === (number ? `${slug}/${number}` : slug));
   if (!pattern || !example) return <NotFoundPage />;
-  return <LoadedLesson key={example.id} pattern={pattern} example={example} />;
+  return <LoadedLesson pattern={pattern} example={example} />;
 }
 
 function LoadedLesson({ pattern, example }: { pattern: Pattern; example: Example }) {
-  const [lesson, setLesson] = useState<Lesson | "failed">();
+  // Stays the previous lesson until the next one is ready, so the page is never empty in between.
+  const [shown, setShown] = useState<{ lesson: Lesson; pattern: Pattern } | "failed">();
+  const switching = shown !== undefined && shown !== "failed" && shown.lesson.id !== example.id;
+
+  const show = useEffectEvent((lesson: Lesson, isCurrent: () => boolean) => {
+    if (shown === undefined) {
+      setShown({ lesson, pattern });
+      return;
+    }
+    crossFade(() => {
+      if (!isCurrent()) return;
+      const choseExample = document.activeElement?.closest(EXAMPLES) != null;
+      flushSync(() => setShown({ lesson, pattern }));
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (choseExample) document.querySelector<HTMLElement>(`${EXAMPLES} [aria-current]`)?.focus({ preventScroll: true });
+    });
+  });
 
   useEffect(() => {
     let current = true;
     loadLesson(example.id).then(
-      (loaded) => current && setLesson(loaded),
-      () => current && setLesson("failed"),
+      (loaded) => current && show(loaded, () => current),
+      () => current && setShown("failed"),
     );
     return () => {
       current = false;
@@ -37,14 +57,18 @@ function LoadedLesson({ pattern, example }: { pattern: Pattern; example: Example
             ? `Practice the ${pattern.title} pattern with another example: ${example.title}.`
             : `${pattern.summary} Learn it by fixing real Java code in your browser.`
         } />
-      {(!lesson || lesson === "failed") && <LessonHeader pattern={pattern} />}
-      {!lesson && <p className="p-6 text-muted-foreground">Loading {pattern.title}…</p>}
-      {lesson === "failed" && (
+      {(!shown || shown === "failed") && <LessonHeader pattern={pattern} />}
+      {!shown && <p className="p-6 text-muted-foreground">Loading {pattern.title}…</p>}
+      {shown === "failed" && (
         <main className="p-6">
           <p>This lesson couldn't be loaded. Check your connection and reload the page.</p>
         </main>
       )}
-      {lesson && lesson !== "failed" && <LessonView lesson={lesson} pattern={pattern} />}
+      {shown && shown !== "failed" && (
+        <div aria-busy={switching} className="transition-opacity aria-busy:opacity-60 aria-busy:delay-300">
+          <LessonView key={shown.lesson.id} lesson={shown.lesson} pattern={shown.pattern} />
+        </div>
+      )}
     </>
   );
 }

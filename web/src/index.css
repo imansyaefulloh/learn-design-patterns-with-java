@@ -90,6 +90,8 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+
 @layer components {
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
