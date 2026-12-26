@@ -3,3 +3,8 @@ server:
 spring:
   application:
     name: ldp-api
+
+runner:
+  url: http://localhost:8081
+  # Longer than one run plus starting and removing its container.
+  timeout: 20s
