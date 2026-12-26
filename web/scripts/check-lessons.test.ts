@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkLesson } from "./check-lessons.ts";
 
 const TEXT = `export const version = 1;
@@ -36,6 +36,7 @@ beforeEach(() => {
   folder = join(mkdtempSync(join(tmpdir(), "lesson-")), "sample");
   write("lesson.mdx", TEXT);
   write("diagram.svg", "<svg/>");
+  write("diagram-dark.svg", "<svg/>");
   write("starter/Main.java", main('System.out.println("hi");'));
   write("solution/Main.java", main('System.out.println("hi");'));
   write("expected-output.txt", "hi\n");
@@ -44,6 +45,9 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(join(folder, ".."), { recursive: true });
 });
+
+// Starts real Java compilers, which are slow while the other tests run too.
+vi.setConfig({ testTimeout: 20_000 });
 
 describe("checkLesson", () => {
   it("accepts a complete lesson", async () => {

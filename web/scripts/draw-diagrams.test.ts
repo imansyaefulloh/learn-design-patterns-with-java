@@ -12,6 +12,14 @@ const lineTo = (kind?: "interface" | "abstract", type: "implements" | "uses" = "
   }).split("\n").find((line) => line.includes("marker-end"));
 
 describe("draw", () => {
+  it("draws a dark version of the same diagram, without any color of the light one", () => {
+    const diagram = { boxes: [{ id: "a", col: 0, row: 0, title: "A", kind: "interface" as const, lines: ["run()"] }], arrows: [] };
+    const colors = (svg: string) => new Set(svg.match(/#[0-9a-f]{6}/g));
+    const [light, dark] = [draw(diagram), draw(diagram, "dark")];
+    expect([...colors(light)].filter((color) => colors(dark).has(color))).toEqual([]);
+    expect(dark.replace(/#[0-9a-f]{6}/g, "")).toBe(light.replace(/#[0-9a-f]{6}/g, ""));
+  });
+
   it("draws implementing an interface as a dashed line with a triangle", () => {
     expect(lineTo("interface")).toMatch(/stroke-dasharray.*#implements/);
   });
