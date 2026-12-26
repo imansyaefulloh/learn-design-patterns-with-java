@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { crossFade } from "./crossFade";
+import { animateChange, crossFade } from "./crossFade";
 
 const NAME = "view-transition-name";
 const nameOf = (id: string) => document.getElementById(id)?.style.getPropertyValue(NAME);
@@ -55,5 +55,29 @@ describe("crossFade", () => {
     const change = vi.fn();
     crossFade(change, () => null);
     expect(change).toHaveBeenCalledOnce();
+  });
+});
+
+describe("animateChange", () => {
+  it("names the kind of change only while it runs", async () => {
+    let finish = () => {};
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    const during: (string | undefined)[] = [];
+    document.startViewTransition = ((update: () => void) => {
+      update();
+      return { ready: Promise.resolve(), finished };
+    }) as unknown as typeof document.startViewTransition;
+    animateChange("sort", () => void during.push(document.documentElement.dataset.change));
+    expect(during).toEqual(["sort"]);
+    finish();
+    await vi.waitFor(() => expect(document.documentElement).not.toHaveAttribute("data-change"));
+    Reflect.deleteProperty(document, "startViewTransition");
+  });
+
+  it("just makes the change in browsers without transitions", () => {
+    const change = vi.fn();
+    animateChange("deal", change);
+    expect(change).toHaveBeenCalledOnce();
+    expect(document.documentElement).not.toHaveAttribute("data-change");
   });
 });

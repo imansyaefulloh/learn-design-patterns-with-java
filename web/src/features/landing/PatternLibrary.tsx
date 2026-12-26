@@ -1,9 +1,11 @@
 import { Search } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { PatternCard } from "@/components/PatternCard";
 import { PatternGlyph } from "@/components/PatternGlyph";
 import { categories, patterns, type Category, type Pattern } from "@/features/lesson/patterns";
+import { animateChange } from "@/lib/crossFade";
 import type { PatternProgress } from "@/features/progress/patternProgress";
+import { problems, type Problem } from "./problems";
 
 type ProgressByPattern = ReadonlyMap<string, PatternProgress>;
 
@@ -18,9 +20,19 @@ const drawings: Record<Category, string[]> = { creational: ["abstract-factory", 
 
 export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
   const [query, setQuery] = useState("");
+  const [problem, setProblem] = useState<Problem>();
   const input = useRef<HTMLInputElement>(null);
   const wanted = query.trim().toLowerCase();
-  const found = patterns.filter(({ title, summary }) => `${title} ${summary}`.toLowerCase().includes(wanted));
+  const found = patterns.filter(({ slug, title, summary }) =>
+    problem ? problem.fits.includes(slug) : `${title} ${summary}`.toLowerCase().includes(wanted),
+  );
+
+  function choose(chosen: Problem) {
+    animateChange("sort", () => {
+      setQuery("");
+      setProblem(chosen === problem ? undefined : chosen);
+    });
+  }
 
   return (
     <section id="patterns" aria-labelledby="patterns-title" className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
@@ -36,16 +48,47 @@ export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
             ref={input}
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setProblem(undefined);
+              setQuery(event.target.value);
+            }}
             placeholder="Try “undo” or “wrap”"
             className="h-11 w-full rounded-md border border-input bg-card pr-3 pl-9 placeholder:text-muted-foreground"
           />
         </label>
       </div>
 
+      <fieldset className="reveal mt-10">
+        <legend className="text-lg font-semibold">What's bothering you about your code?</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {problems.map((candidate) => (
+            <button
+              key={candidate.name}
+              type="button"
+              aria-pressed={candidate === problem}
+              onClick={() => choose(candidate)}
+              className="min-h-11 rounded-full border border-input bg-card px-4 py-1.5 text-left font-medium press hover:border-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            >
+              {candidate.name}
+            </button>
+          ))}
+        </div>
+        {/* On wide screens, every answer fits on one line, so the tiles below stay in place. */}
+        <p key={problem?.name} className="code-swap mt-5 text-lg leading-relaxed">
+          {problem ? (
+            <>
+              {problem.which}{" "}
+              <button type="button" onClick={() => choose(problem)} className="font-semibold underline underline-offset-4 hover:decoration-2">Show all 22</button>
+            </>
+          ) : (
+            <span className="text-muted-foreground">Pick one to see which patterns help.</span>
+          )}
+        </p>
+      </fieldset>
+
       <Progress progress={progress} />
       <p role="status" className="sr-only">
-        {wanted && `${found.length} ${found.length === 1 ? "pattern" : "patterns"} found`}
+        {(wanted || problem) && `${found.length} ${found.length === 1 ? "pattern" : "patterns"} found`}
       </p>
 
       {found.length === 0 && (
@@ -66,7 +109,7 @@ export function PatternLibrary({ progress }: { progress: ProgressByPattern }) {
       )}
 
       {categories.map((category) => (
-        <Group key={category.id} category={category} members={found.filter((pattern) => pattern.category === category.id)} progress={progress} />
+        <Group key={category.id} category={category} members={found.filter((pattern) => pattern.category === category.id)} progress={progress} plays={problem !== undefined} />
       ))}
     </section>
   );
@@ -103,13 +146,14 @@ type GroupProps = {
   category: (typeof categories)[number];
   members: Pattern[];
   progress: ProgressByPattern;
+  plays: boolean;
 };
 
-function Group({ category, members, progress }: GroupProps) {
+function Group({ category, members, progress, plays }: GroupProps) {
   if (members.length === 0) return null;
   return (
     <section aria-labelledby={category.id} className="mt-8 grid gap-px overflow-clip rounded-xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
-      <div className={`relative flex flex-col justify-end gap-2 overflow-clip p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
+      <div style={{ "--name": `banner-${category.id}` } as CSSProperties} className={`sorted relative flex flex-col justify-end gap-2 overflow-clip p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
         <div aria-hidden className="drift absolute inset-y-0 right-6 hidden items-center gap-10 lg:flex">
           {drawings[category.id].map((slug) => <PatternGlyph key={slug} slug={slug} className="size-44 opacity-45" />)}
         </div>
@@ -118,7 +162,7 @@ function Group({ category, members, progress }: GroupProps) {
       </div>
       <ul className="contents">
         {members.map((pattern) => (
-          <PatternCard key={pattern.slug} pattern={pattern} progress={progress.get(pattern.slug) ?? NONE} />
+          <PatternCard key={pattern.slug} pattern={pattern} progress={progress.get(pattern.slug) ?? NONE} plays={plays} />
         ))}
       </ul>
     </section>

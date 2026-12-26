@@ -95,10 +95,12 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 - The top shows one small program twice, side by side: messy, and with Strategy. Each way to ship has a color, and ribbons connect every messy line with its place in the new classes. Below 1024 px, the two are stacked without ribbons.
 - **Add drone delivery** makes the same change to both: three scattered edits in one, a new class in the other. Nothing on the home page runs code. The lessons do.
-- All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows.
-- Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. None of it runs when the system asks for reduced motion.
-- One practice question can be answered on the page. Like the practice page, it never calls an answer wrong.
-- The picture of a lesson is a real screenshot. `node scripts/lesson-picture.mjs` retakes it, light and dark, after the lesson page has changed.
+- Pointing at a line that belongs to one way to ship lights up that way on both sides.
+- A story shows what a lesson is like, with the shortened code of the Observer lesson. On wide screens, the code stays in place and turns from messy to fixed while the four steps scroll by. Below 1024 px, four buttons do the same. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
+- All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows. For visitors who don't know any names yet, six buttons with everyday problems leave the one or two patterns that help, and say when to use which.
+- Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.
+- Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. Nothing keeps moving by itself, and none of it runs when the system asks for reduced motion.
+- Three questions from the practice page can be answered in a small deck of cards, with shorter code. Like the practice page, it never calls an answer wrong.
 
 ### Practice page (`/practice/:number`)
 

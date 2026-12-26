@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import { problems } from "@/features/landing/problems";
+import { findPattern } from "@/features/lesson/patterns";
 import { writeProgress } from "@/features/progress/progressStore";
 import { CatalogPage } from "./CatalogPage";
 
@@ -100,5 +102,37 @@ describe("CatalogPage", () => {
     await userEvent.click(screen.getByRole("button", { name: /show all/i }));
     expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(22);
     expect(screen.getByRole("searchbox")).toHaveFocus();
+  });
+
+  it("finds patterns for a problem, and says when to use which", async () => {
+    show();
+    const problem = screen.getByRole("button", { name: "My if branches keep growing" });
+    await userEvent.click(problem);
+    expect(problem).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Strategy", "State"]);
+    expect(screen.getByText(/2 patterns found/)).toBeInTheDocument();
+    expect(screen.getByText(/Strategy when somebody else chooses/)).toBeVisible();
+    await userEvent.click(problem);
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(22);
+  });
+
+  it("uses either a problem or a search, not both", async () => {
+    show();
+    const problem = screen.getByRole("button", { name: "Users want an undo button" });
+    await userEvent.type(screen.getByRole("searchbox"), "copy");
+    await userEvent.click(problem);
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Command", "Memento"]);
+    await userEvent.type(screen.getByRole("searchbox"), "copy");
+    expect(problem).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Prototype"]);
+  });
+
+  it("only names patterns that exist, at most two for each problem", () => {
+    for (const { fits } of problems) {
+      expect(fits.length).toBeGreaterThan(0);
+      expect(fits.length).toBeLessThanOrEqual(2);
+      for (const slug of fits) expect(findPattern(slug)).toBeDefined();
+    }
   });
 });
