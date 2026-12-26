@@ -33,7 +33,7 @@ export function PracticeInvitation() {
             At work, nobody tells you the name of the pattern. Practice with 25 short pieces of code. Sometimes, the best
             answer is no pattern at all.
           </p>
-          <Link to="/practice" className="mt-7 inline-flex h-12 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-primary press hover:bg-white">
+          <Link to="/practice" className="mt-7 inline-flex h-12 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-ink press hover:bg-white">
             Start practicing <ArrowRight aria-hidden className="arrow size-4" />
           </Link>
         </div>
@@ -47,7 +47,7 @@ export function PracticeInvitation() {
                 type="button"
                 aria-pressed={answer === name}
                 onClick={() => setAnswer(name)}
-                className="min-h-11 rounded-md border border-editor-line bg-editor-deep px-3 py-2 text-sm font-semibold text-white press hover:border-on-dark-muted aria-pressed:border-amber aria-pressed:bg-amber aria-pressed:text-primary"
+                className="min-h-11 rounded-md border border-editor-line bg-editor-deep px-3 py-2 text-sm font-semibold text-white press hover:border-on-dark-muted aria-pressed:border-amber aria-pressed:bg-amber aria-pressed:text-ink"
               >
                 {name}
               </button>

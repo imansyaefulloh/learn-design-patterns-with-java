@@ -16,6 +16,7 @@ export type Lesson = {
   Explanation: MDXContent;
   /** Only for the pattern's own lesson. */
   diagramUrl?: string;
+  darkDiagramUrl?: string;
   /** What the solution prints. */
   expectedOutput: string;
   starter: SourceFile[];
@@ -25,7 +26,7 @@ export type Lesson = {
 type LessonModule = { default: MDXContent; version: number };
 
 const explanations = import.meta.glob<LessonModule>("../../../../content/patterns/{*,*/*}/lesson.mdx");
-const diagrams = import.meta.glob<string>("../../../../content/patterns/*/diagram.svg", {
+const diagrams = import.meta.glob<string>("../../../../content/patterns/*/{diagram,diagram-dark}.svg", {
   query: "?url",
   import: "default",
 });
@@ -57,9 +58,10 @@ export async function loadLesson(id: string): Promise<Lesson> {
   const loadOutput = outputs[`${folder(id)}expected-output.txt`];
   if (!loadExplanation || !loadOutput) throw new Error(`Lesson "${id}" is not available`);
 
-  const [explanation, diagramUrl, expectedOutput, starter, solution] = await Promise.all([
+  const [explanation, diagramUrl, darkDiagramUrl, expectedOutput, starter, solution] = await Promise.all([
     loadExplanation(),
     diagrams[`${folder(id)}diagram.svg`]?.(),
+    diagrams[`${folder(id)}diagram-dark.svg`]?.(),
     loadOutput(),
     loadFiles(`${folder(id)}starter/`),
     loadFiles(`${folder(id)}solution/`),
@@ -70,6 +72,7 @@ export async function loadLesson(id: string): Promise<Lesson> {
     version: explanation.version,
     Explanation: explanation.default,
     diagramUrl,
+    darkDiagramUrl,
     expectedOutput,
     starter,
     solution,

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 200" width="188" height="200" font-family="system-ui, sans-serif">
+<defs><marker id="uses" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#a6b6cb" stroke-width="1.5"/></marker>
+<marker id="implements" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#0f1c2e" stroke="#a6b6cb"/></marker></defs>
+<path d="M94 130L94 100" stroke="#a6b6cb" stroke-width="1.5" fill="none" marker-end="url(#implements)"/>
+<rect x="12" y="12" width="164" height="88" rx="6" fill="#1f3d66" stroke="#e1e9f3" stroke-width="1.5"/><text x="94" y="28" text-anchor="middle" font-size="11" fill="#a6b6cb">abstract</text><text x="94" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#e1e9f3">Report</text><path d="M12 56h164" stroke="#48607f"/><text x="22" y="73" font-family="ui-monospace, monospace" font-size="11" fill="#e1e9f3">print()</text><text x="22" y="89" font-family="ui-monospace, monospace" font-size="11" fill="#e1e9f3">title()</text>
+<rect x="12" y="130" width="164" height="58" rx="6" fill="#0f1c2e" stroke="#e1e9f3" stroke-width="1.5"/><text x="94" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="#e1e9f3">SalesReport</text><path d="M12 162h164" stroke="#48607f"/><text x="22" y="179" font-family="ui-monospace, monospace" font-size="11" fill="#e1e9f3">title()</text>
+</svg>

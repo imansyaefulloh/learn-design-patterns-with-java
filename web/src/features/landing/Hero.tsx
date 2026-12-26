@@ -7,12 +7,12 @@ import type { NextLesson } from "@/features/progress/nextLesson";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
-  "inline-flex min-h-13 items-center gap-2.5 rounded-md bg-primary px-6 py-3 text-lg font-semibold text-white press hover:bg-editor-line";
+  "inline-flex min-h-13 items-center gap-2.5 rounded-md bg-primary px-6 py-3 text-lg font-semibold text-primary-foreground press hover:bg-editor-line dark:hover:bg-white";
 
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
     // The color ends behind the demo, which connects it to the next section.
-    <div className="bg-linear-to-b from-secondary from-[calc(100%-9rem)] to-card to-[calc(100%-9rem)] text-primary">
+    <div className="bg-linear-to-b from-secondary from-[calc(100%-9rem)] to-card to-[calc(100%-9rem)]">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <span className="flex items-center gap-3 text-lg font-semibold [word-spacing:0.08em]">
           <Logo className="size-8" />

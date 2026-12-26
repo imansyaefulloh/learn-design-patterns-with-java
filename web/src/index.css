@@ -3,6 +3,9 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 :root {
+  color-scheme: light dark;
+  /* On amber and white, whatever the theme. */
+  --ink: #13233a;
   --background: #f4f7fa;
   --foreground: #13233a;
   --card: #ffffff;
@@ -25,6 +28,10 @@
   --creational: #0b6e69;
   --structural: #4a3fb5;
   --behavioral: #a2470b;
+  /* Behind white text, so they stay dark in both themes. */
+  --creational-fill: #0b6e69;
+  --structural-fill: #4a3fb5;
+  --behavioral-fill: #a2470b;
   --editor: #13233a;
   --editor-deep: #0d1a2c;
   --editor-line: #2b4263;
@@ -39,6 +46,33 @@
   --code-string: #a5dba0;
   --code-number: #f2a6c0;
   --code-comment: #9aabc2;
+}
+
+/* The editor and other dark areas look the same in both themes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1523;
+    --foreground: #dfe7f1;
+    --card: #101d30;
+    --card-foreground: #dfe7f1;
+    --popover: #101d30;
+    --popover-foreground: #dfe7f1;
+    --primary: #dfe7f1;
+    --primary-foreground: #13233a;
+    --secondary: #1b2c45;
+    --secondary-foreground: #dfe7f1;
+    --muted: #1b2c45;
+    --muted-foreground: #a6b6cb;
+    --accent: #1b2c45;
+    --accent-foreground: #dfe7f1;
+    --border: #263a56;
+    --input: #48607f;
+    --ring: #7ab8ff;
+    --creational: #4fc4bb;
+    --structural: #a9a0ff;
+    --behavioral: #f59a5b;
+    --notice: #3b2d12;
+  }
 }
 
 @theme inline {
@@ -65,6 +99,10 @@
   --color-creational: var(--creational);
   --color-structural: var(--structural);
   --color-behavioral: var(--behavioral);
+  --color-creational-fill: var(--creational-fill);
+  --color-structural-fill: var(--structural-fill);
+  --color-behavioral-fill: var(--behavioral-fill);
+  --color-ink: var(--ink);
   --color-editor: var(--editor);
   --color-editor-deep: var(--editor-deep);
   --color-editor-line: var(--editor-line);

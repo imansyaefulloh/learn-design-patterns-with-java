@@ -23,7 +23,7 @@ const MAX_BYTES = 64 * 1024;
 /** Returns one message per problem, or an empty list if the lesson is fine. */
 export async function checkLesson(folder: string, name = basename(folder)): Promise<string[]> {
   const extra = name.includes("/");
-  const missing = ["lesson.mdx", ...(extra ? [] : ["diagram.svg"]), "expected-output.txt"]
+  const missing = ["lesson.mdx", ...(extra ? [] : ["diagram.svg", "diagram-dark.svg"]), "expected-output.txt"]
     .filter((file) => !existsSync(join(folder, file)))
     .map((file) => `${name}/${file}: file is missing`);
   const text = existsSync(join(folder, "lesson.mdx")) ? checkText(folder, name, extra) : [];

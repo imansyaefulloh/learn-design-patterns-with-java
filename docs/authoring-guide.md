@@ -9,7 +9,7 @@ Create `content/patterns/<slug>/`, using the slug from `web/src/features/lesson/
 | File | Contents |
 |---|---|
 | `lesson.mdx` | The explanation, starting with `export const version = 1;` |
-| `diagram.json` | Boxes and arrows. `npm run draw:diagrams` turns it into `diagram.svg` |
+| `diagram.json` | Boxes and arrows. `npm run draw:diagrams` turns it into `diagram.svg` and `diagram-dark.svg` |
 | `starter/*.java` | Working code with the problem in it |
 | `solution/*.java` | The same program, improved with the pattern |
 | `expected-output.txt` | Exactly what the solution prints |
