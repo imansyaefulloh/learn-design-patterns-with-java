@@ -89,6 +89,13 @@ These go beyond the confirmed intent. Correct any that are wrong.
 - There are no scores, streaks or timers, and nothing is saved. The address keeps the learner's place.
 - Scenarios are new, not taken from the lessons. `npm run check:lessons` compiles the code and checks that every pattern is covered.
 
+### Diagram guide (`/diagrams`)
+
+Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab.
+
+- Each symbol that the lessons use has a picture and a small Java example. A short table explains other common UML symbols.
+- The diagrams follow UML: a dashed line with a triangle means "implements", a solid one means "extends". As a simplification, every kind of use is a solid line with an open arrow.
+
 ### Lesson content
 
 Each pattern has one full lesson and two extra examples. An extra example shows the pattern in a different situation, or a different variant of it, and has four sections: **Problem**, **How the pattern fits**, **Your task** and **What changed**.
@@ -322,6 +329,7 @@ web/                        React app
   scripts/                  Lesson checker
 content/examples.json       Titles of the examples
 content/practice/           Questions of the practice page, and their code
+content/guide/              Pictures of the diagram guide
 content/patterns/<slug>/    One folder per lesson, extra examples in 2/ and 3/
   lesson.mdx                Explanation and metadata
   diagram.svg               Original diagram

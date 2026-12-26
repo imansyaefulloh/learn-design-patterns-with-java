@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Route, Routes, useLocation, useNavigationType, type Location } from "react-router";
 import { crossFade } from "@/lib/crossFade";
 import { CatalogPage } from "@/pages/CatalogPage";
+import { DiagramGuidePage } from "@/pages/DiagramGuidePage";
 import { LessonPage } from "@/pages/LessonPage";
 import { LessonLoader } from "@/pages/lessonLoader";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -31,6 +32,7 @@ export function App() {
         <Route path="/" element={<CatalogPage />} />
         <Route path="/patterns/:slug/:example?" element={<LessonPage loader={loader} />} />
         <Route path="/practice/:number?" element={loader.Practice ? <loader.Practice /> : <LoadingFailed />} />
+        <Route path="/diagrams" element={<DiagramGuidePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
