@@ -43,6 +43,12 @@ export function Explanation({ lesson, pattern, done, open, onOpen }: Props) {
   const Diagram = ({ alt }: { alt: string }) => (
     <div className="my-5 rounded-lg border p-4">
       <img src={lesson.diagramUrl} alt={alt} className="mx-auto w-full max-w-xl" />
+      {/* In a new tab, so the lesson stays exactly as it is. */}
+      <p className="mt-3 text-right text-sm">
+        <a href="/diagrams" target="_blank" className="font-medium underline underline-offset-4">
+          How to read this diagram<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
     </div>
   );
   return (

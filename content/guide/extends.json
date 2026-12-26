@@ -1,0 +1,31 @@
+{
+  "boxes": [
+    {
+      "id": "r",
+      "col": 0,
+      "row": 0,
+      "kind": "abstract",
+      "title": "Report",
+      "lines": [
+        "print()",
+        "title()"
+      ]
+    },
+    {
+      "id": "s",
+      "col": 0,
+      "row": 1,
+      "title": "SalesReport",
+      "lines": [
+        "title()"
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "from": "s",
+      "to": "r",
+      "type": "implements"
+    }
+  ]
+}

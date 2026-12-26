@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/patterns/strategy", "/practice"]) {
+for (const path of ["/", "/patterns/strategy", "/practice", "/diagrams"]) {
   for (const width of [375, 1024, 1280]) {
     test(`${path} works at ${width} px without accessibility problems`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

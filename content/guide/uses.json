@@ -1,0 +1,31 @@
+{
+  "boxes": [
+    {
+      "id": "o",
+      "col": 0,
+      "row": 0,
+      "title": "Office",
+      "lines": [
+        "printer: Printer",
+        "close()"
+      ]
+    },
+    {
+      "id": "p",
+      "col": 0,
+      "row": 1,
+      "title": "Printer",
+      "lines": [
+        "print(text)"
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "from": "o",
+      "to": "p",
+      "type": "uses",
+      "label": "uses"
+    }
+  ]
+}

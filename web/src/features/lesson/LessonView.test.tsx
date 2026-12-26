@@ -55,6 +55,13 @@ describe("LessonView", () => {
     expect(screen.getByRole("region", { name: "Output" })).toBeVisible();
   });
 
+  it("links the diagram to the guide, without leaving the lesson", () => {
+    show();
+    const link = screen.getByRole("link", { name: /how to read this diagram/i });
+    expect(link).toHaveAttribute("href", "/diagrams");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("introduces the pattern", () => {
     show();
     expect(screen.getByRole("heading", { level: 1, name: "Strategy" })).toBeVisible();

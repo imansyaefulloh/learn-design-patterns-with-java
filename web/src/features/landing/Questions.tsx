@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 const questions = [
   {
     question: "How much Java do I need to know?",
-    answer: "Classes, interfaces and inheritance. If you can read a small program and change it, you're ready. You don't need any experience with design patterns.",
+    answer: "Classes, interfaces and inheritance. If you can read a small program and change it, you're ready. You don't need any experience with design patterns, or with the diagrams: a short guide explains how to read them.",
   },
   {
     question: "Where is my code saved?",

@@ -1,9 +1,10 @@
-// Draws content/patterns/<slug>/diagram.svg from diagram.json, so all diagrams share one style.
+// Draws content/patterns/<slug>/diagram.svg from diagram.json, and content/guide/*.svg from its .json files, so all diagrams share one style.
 // Usage: npm run draw:diagrams
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 type Box = { id: string; col: number; row: number; title: string; kind?: "interface" | "abstract"; lines?: string[] };
+/** "implements" also stands for "extends". The two boxes decide which one is drawn. */
 type Arrow = { from: string; to: string; type: "implements" | "uses"; label?: string };
 type Diagram = { boxes: Box[]; arrows: Arrow[] };
 
@@ -60,9 +61,13 @@ export function draw(diagram: Diagram): string {
     return box;
   };
   const arrows = diagram.arrows.map((arrow) => {
-    const start = edge(find(arrow.from), find(arrow.to));
-    const end = edge(find(arrow.to), find(arrow.from));
-    const dashed = arrow.type === "implements" ? ' stroke-dasharray="5 4"' : "";
+    const from = find(arrow.from);
+    const to = find(arrow.to);
+    const start = edge(from, to);
+    const end = edge(to, from);
+    // As in UML: a class implements an interface, everything else is "extends".
+    const isDashed = arrow.type === "implements" && to.kind === "interface" && from.kind !== "interface";
+    const dashed = isDashed ? ' stroke-dasharray="5 4"' : "";
     const label = arrow.label
       ? `<text x="${(start.x + end.x) / 2}" y="${(start.y + end.y) / 2 - 5}" text-anchor="middle" font-size="11" fill="#51627a" stroke="#f4f7fa" stroke-width="4" paint-order="stroke">${escape(arrow.label)}</text>`
       : "";
@@ -82,9 +87,10 @@ export function draw(diagram: Diagram): string {
 }
 
 if (import.meta.main) {
-  const root = join(import.meta.dirname, "../../content/patterns");
-  for (const slug of readdirSync(root)) {
-    const source = join(root, slug, "diagram.json");
-    if (existsSync(source)) writeFileSync(join(root, slug, "diagram.svg"), draw(JSON.parse(readFileSync(source, "utf8"))));
+  const content = join(import.meta.dirname, "../../content");
+  const lessons = readdirSync(join(content, "patterns")).map((slug) => join(content, "patterns", slug, "diagram.json"));
+  const guide = readdirSync(join(content, "guide")).map((file) => join(content, "guide", file));
+  for (const source of [...lessons, ...guide].filter((file) => file.endsWith(".json") && existsSync(file))) {
+    writeFileSync(source.replace(/json$/, "svg"), draw(JSON.parse(readFileSync(source, "utf8"))));
   }
 }
