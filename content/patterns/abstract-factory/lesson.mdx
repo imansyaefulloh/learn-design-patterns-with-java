@@ -1,0 +1,52 @@
+export const version = 1;
+
+## Problem
+
+A shop sends invoices in Germany and Japan. Each country has its own tax rate, its own title and its own way to write money.
+
+`Invoice` asks "which country is this?" three times, in `taxOn`, `title` and `money`. Those answers must always agree. A German title above yen amounts would be nonsense.
+
+Now read `money` closely. Unlike the other two methods, it has no check for unknown countries. Imagine you add Mexico, and update `taxOn` and `title` but forget `money`. Nothing fails. Mexican customers simply receive invoices in yen.
+
+That is the real trouble: **the rules for one country are spread out, and nothing makes sure that they stay together.**
+
+## Pattern idea
+
+An **Abstract Factory** creates a whole *family* of objects that belong together. You choose the family once, and from then on every part matches.
+
+<Diagram alt="Invoice uses the CountryFactory interface. GermanyFactory and JapanFactory implement it. Each one creates its own tax rule and format." />
+
+- The **abstract factory** is `CountryFactory`. It has one creation method for each part.
+- Each **concrete factory**, such as `GermanyFactory`, creates parts for one country.
+- The **products** are the parts, described by the interfaces `TaxRule` and `InvoiceFormat`.
+- The **client** is `Invoice`. It works only with the interfaces.
+
+If you know Factory Method, compare them. Factory Method is about *one* object, chosen by a subclass. Abstract Factory is about *several* objects that have to match.
+
+## Your task
+
+1. Create two interfaces: `TaxRule` with `long taxOn(long amount)`, and `InvoiceFormat` with `String title()` and `String money(long amount)`.
+2. Write a German and a Japanese class for each interface, using the rules from `Invoice`.
+3. Create the `CountryFactory` interface with `createTaxRule()` and `createFormat()`, and implement it for both countries.
+4. Give `Invoice` a constructor that takes a `CountryFactory`. Delete every `if`.
+5. Update `Main` to pass in a factory.
+
+**Go further:** add a country of your choice with its own tax rate. Then leave out one of its creation methods and see what the compiler says. Compare that with forgetting `money` in the starter.
+
+## What changed
+
+- **You choose the country once.** After that, `Invoice` can't mix German and Japanese parts.
+- **An incomplete country doesn't compile.** The interface lists everything a country must provide.
+- **`Invoice` is only about layout.** You could test it with a made-up country and simple numbers.
+
+It took eleven files to replace two. That's the honest cost of this pattern. It suits families with several parts and several variants, and here we're at the lower limit of where it pays off.
+
+## When to use it, and when not to
+
+**Use it when** you have groups of objects that only make sense together, you need more than one such group, and mixing them would be a bug. Typical cases are countries, brands, database systems and light or dark themes.
+
+**Skip it when** there's only one kind of object to create, or only one group. Start with a plain constructor.
+
+**Think ahead about change.** Adding a new *country* is easy. Adding a new *part*, such as a legal footer, means changing the interface and every factory. If the list of parts changes often, this pattern will get in your way.
+
+**Consider something smaller.** If the parts are just data, a record such as `Country(taxPercent, title)` may do the job with no factory at all.

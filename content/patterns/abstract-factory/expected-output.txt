@@ -1,0 +1,8 @@
+Rechnung
+  Net   250,00 EUR
+  Tax   47,50 EUR
+  Total 297,50 EUR
+Seikyusho
+  Net   25000 JPY
+  Tax   2500 JPY
+  Total 27500 JPY

@@ -1,0 +1,17 @@
+{
+  "boxes": [
+    { "id": "invoice", "col": 0, "row": 0, "title": "Invoice", "lines": ["print(netAmount)"] },
+    { "id": "factory", "col": 1, "row": 0, "kind": "interface", "title": "CountryFactory", "lines": ["createTaxRule()", "createFormat()"] },
+    { "id": "de", "col": 0, "row": 1, "title": "GermanyFactory" },
+    { "id": "jp", "col": 2, "row": 1, "title": "JapanFactory" },
+    { "id": "deParts", "col": 0, "row": 2, "title": "German parts", "lines": ["GermanTaxRule", "GermanFormat"] },
+    { "id": "jpParts", "col": 2, "row": 2, "title": "Japanese parts", "lines": ["JapaneseTaxRule", "JapaneseFormat"] }
+  ],
+  "arrows": [
+    { "from": "invoice", "to": "factory", "type": "uses" },
+    { "from": "de", "to": "factory", "type": "implements" },
+    { "from": "jp", "to": "factory", "type": "implements" },
+    { "from": "de", "to": "deParts", "type": "uses", "label": "creates" },
+    { "from": "jp", "to": "jpParts", "type": "uses", "label": "creates" }
+  ]
+}
