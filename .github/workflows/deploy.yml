@@ -1,8 +1,9 @@
 name: Deploy
 
 # After CI passes on main, or by hand to release or return to an earlier commit.
+# Merging into main is the approval: a healthy release goes live without another step.
 # Off until the repository variable DEPLOY_ENABLED is "true". Set that only once the
-# "production" environment requires approval: GitHub creates it without any protection.
+# "production" environment is limited to main: GitHub creates it without any protection.
 on:
   workflow_run:
     workflows: [CI]
@@ -57,7 +58,7 @@ jobs:
     needs: images
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Waits here for approval. The secrets below are only readable afterwards.
+    # Only main may use this environment, so only main can read the secrets below.
     environment:
       name: production
       url: https://design-patterns.imans.dev

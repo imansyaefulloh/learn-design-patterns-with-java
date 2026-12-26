@@ -1,6 +1,6 @@
 # Deployment guide
 
-The site runs on a VPS at https://design-patterns.imans.dev. GitHub Actions builds the images and, after approval, asks the VPS to release one commit. The VPS never builds anything.
+The site runs on a VPS at https://design-patterns.imans.dev. After a merge into `main`, GitHub Actions builds the images and asks the VPS to release one commit. The VPS never builds anything.
 
 ```
 visitor -> VPS nginx (HTTPS) -> 127.0.0.1:3200 -> web -> api -> runner -> one sandbox per run
@@ -60,7 +60,7 @@ ssh -i ./deploy_key deploy@design-patterns.imans.dev
 
 Do these in this order:
 
-1. **Settings > Environments:** create `production`, add yourself as a required reviewer, and allow deployments only from `main`.
+1. **Settings > Environments:** create `production` and allow deployments only from `main`.
 2. In that environment, add four secrets:
 
    | Secret | Value |
@@ -72,13 +72,13 @@ Do these in this order:
 
    Compare the last one with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the VPS before you trust it. Then delete the two key files from your computer.
 3. **Settings > Rules:** protect `main` (done on 26 December 2026). Require a pull request, and these checks: `web`, `server`, `lessons`, `sandbox`, `compose`, `e2e`.
-4. **Settings > Secrets and variables > Actions > Variables:** set `DEPLOY_ENABLED` to `true`. Until then, the deploy workflow does nothing. Setting it before step 1 would allow releases without approval.
+4. **Settings > Secrets and variables > Actions > Variables:** set `DEPLOY_ENABLED` to `true`. Until then, the deploy workflow does nothing. Setting it before step 1 would let other branches use the environment.
 
 ### 5. First release
 
 Run the **Deploy** workflow by hand with the latest commit SHA from `main`. The first upload of each image can fail with "denied", right after GitHub has created its package. Run the failed job again until all four are uploaded. On 26 December 2026 that took three attempts.
 
-Before you approve the release, open **Packages** on your profile and check that `web`, `api`, `runner` and `sandbox` are public. If one is private, the server can't download it, and the release stops with "Could not download".
+If the release stops with "Could not download", open **Packages** on your profile and make `web`, `api`, `runner` and `sandbox` public. The server can't download private ones. Then run the failed job again.
 
 ### 6. Turn on the site
 
@@ -110,11 +110,11 @@ SANDBOX_IMAGE=$(docker inspect learn-design-patterns-runner-1 --format '{{range 
 
 ## Release
 
-Merge `dev` into `main`. When CI has passed, the Deploy workflow builds the images and waits. Approve it under **Actions**. If the new version doesn't become healthy, the VPS returns to the previous one and the workflow fails.
+Merge `dev` into `main`. When CI has passed, the Deploy workflow builds the images and releases them. There is no approval step, so check `dev` before you merge. If the new version doesn't become healthy, the VPS returns to the previous one and the workflow fails.
 
 ## Go back to an earlier version
 
-Run the **Deploy** workflow by hand with the SHA of an earlier commit on `main`, then approve it. `/opt/learn-design-patterns/.deployed` contains the SHA that's running now.
+Run the **Deploy** workflow by hand with the SHA of an earlier commit on `main`. `/opt/learn-design-patterns/.deployed` contains the SHA that's running now.
 
 If GitHub isn't available, run this on the VPS:
 

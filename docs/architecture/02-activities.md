@@ -139,9 +139,7 @@ flowchart TD
     ci2 -->|yes| on{"DEPLOY_ENABLED<br/>is true?"}
     on -->|no| idle(((" ")))
     on -->|yes| images["Build four images and<br/>push them to the registry"]
-    images --> approve{"Owner approves?"}
-    approve -->|no| idle
-    approve -->|yes| ssh["deploy.sh runs on the server"]
+    images --> ssh["deploy.sh runs on the server"]
     ssh --> healthy{"New version healthy?"}
     healthy -->|yes| live(["Released"])
     healthy -->|no| back(["Previous version runs again,<br/>and the job fails"])
