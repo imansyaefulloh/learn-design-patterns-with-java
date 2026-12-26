@@ -1,0 +1,77 @@
+name: Deploy
+
+# After CI passes on main, or by hand to release or return to an earlier commit.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA on main that has passed CI
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_TAG: ${{ inputs.sha || github.event.workflow_run.head_sha }}
+  COMPOSE_FILE: compose.yaml:compose.prod.yaml
+
+jobs:
+  images:
+    # The event check keeps out runs that a fork's pull request started from its own "main".
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+    steps:
+      - name: Confirm that this commit passed CI on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "Expected a full commit SHA"; exit 1; }
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$IMAGE_TAG&branch=main&event=push&status=success" --jq .total_count)
+          [ "$passed" -gt 0 ] || { echo "$IMAGE_TAG has not passed CI on main"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: docker compose --profile sandbox build
+      - run: docker compose --profile sandbox push
+
+  production:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Waits here for approval. The secrets below are only readable afterwards.
+    environment:
+      name: production
+      url: https://design-patterns.imans.dev
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions: {}
+    steps:
+      - name: Release on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$IMAGE_TAG"

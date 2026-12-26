@@ -1,0 +1,15 @@
+name: Set up gVisor
+description: Installs gVisor from its apt repository and registers it with Docker.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        curl -fsSL https://gvisor.dev/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/gvisor.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/gvisor.gpg] https://storage.googleapis.com/gvisor/releases release main" \
+          | sudo tee /etc/apt/sources.list.d/gvisor.list >/dev/null
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq runsc
+        sudo runsc install
+        sudo systemctl restart docker
+        docker run --rm --runtime=runsc hello-world >/dev/null

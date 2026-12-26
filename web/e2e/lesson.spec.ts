@@ -1,0 +1,63 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const editor = (page: Page) => page.getByRole("tabpanel").getByRole("textbox");
+const output = (page: Page) => page.getByRole("region", { name: "Output" });
+
+async function replaceCode(page: Page, code: string) {
+  await editor(page).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  // Inserted as one paste, so the editor doesn't add closing brackets of its own.
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    document.activeElement?.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, code);
+}
+
+const main = (body: string) => `public class Main { public static void main(String[] args) { ${body} } }`;
+
+test("a learner opens a lesson, edits, runs, compares, finishes, and finds it all again", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Strategy/ }).click();
+  await replaceCode(page, main('System.out.println("my own version");'));
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page)).toContainText("Your code finished");
+  await expect(output(page)).toContainText("my own version");
+
+  await page.getByRole("tab", { name: "Solution" }).click();
+  await expect(editor(page)).toContainText("ShippingMethod");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page)).toContainText("The solution finished");
+  await expect(output(page)).toContainText("standard: $7.49");
+
+  await page.getByRole("button", { name: "Mark as done" }).click();
+  await page.reload();
+  await expect(editor(page)).toContainText("my own version");
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  await page.getByRole("link", { name: "All patterns" }).click();
+  await expect(page.getByText("1 of 22 done")).toBeVisible();
+});
+
+test("a compile error points to the file and line", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await replaceCode(page, main('int x = "no";'));
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(output(page)).toContainText("doesn't compile");
+  await expect(output(page)).toContainText("Main.java:1: error");
+});
+
+test("an endless loop is stopped and explained", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await replaceCode(page, main("while (true) { }"));
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(output(page)).toContainText("took too long");
+});
+
+test("explanation, editor, Run and output fit on a 1280 by 800 screen", async ({ page }) => {
+  await page.goto("/patterns/strategy");
+  await expect(editor(page)).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Problem" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeInViewport();
+  await expect(output(page)).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+});
