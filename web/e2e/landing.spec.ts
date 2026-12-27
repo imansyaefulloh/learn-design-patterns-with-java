@@ -95,59 +95,85 @@ test("a question on the landing page can be answered right there", async ({ page
 
 const names = async (page: Page) => (await violations(page)).map(({ id, nodes }) => ({ id, where: nodes.map((node) => node.target.join(" ")) }));
 
-/** Clicks what is on the screen. click() may scroll first, and scrolling is what changes the story. */
-async function clickInPlace(page: Page, name: string) {
-  const button = page.getByRole("button", { name });
-  await expect(button).toBeInViewport({ ratio: 1 });
-  const { x, y, width, height } = (await button.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-  await page.mouse.click(x + width / 2, y + height / 2);
-}
+const steps = ["Pattern", "Fix", "Compare", "Problem"];
 
-for (const [width, height] of [[1024, 680], [1280, 800], [1600, 1000]] as const) {
-  test(`the lesson story changes its code while scrolling at ${width} px, and stays in view`, async ({ page }) => {
+for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680], [1280, 800], [1600, 1000]] as const) {
+  test(`the four steps of a lesson open in place at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const story = page.getByRole("region", { name: /You understand a pattern/ });
-    const steps = story.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3 }) });
-    const code = story.getByRole("region", { name: "ParcelTracker.java" });
-    const scrollTo = async (index: number) => {
-      await steps.nth(index).evaluate((step) => step.scrollIntoView({ block: "center", behavior: "instant" }));
-      await expect(steps.nth(index)).toHaveAttribute("aria-current", "step");
-    };
-
-    await scrollTo(0);
-    await expect(code.getByText("email.sendUpdate(status);")).toHaveCSS("opacity", "1");
-
-    await scrollTo(1);
-    await expect(code).toBeHidden();
-    await clickInPlace(page, "Warehouse");
-    await clickInPlace(page, "Deliver the parcel");
-    await expect(story.getByRole("status").getByRole("listitem")).toHaveCount(3);
-    await expect.poll(() => names(page)).toEqual([]);
-
-    for (const index of [2, 3]) {
-      await scrollTo(index);
-      const place = await code.boundingBox();
-      expect(place?.y).toBeGreaterThan(0);
-      expect((place?.y ?? 0) + (place?.height ?? 0)).toBeLessThan(height);
-      expect(await code.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
+    const top = () => page.locator("#patterns").evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const before = await top();
+    if (width >= 1024) expect((await story.locator(".steps").boundingBox())?.height).toBeLessThan(height);
+    for (const name of steps) {
+      const button = story.getByRole("button", { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      const body = story.getByRole("region", { name, exact: true });
+      // Once the steps stopped moving.
+      await expect.poll(() => story.locator(".step").evaluateAll((all) => all.flatMap((step) => step.getAnimations()).length)).toBe(0);
+      await expect(button).toBeInViewport({ ratio: 1 });
+      if (name === "Pattern") {
+        await story.getByRole("button", { name: "Warehouse" }).click();
+        await story.getByRole("button", { name: "Deliver the parcel" }).click();
+      }
+      // Everything fits in the open step. Only code may be wider, because it scrolls.
+      await expect.poll(() => body.evaluate((element) => {
+        const step = (element.closest(".step") as HTMLElement).getBoundingClientRect();
+        return [...element.querySelectorAll("*")].filter((part) => !part.closest("pre, svg")).filter((part) => {
+          const box = part.getBoundingClientRect();
+          return box.width > 0 && (box.left < step.left || box.right > step.right + 1 || box.bottom > step.bottom + 1);
+        }).map((part) => part.textContent);
+      })).toEqual([]);
+      if (width < 1024) {
+        // The title is level with its stop.
+        const [title, stop] = [await button.boundingBox(), await story.locator('.step[data-open="true"] .stop').boundingBox()];
+        expect(Math.abs((title?.y ?? 0) + (title?.height ?? 0) / 2 - (stop?.y ?? 0) - (stop?.height ?? 0) / 2)).toBeLessThan(3);
+      }
+      await expect.poll(top).toBe(before);
+      await expect.poll(() => names(page)).toEqual([]);
+      if (width >= 1024) {
+        for (const pre of await body.locator("pre").all()) expect(await pre.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      }
     }
-    await expect(story.getByRole("group", { name: "Output" })).toBeVisible();
-    await expect(story.getByRole("button", { name: "Deliver the parcel" })).toBeHidden();
-    await expect.poll(() => names(page)).toEqual([]);
-
-    await scrollTo(0);
-    await expect(code.locator('[data-shown="true"]')).toHaveCount(9);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
 
-test("the lesson story works with the keyboard alone", async ({ page }) => {
+test("a step's title stays on the screen, also when the section is still rising into place", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const steps = page.locator(".steps");
+  // Scrolled and pressed at once, before the browser moved the section to its place.
+  await steps.evaluate((element) => {
+    window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY + 300, behavior: "instant" });
+    element.querySelectorAll<HTMLElement>("h3 button")[1]?.click();
+  });
+  const title = page.getByRole("button", { name: "Pattern", exact: true });
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() => steps.locator(".step").evaluateAll((all) => all.flatMap((step) => step.getAnimations()).length)).toBe(0);
+  await expect(title).toBeInViewport({ ratio: 1 });
+});
+
+test("the parcel travels to the step that was opened", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await page.getByRole("region", { name: "With Strategy code" }).evaluate((code: HTMLElement) => code.focus({ preventScroll: true }));
-  await page.getByRole("heading", { name: "Meet the pattern" }).evaluate((step) => step.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(page.getByRole("button", { name: "Email" })).toBeVisible();
-  // Hidden steps don't catch the focus on the way.
+  const story = page.getByRole("region", { name: /You understand a pattern/ });
+  for (const name of steps) {
+    await story.getByRole("button", { name, exact: true }).click();
+    await expect.poll(async () => {
+      const title = await story.getByRole("heading", { name, exact: true }).boundingBox();
+      const parcel = await story.locator(".parcel").boundingBox();
+      return Math.abs((title?.x ?? 0) - (parcel?.x ?? 999));
+    }).toBeLessThan(2);
+  }
+});
+
+test("the steps of a lesson work with the keyboard alone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pattern", exact: true }).focus();
+  await page.keyboard.press("Enter");
   for (const name of ["Email", "Support screen", "Warehouse"]) {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name })).toBeFocused();
@@ -156,24 +182,11 @@ test("the lesson story works with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Deliver the parcel" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Warehouse: P-17 is delivered")).toBeVisible();
+  await expect(page.getByText("Warehouse: P-17 is delivered").first()).toBeVisible();
+  // Closed steps don't catch the focus.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Fix", exact: true })).toBeFocused();
 });
-
-for (const width of [320, 390, 768]) {
-  test(`the lesson story has buttons at ${width} px, and nothing below it moves`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const top = () => page.locator("#patterns").evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
-    const before = await top();
-    for (const name of ["Pattern", "Fix", "Compare", "Problem"]) {
-      await page.getByRole("button", { name, exact: true }).click();
-      await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-current", "step");
-      expect(await top()).toBe(before);
-      await expect.poll(() => names(page)).toEqual([]);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  });
-}
 
 test("picking a problem leaves the patterns that help, and the way to a lesson still works", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
