@@ -117,7 +117,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Diagram guide (`/diagrams`)
 
-Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab. The home page has a card for it below the questions.
+Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab. The home page has a small diagram below the questions, where picking a line of Java shows it in the drawing, and a link to the guide.
 
 - Each symbol that the lessons use has a picture and a small Java example. A short table explains other common UML symbols.
 - The diagrams follow UML: a dashed line with a triangle means "implements", a solid one means "extends". As a simplification, every kind of use is a solid line with an open arrow.

@@ -254,6 +254,43 @@ test("the next card takes the focus, and the deck keeps its size", async ({ page
   await expect.poll(() => names(page)).toEqual([]);
 });
 
+for (const width of [320, 390, 768, 1024, 1280]) {
+  test(`the small diagram shows what a line of code means at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const section = page.getByRole("region", { name: /questions/i });
+    await section.getByRole("img").scrollIntoViewIfNeeded();
+    const height = async () => (await section.boundingBox())?.height;
+    const before = await height();
+    for (const kind of ["uses", "extends", "implements"]) {
+      const button = section.getByRole("button", { name: new RegExp(`^${kind}`) });
+      await button.click();
+      await expect(section.locator(`.relation[data-kind="${kind}"]`)).toHaveAttribute("data-chosen", "true");
+      expect(await height()).toBe(before);
+      expect(await button.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+      await expect.poll(() => names(page)).toEqual([]);
+    }
+    // Names in the boxes are still readable.
+    const small = await section.locator("svg[role=img] text").evaluateAll((all) => Math.min(...all.map((text) => text.getBoundingClientRect().height)));
+    expect(small).toBeGreaterThan(10);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test("all questions and the small diagram fit on one screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  expect((await page.getByRole("region", { name: /questions/i }).boundingBox())?.height).toBeLessThanOrEqual(800);
+});
+
+test("pointing at a line of code is enough to see it in the diagram", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: /questions/i });
+  await section.getByRole("button", { name: /^extends/ }).hover();
+  await expect(section.locator('.relation[data-chosen="true"]')).toHaveAttribute("data-kind", "extends");
+});
+
 test("a drawing acts out its pattern when pointed at", async ({ page }) => {
   await page.goto("/");
   const tile = page.getByRole("link", { name: /^Builder/ });
