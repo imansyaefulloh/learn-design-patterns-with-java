@@ -51,26 +51,27 @@ export function NavBar({ next }: { next: NextLesson | undefined }) {
       <header data-scrolled={scrolled} className="navbar text-on-dark dark-area">
         <div className="navbar-bar">
           <div className="navbar-row">
-            <a href="#top" onClick={toTop} className="-ml-2 flex min-h-11 items-center gap-3 rounded-md px-2 text-lg font-semibold whitespace-nowrap text-white [word-spacing:0.08em]">
+            <a href="#top" onClick={toTop} className="mr-auto -ml-2 flex min-h-11 items-center gap-3 rounded-md px-2 text-lg font-semibold whitespace-nowrap text-white [word-spacing:0.08em]">
               <Logo className="size-8 shrink-0" />
               <span className="max-sm:sr-only">Learn Design Patterns <span className="font-normal text-on-dark-muted">with Java</span></span>
             </a>
-            <nav aria-label="Main" className="ml-auto flex gap-0.5 text-sm font-medium sm:gap-2">
+            {/* Left of the links, so that they stay under the mouse when it comes in. */}
+            {next && (
+              <div data-shown={startIsGone} style={{ visibility: startIsGone ? "visible" : "hidden" }} className="navbar-start max-lg:hidden">
+                <div>
+                  <Link to={`/patterns/${next.id}`} className="m-1 mr-4 inline-flex h-9 items-center rounded-md bg-amber px-4 text-sm font-semibold whitespace-nowrap text-ink press hover:bg-white">
+                    {invitation[next.reason]}
+                  </Link>
+                </div>
+              </div>
+            )}
+            <nav aria-label="Main" className="flex gap-0.5 text-sm font-medium sm:gap-2">
               <a {...to("patterns")} className="navbar-link">Patterns</a>
               <Link to="/practice" className="navbar-link">Practice</Link>
               <a {...to("questions")} className="navbar-link max-[22.5rem]:hidden">Questions</a>
               {/* Small phones have no room for it. The footer has the same link. */}
               <a href={REPOSITORY_URL} className="navbar-link max-sm:hidden">GitHub</a>
             </nav>
-            {next && (
-              <div data-shown={startIsGone} style={{ visibility: startIsGone ? "visible" : "hidden" }} className="navbar-start max-lg:hidden">
-                <div>
-                  <Link to={`/patterns/${next.id}`} className="m-1 ml-4 inline-flex h-9 items-center rounded-md bg-amber px-4 text-sm font-semibold whitespace-nowrap text-ink press hover:bg-white">
-                    {invitation[next.reason]}
-                  </Link>
-                </div>
-              </div>
-            )}
             <ThemeSwitch className="-mr-2 ml-1 sm:ml-3" />
           </div>
         </div>
