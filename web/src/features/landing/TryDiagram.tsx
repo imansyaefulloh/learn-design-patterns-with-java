@@ -53,7 +53,7 @@ export function TryDiagram() {
               aria-pressed={relation.kind === kind}
               onClick={() => setKind(relation.kind)}
               onPointerEnter={(event) => event.pointerType === "mouse" && setKind(relation.kind)}
-              className="flex min-h-11 flex-wrap items-baseline gap-x-3 rounded-md border bg-card px-4 py-2.5 text-left press aria-pressed:border-behavioral aria-pressed:shadow-[inset_3px_0_0_var(--behavioral)]"
+              className="flex min-h-11 flex-wrap items-baseline gap-x-3 rounded-md border bg-card px-4 py-2.5 text-left press aria-pressed:border-primary aria-pressed:shadow-[inset_3px_0_0_var(--primary)]"
             >
               <span className="w-24 text-sm font-semibold">{relation.kind}</span>{" "}
               <span className="font-mono text-xs leading-5 text-muted-foreground sm:text-[0.8125rem]">{relation.code}</span>

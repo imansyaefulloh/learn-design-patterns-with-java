@@ -32,7 +32,7 @@ export function PracticeDeck() {
 
   return (
     <section aria-labelledby="practice-title" className="overflow-x-clip bg-editor-deep text-on-dark dark-area">
-      <div className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-6 py-16 lg:grid-cols-[5fr_7fr] lg:py-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-6 py-16 lg:grid-cols-[5fr_7fr] lg:py-24">
         <div className="reveal">
           <h2 id="practice-title" className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white sm:text-5xl">Which pattern fits?</h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-on-dark-muted">

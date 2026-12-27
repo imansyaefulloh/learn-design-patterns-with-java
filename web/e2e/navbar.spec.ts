@@ -107,6 +107,17 @@ for (const [width, height] of [[390, 844], [1024, 768], [1280, 800], [1920, 950]
   });
 }
 
+for (const [width, height] of [[390, 844], [1280, 800], [1440, 900], [1920, 950], [2560, 1300]] as const) {
+  test(`the navbar and all sections have the same edges at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const left = (await bar(page).locator("svg").first().boundingBox())?.x;
+    for (const name of [/You understand a pattern/, /What's bothering you/, "All 22 patterns", "Which pattern fits?", /Questions/]) {
+      expect((await page.getByRole("heading", { level: 2, name }).boundingBox())?.x).toBe(left);
+    }
+  });
+}
+
 test("the logo leads back to the top, also with the keyboard", async ({ page }) => {
   await page.goto("/");
   await scrollTo(page, 2000);
