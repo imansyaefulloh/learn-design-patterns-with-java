@@ -225,8 +225,9 @@ for (const width of [390, 1280]) {
     await page.goto("/");
     await page.getByRole("link", { name: "Behavioral 10 patterns" }).click();
     const group = page.getByRole("region", { name: "Behavioral" });
-    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? -1)).toBeGreaterThanOrEqual(0);
-    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? 999)).toBeLessThan(60);
+    // Right below the bar at the top, which is 56 px high.
+    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? -1)).toBeGreaterThanOrEqual(56);
+    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? 999)).toBeLessThan(116);
   });
 }
 

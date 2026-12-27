@@ -5,10 +5,10 @@ import { ThemeSwitch } from "./ThemeSwitch";
 
 const link = "rounded-md px-2.5 py-1.5 text-on-dark-muted hover:bg-editor hover:text-white aria-[current]:text-white";
 
-/** The top of every page except the home page. */
+/** The top of every page except the home page. It stays while scrolling. */
 export function SiteHeader({ children }: { children?: ReactNode }) {
   return (
-    <header className="flex items-center gap-1 border-b border-editor-line bg-editor-deep py-2 pr-3 pl-6 text-sm font-medium text-on-dark dark-area sm:gap-2">
+    <header className="sticky top-0 z-40 flex items-center gap-1 border-b border-editor-line bg-editor-deep py-2 pr-3 pl-6 text-sm font-medium text-on-dark dark-area sm:gap-2">
       <Link to="/" className="flex items-center gap-2.5 rounded-md py-1.5 whitespace-nowrap hover:text-white">
         {/* Very small phones only have room for the logo. */}
         <Logo /> <span className="max-[22.5rem]:sr-only">All patterns</span>
