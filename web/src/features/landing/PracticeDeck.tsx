@@ -2,6 +2,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { JavaCode } from "@/components/JavaCode";
+import { mainButton } from "@/components/mainButton";
 import { PatternGlyph } from "@/components/PatternGlyph";
 import { findPattern } from "@/features/lesson/patterns";
 import { animateChange } from "@/lib/crossFade";
@@ -9,7 +10,6 @@ import { cards, type Card } from "./cards";
 
 const titleOf = (pattern: string) => findPattern(pattern)?.title ?? "No pattern needed";
 
-const primary = "inline-flex min-h-12 items-center gap-2 rounded-md bg-amber px-5 font-semibold text-ink press hover:bg-white";
 const surface = "dealt relative rounded-xl border border-editor-line bg-editor p-5 outline-none sm:p-7";
 
 /** Three questions to try right here, and the way to the others. */
@@ -39,7 +39,7 @@ export function PracticeDeck() {
             At work, nobody tells you the name of the pattern. Practice with 25 short pieces of code. Sometimes, the best
             answer is no pattern at all.
           </p>
-          <Link to="/practice" className={`${primary} mt-7`}>
+          <Link to="/practice" className={mainButton({ size: "medium", className: "mt-7" })}>
             Start practicing <ArrowRight aria-hidden className="arrow size-4" />
           </Link>
         </div>
@@ -111,7 +111,7 @@ function End({ onRestart }: { onRestart: () => void }) {
       <p className="text-3xl font-semibold tracking-tight text-white">That was all three</p>
       <p className="max-w-sm leading-relaxed text-on-dark-muted">The other 22 have a little more code. Each answer leads to the lesson, in case a pattern is new to you.</p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-        <Link to="/practice" className={primary}>Try the other 22 <ArrowRight aria-hidden className="arrow size-4" /></Link>
+        <Link to="/practice" className={mainButton({ size: "medium" })}>Try the other 22 <ArrowRight aria-hidden className="arrow size-4" /></Link>
         <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center gap-2 font-semibold press hover:text-white">
           <RotateCcw aria-hidden className="size-4" /> Start over
         </button>

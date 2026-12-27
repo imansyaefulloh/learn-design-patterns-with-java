@@ -1,5 +1,6 @@
 import { PackageCheck } from "lucide-react";
 import { useState } from "react";
+import { mainButton } from "@/components/mainButton";
 
 const listeners = [
   { name: "Email", hears: "Email: your parcel P-17 is delivered" },
@@ -72,7 +73,7 @@ export function Delivery({ tracker: { news, deliver } }: { tracker: Tracker }) {
   const heard = listeners.filter(({ name }) => news.heardBy.includes(name));
   return (
     <div className="flex h-full gap-x-6 gap-y-3 text-sm max-sm:flex-col sm:items-center">
-      <button type="button" onClick={deliver} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-amber px-4 font-semibold text-ink press hover:bg-white">
+      <button type="button" onClick={deliver} className={mainButton({ size: "small", className: "shrink-0" })}>
         <PackageCheck aria-hidden className="size-4" /> Deliver the parcel
       </button>
       <div role="status" className="min-w-0">

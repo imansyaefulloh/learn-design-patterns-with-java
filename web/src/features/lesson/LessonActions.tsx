@@ -1,4 +1,5 @@
 import { Check, Play, RotateCcw } from "lucide-react";
+import { mainButton } from "@/components/mainButton";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "./ConfirmButton";
 
@@ -13,7 +14,7 @@ type Props = {
 export function LessonActions({ running, done, onRun, onReset, onToggleDone }: Props) {
   return (
     <div className="flex items-center gap-2 border-b border-editor-line bg-editor-deep px-4 py-2.5 text-on-dark dark-area">
-      <Button disabled={running} onClick={onRun} className="bg-amber font-semibold text-ink hover:bg-white disabled:opacity-60">
+      <Button disabled={running} onClick={onRun} className={mainButton({ size: "bar" })}>
         <Play aria-hidden className="fill-current" />
         {running ? "Running…" : "Run"}
       </Button>

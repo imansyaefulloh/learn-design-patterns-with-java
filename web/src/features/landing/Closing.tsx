@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import { mainButton } from "@/components/mainButton";
 import { PatternGlyph } from "@/components/PatternGlyph";
 import { patterns, type Category } from "@/features/lesson/patterns";
 import type { NextLesson } from "@/features/progress/nextLesson";
@@ -18,7 +19,7 @@ export function Closing({ next }: { next: NextLesson | undefined }) {
         </h2>
         <Link
           to={next ? `/patterns/${next.id}` : "/practice"}
-          className="mt-8 inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white"
+          className={mainButton({ size: "large", className: "mt-8" })}
         >
           {next ? `Open the ${next.pattern.title} lesson` : "Practice with short questions"} <ArrowRight aria-hidden className="arrow size-5" />
         </Link>

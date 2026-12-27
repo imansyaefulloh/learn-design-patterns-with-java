@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
+import { mainButton } from "@/components/mainButton";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { NextLesson } from "@/features/progress/nextLesson";
 import { REPOSITORY_URL } from "@/lib/links";
@@ -59,7 +60,7 @@ export function NavBar({ next }: { next: NextLesson | undefined }) {
             {next && (
               <div data-shown={startIsGone} style={{ visibility: startIsGone ? "visible" : "hidden" }} className="navbar-start max-lg:hidden">
                 <div>
-                  <Link to={`/patterns/${next.id}`} className="m-1 mr-4 inline-flex h-9 items-center rounded-md bg-amber px-4 text-sm font-semibold whitespace-nowrap text-ink press hover:bg-white">
+                  <Link to={`/patterns/${next.id}`} className={mainButton({ size: "bar", className: "m-1 mr-4" })}>
                     {invitation[next.reason]}
                   </Link>
                 </div>
