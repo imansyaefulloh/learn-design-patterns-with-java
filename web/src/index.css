@@ -229,6 +229,19 @@
   .logo-part { fill: var(--logo-part); }
   /* The Hero: a lesson in a window, in front of a warm light. */
   .hero { background: radial-gradient(70rem 30rem at 50% 104%, #7a4315, #35271f 45%, transparent 76%), #10151d; }
+  /* It fills the first screen, and everything in it grows with the screen. An upright tablet would only get empty space. */
+  @media (width >= 64rem) and (min-aspect-ratio: 6/5) {
+    .hero { display: flex; flex-direction: column; min-height: 100svh; }
+    .hero > * { zoom: var(--grow, 1); }
+    .hero-content { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+  }
+  @media (width >= 82rem) and (height >= 890px) { .hero { --grow: 1.08; } }
+  @media (width >= 86rem) and (height >= 940px) { .hero { --grow: 1.16; } }
+  @media (width >= 94rem) and (height >= 1040px) { .hero { --grow: 1.28; } }
+  @media (width >= 108rem) and (height >= 1190px) { .hero { --grow: 1.46; } }
+  @media (width >= 116rem) and (height >= 1270px) { .hero { --grow: 1.56; } }
+  @media (width >= 126rem) and (height >= 1390px) { .hero { --grow: 1.7; } }
+  @media (width >= 176rem) and (height >= 1950px) { .hero { --grow: 2.4; } }
   .window { --side: 0.5rem; box-shadow: 0 -0.5rem 5rem rgb(255 157 58 / 14%), 0 2rem 4rem rgb(0 0 0 / 45%); }
   @media (width >= 40rem) { .window { --side: 0.75rem; } }
   /* Lines that a new way to ship needs in the messy class. They're crossed out once they moved. */
