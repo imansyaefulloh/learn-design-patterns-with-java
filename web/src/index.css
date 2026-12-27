@@ -204,6 +204,8 @@
   * { border-color: var(--border); }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  /* Nothing that is scrolled to, or focused, ends up under the bar at the top. */
+  html { scroll-padding-top: 3.5rem; }
   /* Learners must see "->" exactly as it is typed and printed. */
   code, pre, .font-mono, .cm-editor { font-variant-ligatures: none; }
   @media (prefers-reduced-motion: no-preference) { .lesson-pane { scroll-behavior: smooth; } }
@@ -227,21 +229,44 @@
   /* Buttons give way a little when pressed, and their arrows point the way. */
   .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
   .logo-part { fill: var(--logo-part); }
+  /* The bar keeps its room, so that nothing moves when it gets slimmer. The Hero begins behind it. */
+  .navbar { position: sticky; top: 0; z-index: 40; height: 4.75rem; margin-bottom: -4.75rem; pointer-events: none; }
+  .navbar-bar { height: 4.75rem; border-bottom: 1px solid transparent; pointer-events: auto; }
+  .navbar-row { display: flex; align-items: center; height: 100%; max-width: calc(72rem * var(--grow, 1)); margin-inline: auto; padding-inline: calc(1.5rem * var(--grow, 1)); }
+  .navbar[data-scrolled="true"] .navbar-bar { height: 3.5rem; border-color: var(--editor-line); background: var(--editor-deep); }
+  .navbar[data-scrolled="true"] .navbar-row { max-width: 72rem; padding-inline: 1.5rem; }
+  .navbar-link { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.375rem; }
+  .navbar-link:is(:hover, [aria-current]) { color: white; }
+  .navbar-link::after { content: ""; position: absolute; inset: auto 0.5rem 0.5rem; height: 2px; border-radius: 1px; background: var(--amber); scale: 0 1; }
+  .navbar-link[aria-current]::after { scale: 1; }
+  .navbar-link:hover:not([aria-current])::after { scale: 1; background: var(--on-dark-muted); }
+  /* The invitation pushes the links aside. */
+  .navbar-start { display: grid; grid-template-columns: 0fr; opacity: 0; }
+  .navbar-start > * { min-width: 0; overflow: hidden; }
+  .navbar-start[data-shown="true"] { grid-template-columns: 1fr; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .navbar-bar { transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s, border-color 0.3s; }
+    .navbar-row { transition: max-width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .navbar-link { transition: color 0.15s; }
+    .navbar-link::after { transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .navbar-start { transition: grid-template-columns 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s, visibility 0.25s; }
+  }
+
   /* The Hero: a lesson in a window, in front of a warm light. */
-  .hero { background: radial-gradient(70rem 30rem at 50% 104%, #7a4315, #35271f 45%, transparent 76%), #10151d; }
+  .hero { padding-top: 4.75rem; background: radial-gradient(70rem 30rem at 50% 104%, #7a4315, #35271f 45%, transparent 76%), #10151d; }
   /* It fills the first screen, and everything in it grows with the screen. An upright tablet would only get empty space. */
   @media (width >= 64rem) and (min-aspect-ratio: 6/5) {
     .hero { display: flex; flex-direction: column; min-height: 100svh; }
     .hero > * { zoom: var(--grow, 1); }
     .hero-content { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
   }
-  @media (width >= 82rem) and (height >= 890px) { .hero { --grow: 1.08; } }
-  @media (width >= 86rem) and (height >= 940px) { .hero { --grow: 1.16; } }
-  @media (width >= 94rem) and (height >= 1040px) { .hero { --grow: 1.28; } }
-  @media (width >= 108rem) and (height >= 1190px) { .hero { --grow: 1.46; } }
-  @media (width >= 116rem) and (height >= 1270px) { .hero { --grow: 1.56; } }
-  @media (width >= 126rem) and (height >= 1390px) { .hero { --grow: 1.7; } }
-  @media (width >= 176rem) and (height >= 1950px) { .hero { --grow: 2.4; } }
+  @media (width >= 82rem) and (height >= 890px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.08; } }
+  @media (width >= 86rem) and (height >= 940px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.16; } }
+  @media (width >= 94rem) and (height >= 1040px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.28; } }
+  @media (width >= 108rem) and (height >= 1190px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.46; } }
+  @media (width >= 116rem) and (height >= 1270px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.56; } }
+  @media (width >= 126rem) and (height >= 1390px) and (min-aspect-ratio: 6/5) { :root { --grow: 1.7; } }
+  @media (width >= 176rem) and (height >= 1950px) and (min-aspect-ratio: 6/5) { :root { --grow: 2.4; } }
   .window { --side: 0.5rem; box-shadow: 0 -0.5rem 5rem rgb(255 157 58 / 14%), 0 2rem 4rem rgb(0 0 0 / 45%); }
   @media (width >= 40rem) { .window { --side: 0.75rem; } }
   /* Lines that a new way to ship needs in the messy class. They're crossed out once they moved. */

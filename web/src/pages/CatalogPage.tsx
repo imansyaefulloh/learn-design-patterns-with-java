@@ -1,6 +1,7 @@
 import { Closing } from "@/features/landing/Closing";
 import { Hero } from "@/features/landing/Hero";
 import { LessonStory } from "@/features/landing/LessonStory";
+import { NavBar } from "@/features/landing/NavBar";
 import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
 import { PracticeDeck } from "@/features/landing/PracticeDeck";
@@ -22,6 +23,7 @@ export function CatalogPage() {
         name="description"
         content="Learn all 22 design patterns by fixing messy Java code in your browser. No sign-up."
       />
+      <NavBar next={next} />
       <main>
         <Hero next={next} />
         <LessonStory />

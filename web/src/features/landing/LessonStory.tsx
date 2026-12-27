@@ -11,6 +11,9 @@ const steps = [
   { name: "Compare", text: "See whether the output still matches. Then put your code next to a worked solution.", content: <Compare /> },
 ];
 
+/** The bar at the top of the page, which covers what is scrolled under it. */
+const NAVBAR = 56;
+
 /** Where an element belongs, also while it's still rising into place. */
 function placeOnPage(element: HTMLElement): number {
   const parent = element.offsetParent as HTMLElement | null;
@@ -30,7 +33,7 @@ export function LessonStory() {
     const all = list.current;
     const closed = all?.children[index] as HTMLElement | undefined;
     if (!all || !closed || index <= current || getComputedStyle(all).display === "flex") return;
-    const top = placeOnPage(all) + index * closed.offsetHeight - 16;
+    const top = placeOnPage(all) + index * closed.offsetHeight - NAVBAR - 16;
     if (top < window.scrollY) window.scrollTo({ top });
   };
 
