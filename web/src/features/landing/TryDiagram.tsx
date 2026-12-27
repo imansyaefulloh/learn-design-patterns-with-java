@@ -78,7 +78,7 @@ export function TryDiagram() {
             </g>
           ))}
         </svg>
-        <p role="status" className="mx-auto min-h-[3lh] max-w-md text-center text-[0.9375rem] leading-normal text-muted-foreground sm:min-h-[2lh]">{chosen?.meaning}</p>
+        <p role="status" className="mx-auto min-h-[3lh] max-w-md text-center leading-normal text-muted-foreground sm:min-h-[2lh]">{chosen?.meaning}</p>
       </div>
     </section>
   );

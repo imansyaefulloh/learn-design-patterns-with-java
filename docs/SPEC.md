@@ -119,6 +119,8 @@ What each color, spacing and button is for. New parts of the site choose from th
 
 - **Edges:** the bar and all sections of the home page are 72rem wide, with 1.5rem at the sides. Only the Hero's content grows with the screen.
 - **Space above and below a section, from 1024 px:** 6rem. The questions have 4rem, to fit on one screen.
+- **Font sizes on the home page, below the Hero:** 48 px for section titles (36 on phones), 24 for titles within a section, 18 for a section's intro and for items such as a pattern or a problem, 16 for text, 14 for small text, and 11 to 13 for code. `e2e/type-scale.spec.ts` checks this. The Hero has sizes of its own, because it grows with the screen.
+- **Heights:** on a 1080p monitor, all of the four lesson steps fit below the bar.
 - **Main button:** `components/mainButton.ts` is the only place that styles amber buttons, in five sizes. Other actions are plain links or quiet buttons.
 
 ### Practice page (`/practice/:number`)

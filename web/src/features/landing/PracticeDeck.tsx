@@ -108,7 +108,7 @@ function End({ onRestart }: { onRestart: () => void }) {
       <div aria-hidden className="flex gap-6 text-amber">
         {["state", "observer", "decorator"].map((slug) => <PatternGlyph key={slug} slug={slug} className="plays size-16" />)}
       </div>
-      <p className="text-3xl font-semibold tracking-tight text-white">That was all three</p>
+      <p className="text-2xl font-semibold tracking-tight text-white">That was all three</p>
       <p className="max-w-sm leading-relaxed text-on-dark-muted">The other 22 have a little more code. Each answer leads to the lesson, in case a pattern is new to you.</p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
         <Link to="/practice" className={mainButton({ size: "medium" })}>Try the other 22 <ArrowRight aria-hidden className="arrow size-4" /></Link>

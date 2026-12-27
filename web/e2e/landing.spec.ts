@@ -130,7 +130,8 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680],
       await expect.poll(top).toBe(before);
       await expect.poll(() => names(page)).toEqual([]);
       if (width >= 1024) {
-        for (const pre of await body.locator("pre").all()) expect(await pre.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+        // Nor is any code squeezed.
+        for (const pre of await body.locator("pre").all()) expect(await pre.evaluate((element) => [element.scrollWidth - element.clientWidth, element.scrollHeight - element.clientHeight])).toEqual([0, 0]);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
