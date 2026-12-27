@@ -36,7 +36,7 @@ export function crossFade(change: () => void, findShared: () => Drawing | null =
  * Applies a change within a page. index.css names the parts that move for this kind of change,
  * and only while it runs, so they don't move by themselves on the way to another page.
  */
-export function animateChange(kind: "sort" | "deal", change: () => void): void {
+export function animateChange(kind: "deal", change: () => void): void {
   const root = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !("startViewTransition" in document)) {

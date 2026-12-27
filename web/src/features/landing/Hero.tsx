@@ -4,20 +4,17 @@ import { Logo } from "@/components/Logo";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { REPOSITORY_URL } from "@/lib/links";
 import type { NextLesson } from "@/features/progress/nextLesson";
-import { SideBySide } from "./SideBySide";
+import { LessonWindow } from "./LessonWindow";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
 const primary =
-  "fixes inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
+  "inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
 const link = "underline-offset-4 hover:text-white hover:underline";
-// The same columns as the code below.
-const halves = "lg:grid lg:grid-cols-2 lg:gap-x-16";
 
-/** Split in two: the messy half is warm, the fixed half is cool, and takes over when the Hero scrolls away. */
+/** Says what the site is for, and shows it: a lesson, with messy code and the fix side by side. */
 export function Hero({ next }: { next: NextLesson | undefined }) {
   return (
-    <div className="hero relative isolate overflow-x-clip bg-half-messy text-on-dark dark-area">
-      <div aria-hidden className="hero-fixed absolute inset-0 -z-10 bg-half-fixed max-lg:hidden" />
+    <div className="hero overflow-clip text-on-dark dark-area">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <span className="flex items-center gap-3 text-lg font-semibold text-white [word-spacing:0.08em]">
           <Logo className="size-8" />
@@ -32,38 +29,23 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
         </nav>
         <ThemeSwitch className="-mr-2" />
       </header>
-      <div className="mx-auto max-w-6xl px-6 pt-6 lg:pb-16">
-        <h1 className={`${halves} text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-white`}>
-          <span className="arrive block">From <span className="lg:block"><Messy>messy Java</Messy></span></span>{" "}
-          <span className="arrive block">to design <span className="lg:block">patterns</span></span>
+      <div className="mx-auto max-w-6xl px-6 pt-4 pb-12 text-center lg:pt-2 lg:pb-9">
+        <h1 className="text-[clamp(2.4rem,5.9vw,4.625rem)] leading-none font-semibold tracking-[-0.045em] text-balance text-white">
+          <span className="arrive sm:block">Learn design patterns</span>{" "}
+          <span className="arrive sm:block">by fixing real Java</span>
         </h1>
-        <div className={`${halves} mt-8 items-center`}>
-          <p className="max-w-lg text-lg leading-snug text-on-dark-muted">
-            The code below works fine, until something has to change. Learn all 22 patterns by fixing code like it.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-lg:mt-6">
-            {next ? (
-              <Link to={`/patterns/${next.id}`} className={primary}>
-                {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
-              </Link>
-            ) : (
-              <a href="#patterns" className={primary}>Look back at the patterns</a>
-            )}
-            <p className="text-sm text-on-dark-muted">{next ? "Free, with no account." : "You've finished all of them. Well done!"}</p>
-          </div>
+        <div className="arrive mt-5 mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:mb-6">
+          {next ? (
+            <Link to={`/patterns/${next.id}`} className={primary}>
+              {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
+            </Link>
+          ) : (
+            <a href="#patterns" className={primary}>Look back at the patterns</a>
+          )}
+          <p className="text-on-dark-muted sm:text-lg">{next ? "Free, in your browser, no account." : "You've finished all of them. Well done!"}</p>
         </div>
-        <div className="mt-8"><SideBySide /></div>
+        <LessonWindow />
       </div>
     </div>
-  );
-}
-
-/** Letters that lost their place. Pointing at them, or at the button that fixes things, puts them back. */
-function Messy({ children }: { children: string }) {
-  return (
-    <span className="squiggle messy whitespace-nowrap max-lg:mb-[0.14em]">
-      <span className="sr-only">{children}</span>
-      <span aria-hidden>{[...children].map((letter, index) => (letter === " " ? " " : <span key={index} className="letter">{letter}</span>))}</span>
-    </span>
   );
 }

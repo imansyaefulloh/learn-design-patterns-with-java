@@ -11,7 +11,7 @@
   --ink: #13233a;
   --edit: #ff9a7d;
   --way-express: #4fd1b5;
-  /* The two halves of the Hero. */
+  /* Behind messy and fixed code. */
   --half-messy: #2b1a1c;
   --half-fixed: #0b2430;
   --background: #f4f7fa;
@@ -216,10 +216,7 @@
 ::view-transition-group(shared-drawing) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
 
 /* Changes within the home page. animateChange sets the attribute. */
-[data-change="sort"] .sorted { view-transition-name: var(--name); }
 [data-change="deal"] .dealt { view-transition-name: dealt; }
-[data-change="sort"]::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.1, 0.85, 0.2, 1); }
-[data-change="sort"]::view-transition-old(*):only-child { animation-duration: 0.15s; }
 [data-change="deal"]::view-transition-old(dealt) { animation: deal-away 0.45s ease-in both; }
 [data-change="deal"]::view-transition-new(dealt) { animation: deal-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 [data-change="deal"]::view-transition-group(dealt) { animation-duration: 0.45s; }
@@ -230,30 +227,17 @@
   /* Buttons give way a little when pressed, and their arrows point the way. */
   .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
   .logo-part { fill: var(--logo-part); }
-  /* A diff that marks what's new, and lets the rest step back. */
-  .hero-line { position: absolute; inset: 0 0 auto; height: 1.375rem; translate: 0 calc(var(--at) * 1.375rem); }
-  .hero-line[data-added] { background: --alpha(var(--added) / 16%); box-shadow: inset 3px 0 0 var(--added); }
-  .hero-line[data-added]::before { content: "+" / ""; position: absolute; left: 0.625rem; color: var(--added); }
-  [data-result] .hero-line:not([data-added]) { opacity: 0.7; }
-  /* The wavy line that editors draw under a problem. */
-  .squiggle { position: relative; display: inline-block; }
-  .letter { display: inline-block; rotate: var(--turn, 0deg); translate: 0 var(--slip, 0); }
-  .letter:nth-of-type(1) { --turn: -7deg; --slip: 0.02em; }
-  .letter:nth-of-type(2) { --turn: 9deg; --slip: -0.05em; }
-  .letter:nth-of-type(3) { --turn: -12deg; --slip: 0.05em; }
-  .letter:nth-of-type(4) { --turn: 6deg; --slip: 0.01em; }
-  .letter:nth-of-type(5) { --turn: 14deg; --slip: -0.02em; }
-  .letter:nth-of-type(6) { --turn: -8deg; --slip: 0.04em; }
-  .letter:nth-of-type(7) { --turn: 7deg; --slip: -0.05em; }
-  .letter:nth-of-type(8) { --turn: -10deg; --slip: 0.03em; }
-  .letter:nth-of-type(9) { --turn: 11deg; --slip: 0; }
-  .messy:hover .letter, .hero:has(.fixes:is(:hover, :focus-visible)) .letter { rotate: 0deg; translate: 0; }
-  .messy:hover::after, .hero:has(.fixes:is(:hover, :focus-visible)) .messy::after { clip-path: inset(0 0 0 100%); }
-  .hero-fixed { clip-path: inset(0 0 0 50%); }
-  .squiggle::after {
-    content: ""; position: absolute; inset: auto 0 -0.14em; height: 0.16em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M-6 6Q0 -2 6 6T18 6T30 6' fill='none' stroke='%23f0912b' stroke-width='3'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
-  }
+  /* The Hero: a lesson in a window, in front of a warm light. */
+  .hero { background: radial-gradient(70rem 30rem at 50% 104%, #7a4315, #35271f 45%, transparent 76%), #10151d; }
+  .window { --side: 0.5rem; box-shadow: 0 -0.5rem 5rem rgb(255 157 58 / 14%), 0 2rem 4rem rgb(0 0 0 / 45%); }
+  @media (width >= 40rem) { .window { --side: 0.75rem; } }
+  /* Lines that a new way to ship needs in the messy class. They're crossed out once they moved. */
+  .branch { display: block; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: --alpha(var(--edit) / 18%); }
+  .crossed { background: linear-gradient(var(--edit), var(--edit)) no-repeat 0 55% / 0 1px; }
+  .branch[data-moved="true"] { background: --alpha(var(--edit) / 6%); }
+  .branch[data-moved="true"] > .crossed { background-size: 100% 1px; }
+  .typing { color: transparent; user-select: none; }
+  .typing::before { content: "" / ""; display: inline-block; width: 2px; height: 1.1em; margin-right: -2px; vertical-align: text-bottom; background: var(--amber); }
   .slide-left { translate: -4rem; }
   .slide-right { translate: -34rem; }
   .tile-arrow { opacity: 0; }
@@ -272,15 +256,6 @@
     .arrive + .arrive { animation-delay: 0.08s; }
     .arrive + .arrive + .arrive { animation-delay: 0.16s; }
     @keyframes arrive { from { opacity: 0; translate: 0 20px; } }
-    .squiggle::after { animation: draw 0.7s 0.9s ease-in-out backwards; transition: clip-path 0.4s ease-in-out; clip-path: inset(0); }
-    .letter { transition: rotate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1), translate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1); animation: slip 0.5s 0.6s cubic-bezier(0.3, 1.8, 0.6, 1) backwards; }
-    @keyframes slip { from { rotate: 0deg; translate: 0; } }
-    @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-
-    /* Answers unfold where the browser can animate to their natural height. */
-    .unfold { interpolate-size: allow-keywords; }
-    .unfold::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.25s ease-out, opacity 0.25s, content-visibility 0.25s allow-discrete; }
-    .unfold[open]::details-content { height: auto; opacity: 1; }
 
     /* Driven by scrolling itself, without scripts. Elsewhere, everything is simply visible. */
     @supports (animation-timeline: view()) {
@@ -288,10 +263,11 @@
       @keyframes reveal { from { opacity: 0; translate: 0 36px; } }
       .grow-in { animation: grow-in ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 24rem; }
       @keyframes grow-in { from { opacity: 0; scale: 0.9; } }
-      /* On its way out, the fixed half covers the messy one. */
-      .hero { view-timeline: --hero; }
-      .hero-fixed { animation: take-over linear both; animation-timeline: --hero; animation-range: exit 0% exit 85%; }
-      @keyframes take-over { from { clip-path: inset(0 0 0 50%); } to { clip-path: inset(0); } }
+      /* The window leans back a little, and stands up while scrolling. */
+      @media (width >= 64rem) {
+        .window { transform-origin: 50% 100%; animation: stand-up linear both; animation-timeline: scroll(root); animation-range: 0px 260px; }
+        @keyframes stand-up { from { transform: perspective(110rem) rotateX(7deg); } to { transform: perspective(110rem) rotateX(0deg); } }
+      }
       .slide-left { animation: slide-left linear both; animation-timeline: view(); }
       .slide-right { animation: slide-right linear both; animation-timeline: view(); }
       @keyframes slide-left { from { translate: -4rem; } to { translate: -34rem; } }
@@ -321,45 +297,80 @@
       }
     }
   }
+  /* The small class diagram of the home page. What was picked stands out in color and weight. */
+  .relation { fill: none; stroke: var(--muted-foreground); stroke-width: 1.5; stroke-linejoin: round; }
+  .relation[data-chosen="true"] { stroke: var(--behavioral); stroke-width: 3; }
+  .class-box rect { fill: var(--card); stroke: var(--input); stroke-width: 1.5; }
+  .class-box.is-interface rect { fill: color-mix(in srgb, var(--structural) 14%, var(--card)); }
+  .class-box[data-chosen="true"] rect { stroke: var(--behavioral); stroke-width: 2.5; }
+  .class-box text { fill: var(--foreground); text-anchor: middle; }
+  @media (prefers-reduced-motion: no-preference) {
+    .relation, .class-box rect { transition: stroke 0.25s, stroke-width 0.25s; }
+  }
+  /* The row that was picked stays in place. ProblemFinder scrolls along, so the browser must not. */
+  .finder { overflow-anchor: none; }
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
-    .hero-line { transition: translate 0.45s cubic-bezier(0.3, 0.9, 0.2, 1), opacity 0.45s; }
-    .hero-line[data-added] { animation: added 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes added { from { opacity: 0; translate: -14px calc(var(--at) * 1.375rem); } }
+    .branch { transition: background-color 0.4s; }
+    .crossed { transition: background-size 0.4s ease-out; }
   }
-  /* The lesson story: lines of code that go to their new place, come, or leave. */
-  .story-layer { --wait: 0s; position: absolute; inset: 0; }
-  /* Coming from the diagram, the old code is shown for a moment before it changes. */
-  .story-layer[data-step="2"] { --wait: 0.6s; }
-  .story-layer:not([data-shown="true"]) { visibility: hidden; opacity: 0; }
-  .story-line { position: absolute; inset: 1rem 0 auto; height: 1.5rem; padding-inline: 1.25rem; white-space: pre; translate: 0 calc(var(--at) * 1.5rem); }
-  .story-line:not([data-shown="true"]) { opacity: 0; user-select: none; }
-  .story-line[data-marked="messy"] { background: --alpha(var(--amber) / 14%); box-shadow: inset 3px 0 0 var(--amber); }
-  .story-line[data-marked="fixed"] { background: --alpha(var(--way-express) / 14%); box-shadow: inset 3px 0 0 var(--way-express); }
+  /* The steps of a lesson: one strip, from messy to fixed. One step is open, and the parcel is at it. */
+  /* The browser must not correct the scrolling while steps change their height. LessonStory does that. */
+  .steps { overflow-anchor: none; --closed: 4rem; --open: 41rem; --inset: 1rem; --ease: 0.55s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  .step { position: relative; overflow: clip; height: var(--closed); background: var(--band); }
+  .step[data-open="true"] { height: var(--open); }
+  .step:nth-child(1) { --band: var(--half-messy); }
+  .step:nth-child(2) { --band: #252038; }
+  .step:nth-child(3) { --band: #142541; }
+  .step:nth-child(4) { --band: var(--half-fixed); }
+  .step-title { position: absolute; inset: 0 0 auto 4rem; font-size: 1.5rem; line-height: var(--closed); color: white; }
+  .step-title > button { cursor: pointer; }
+  .step-title > button[aria-expanded="true"] { cursor: default; }
+  /* All of a closed step can be pressed. */
+  .step-title > button[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0 0 0 -4rem; height: var(--closed); }
+  .step-body { position: absolute; inset: var(--closed) auto auto 0; display: flex; flex-direction: column; gap: 1rem; width: 100cqw; height: calc(var(--open) - var(--closed)); padding: 0 var(--inset) 1.25rem; }
+  .step:not([data-open="true"]) .step-body { opacity: 0.28; }
+  .step:not([data-open="true"]):hover { background: color-mix(in srgb, var(--band), white 7%); }
+  .stop { position: absolute; left: calc(var(--inset) + 0.75rem); top: calc(var(--closed) / 2 - 0.375rem); width: 0.75rem; height: 0.75rem; border: 2px solid var(--on-dark-muted); border-radius: 50%; background: var(--band); }
+  .step[data-done="true"] .stop { border-color: var(--amber); background: var(--amber); }
+  .parcel { position: absolute; left: var(--inset); top: calc(var(--closed) / 2 - 1.125rem); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; background: var(--amber); color: var(--ink); pointer-events: none; translate: 0 calc(var(--current) * var(--closed)); }
+  .step-line { display: block; min-height: 1.375rem; padding-inline: 1rem; white-space: pre; }
+  .step-line[data-marked] { background: --alpha(var(--mark) / 15%); box-shadow: inset 3px 0 0 var(--mark); }
+  @media (width >= 64rem) {
+    .steps { --closed: 9rem; --open: calc(100cqw - 3 * var(--closed)); --inset: 1.75rem; }
+    .step-list { display: flex; }
+    .step, .step[data-open="true"] { height: 38rem; }
+    .step { width: var(--closed); }
+    .step[data-open="true"] { width: var(--open); }
+    .step-title { inset: 5rem auto auto var(--inset); line-height: 2rem; }
+    .step-title > button[aria-expanded="false"]::after { inset: -5rem auto auto calc(-1 * var(--inset)); width: var(--closed); height: 38rem; }
+    .step-body { inset: 7.5rem auto auto 0; width: var(--open); height: 30.5rem; padding-bottom: 1.75rem; }
+    .stop { top: 2.375rem; }
+    /* The way from stop to stop. The part that is done is amber. */
+    .step::before { content: ""; position: absolute; inset: 2.6875rem 0 auto; height: 2px; background: var(--on-dark-muted); opacity: 0.4; }
+    .step[data-done="true"]::before { background: var(--amber); opacity: 1; }
+    .step:first-child::before { left: var(--inset); }
+    .step:last-child::before { right: auto; width: calc(var(--inset) + 1rem); }
+    .parcel { top: 1.625rem; translate: calc(var(--current) * var(--closed)) 0; }
+  }
   .signal { stroke-dasharray: 0.25 2; stroke-dashoffset: 0.3; }
-  .rail::before, .rail::after { content: ""; position: absolute; inset: calc(39vh - 4.5rem) auto calc(39vh - 4.5rem) 0; width: 3px; border-radius: 3px; background: var(--border); }
-  .rail::after { background: var(--logo-part); transform-origin: top; }
   @media (prefers-reduced-motion: no-preference) {
-    .story-layer { transition: opacity 0.35s, visibility 0.35s, translate 0.35s ease-out; }
-    .story-layer:not([data-shown="true"]) { translate: 0 10px; }
-    /* Old lines leave first, then the others close up, and new ones arrive last. */
-    .story-line { transition: translate 0.7s cubic-bezier(0.5, 0, 0.1, 1) calc(var(--wait) + 0.2s), opacity 0.4s calc(var(--wait) + 0.7s), background-color 0.3s calc(var(--wait) + 0.9s), box-shadow 0.3s calc(var(--wait) + 0.9s); }
-    .story-line:not([data-shown="true"]) { translate: -14px calc(var(--at) * 1.5rem); transition-duration: 0.35s; transition-delay: var(--wait); }
+    .step { transition: width var(--ease), height var(--ease), background-color 0.2s; }
+    .step-body { transition: opacity 0.4s; }
+    .stop { transition: background-color 0.3s 0.2s, border-color 0.3s 0.2s; }
+    .parcel { transition: translate var(--ease); }
+    .step[data-open="true"] [data-marked] { animation: mark 0.5s 0.3s ease-out backwards; }
+    @keyframes mark { from { background-color: transparent; box-shadow: inset 0 0 0 var(--mark); } }
     .signal { animation: signal 0.6s cubic-bezier(0.5, 0, 0.5, 1); }
     @keyframes signal { from { stroke-dashoffset: 0.25; } to { stroke-dashoffset: -1.05; } }
     .ping { animation: ping 0.6s ease-out backwards; }
     .ping-late { animation-delay: 0.45s; }
     @keyframes ping { from { box-shadow: 0 0 0 0 var(--amber); } to { box-shadow: 0 0 0 12px transparent; } }
     .heard { animation: code-swap 0.35s 0.5s ease-out backwards; }
-    .story-layer[data-shown="true"] .printed { animation: code-swap 0.35s calc(0.7s + sibling-index() * 0.25s) ease-out backwards; }
-    @supports (animation-timeline: view()) {
-      /* Full where the middle of the window is, which is also what decides the current step. */
-      .rail::after { animation: fill linear both; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
-      @keyframes fill { from { scale: 1 0; } to { scale: 1; } }
-    }
+    .step[data-open="true"] .printed { animation: code-swap 0.35s calc(0.2s + sibling-index() * 0.15s) ease-out backwards; }
   }
   .lesson-text { font-size: 1rem; line-height: 1.65; }
   .lesson-text > * { max-width: 68ch; }

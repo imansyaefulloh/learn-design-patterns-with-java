@@ -2,41 +2,39 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { LessonStory } from "./LessonStory";
-import { linesOf, storyLines } from "./parcelCode";
+import { fixed, messy } from "./parcelCode";
 
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }));
-const code = () =>
-  [...screen.getByRole("region", { name: "ParcelTracker.java" }).querySelectorAll('[data-shown="true"]')].map((line) => line.textContent).join("\n");
+const code = () => [...screen.getByRole("region", { name: "ParcelTracker.java" }).querySelectorAll(".step-line")].map((line) => line.textContent);
 
-// The test browser is narrow, so the steps are buttons. landing.spec.ts tests the version that scrolls.
-describe("LessonStory on a narrow screen", () => {
+describe("LessonStory", () => {
   beforeEach(() => void render(<LessonStory />));
 
-  it("starts with the problem", () => {
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("Feel the problem");
-    expect(screen.getByRole("button", { name: /Problem/ })).toHaveAttribute("aria-current", "step");
-    expect(code()).toContain("email.sendUpdate(status);");
-    expect(code()).not.toContain("StatusListener");
+  it("shows all four steps at once, with the problem open", () => {
+    expect(screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent)).toEqual(["Problem", "Pattern", "Fix", "Compare"]);
+    expect(screen.getByRole("button", { name: "Problem" })).toHaveAttribute("aria-expanded", "true");
+    expect(code()).toEqual(messy.map(({ text }) => text));
   });
 
-  it("turns the messy code into the fixed one", async () => {
-    await press(/Fix/);
-    expect(code()).toBe(linesOf("fixed").map(({ text }) => text).join("\n"));
-    expect(screen.getByRole("button", { name: /Problem/ })).not.toHaveAttribute("aria-current");
+  it("has exactly one step open, also when the open one is pressed again", async () => {
+    await press("Fix");
+    await press("Fix");
+    const open = screen.getAllByRole("button", { expanded: true });
+    expect(open.map((button) => button.textContent)).toEqual(["Fix"]);
+    expect(code()).toEqual(fixed.map(({ text }) => text));
   });
 
-  it("shows the output at the end, and what the pattern was good for", async () => {
-    await press(/Compare/);
-    const output = screen.getByRole("group", { name: "Output" });
-    expect(output).toHaveTextContent("Email: your parcel P-17 is delivered");
-    expect(output).toHaveTextContent("Support screen: P-17 -> delivered");
-    expect(output).toHaveTextContent("tracker.addListener(new Warehouse());");
+  it("shows at the end that the output is the same, and that the warehouse is one line", async () => {
+    await press("Compare");
+    expect(screen.getByRole("region", { name: "Main.java" })).toHaveTextContent("tracker.addListener(new Warehouse());");
+    const output = within(screen.getByRole("list", { name: "Output" })).getAllByRole("listitem").map((line) => line.textContent);
+    expect(output).toEqual(["Email: your parcel P-17 is deliveredsame as before", "Support screen: P-17 -> deliveredsame as before", "Warehouse: P-17 is deliverednew"]);
   });
 
   it("goes back too", async () => {
-    await press(/Compare/);
-    await press(/Problem/);
-    expect(code()).toBe(linesOf("messy").map(({ text }) => text).join("\n"));
+    await press("Compare");
+    await press("Problem");
+    expect(code()).toEqual(messy.map(({ text }) => text));
   });
 });
 
@@ -45,7 +43,7 @@ describe("the parcel tracker", () => {
 
   beforeEach(async () => {
     render(<LessonStory />);
-    await press(/Pattern/);
+    await press("Pattern");
   });
 
   it("tells only those who listen", async () => {
@@ -72,11 +70,9 @@ describe("the parcel tracker", () => {
   });
 });
 
-describe("the lines of the story", () => {
-  it("keep their order in both versions, so they can be read aloud", () => {
-    for (const version of ["messy", "fixed"] as const) {
-      const places = storyLines.flatMap((line) => line[version] ?? []);
-      expect(places).toEqual(places.map((_, index) => index));
-    }
+describe("the code of the steps", () => {
+  it("marks exactly the lines that differ", () => {
+    const unmarked = (lines: typeof messy) => lines.filter(({ marked }) => !marked).map(({ text }) => text).filter(Boolean);
+    expect(unmarked(messy)).toEqual(unmarked(fixed));
   });
 });

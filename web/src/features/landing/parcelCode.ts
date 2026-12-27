@@ -1,37 +1,42 @@
-export type Version = "messy" | "fixed";
-/** A line with its place in each version that has it. */
-export type StoryLine = { text: string } & Partial<Record<Version, number>>;
+export type CodeLine = { text: string; marked?: boolean };
 
-// The ParcelTracker of the Observer lesson, shortened.
-const lines: [owner: Version | "both", text: string][] = [
-  ["both", "class ParcelTracker {"],
-  ["messy", "  EmailSender email = new EmailSender();"],
-  ["messy", "  SupportScreen screen = new SupportScreen();"],
-  ["fixed", "  List<StatusListener> listeners = new ArrayList<>();"],
-  ["both", ""],
-  ["fixed", "  void addListener(StatusListener listener) {"],
-  ["fixed", "    listeners.add(listener);"],
-  ["fixed", "  }"],
-  ["fixed", ""],
-  ["both", "  void updateStatus(String status) {"],
-  ["messy", "    email.sendUpdate(status);"],
-  ["messy", "    screen.refresh(status);"],
-  ["fixed", "    for (StatusListener listener : listeners) {"],
-  ["fixed", "      listener.onStatusChanged(status);"],
-  ["fixed", "    }"],
-  ["both", "  }"],
-  ["both", "}"],
+const mark = (text: string): CodeLine => ({ text, marked: true });
+const plain = (text: string): CodeLine => ({ text });
+
+// The ParcelTracker of the Observer lesson, shortened. Marked lines are only in one of the two versions.
+export const messy: CodeLine[] = [
+  plain("class ParcelTracker {"),
+  mark("  EmailSender email = new EmailSender();"),
+  mark("  SupportScreen screen = new SupportScreen();"),
+  plain(""),
+  plain("  void updateStatus(String status) {"),
+  mark("    email.sendUpdate(status);"),
+  mark("    screen.refresh(status);"),
+  plain("  }"),
+  plain("}"),
 ];
 
-const placeIn = (version: Version, index: number) => {
-  const has = (owner: string | undefined) => owner === version || owner === "both";
-  return has(lines[index]?.[0]) ? { [version]: lines.slice(0, index).filter(([owner]) => has(owner)).length } : {};
-};
+export const fixed: CodeLine[] = [
+  plain("class ParcelTracker {"),
+  mark("  List<StatusListener> listeners = new ArrayList<>();"),
+  plain(""),
+  mark("  void addListener(StatusListener listener) {"),
+  mark("    listeners.add(listener);"),
+  mark("  }"),
+  plain(""),
+  plain("  void updateStatus(String status) {"),
+  mark("    for (StatusListener listener : listeners) {"),
+  mark("      listener.onStatusChanged(status);"),
+  mark("    }"),
+  plain("  }"),
+  plain("}"),
+];
 
-/** Both versions in one list. Lines that stay move to their new place, the others come and go. */
-export const storyLines: StoryLine[] = lines.map(([, text], index) => ({ text, ...placeIn("messy", index), ...placeIn("fixed", index) }));
-
-export const linesOf = (version: Version) => storyLines.filter((line) => line[version] !== undefined);
-
-/** Lines of the longer version. */
-export const HEIGHT = linesOf("fixed").length;
+export const main: CodeLine[] = [
+  plain("ParcelTracker tracker = new ParcelTracker();"),
+  plain("tracker.addListener(new EmailSender());"),
+  plain("tracker.addListener(new SupportScreen());"),
+  mark("tracker.addListener(new Warehouse());"),
+  plain(""),
+  plain('tracker.updateStatus("delivered");'),
+];

@@ -93,12 +93,12 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The top is split in two: a warm half with a small messy program, and a cool half with the same program using Strategy. The headline runs across both. Below 1024 px, the halves are stacked.
-- The code is shown as a diff of one request, adding drone delivery. Only new lines are marked, with a color and a plus sign, and the rest steps back: three edits all over the messy side, one new class on the other. No lines connect the two sides.
-- The change is made once the code comes into view, one edit after the other on the messy side, and at once on the other. With reduced motion, it's already made. One quiet button undoes it and makes it again. The way to the next lesson is the only main button. Nothing on the home page runs code. The lessons do.
-- When the top scrolls away, the fixed half covers the messy one.
-- A story shows what a lesson is like, with the shortened code of the Observer lesson. On wide screens, the code stays in place and turns from messy to fixed while the four steps scroll by. Below 1024 px, four buttons do the same. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
-- All 22 patterns are tiles, grouped by category, with search and progress. On phones, they're rows. For visitors who don't know any names yet, six buttons with everyday problems leave the one or two patterns that help, and say when to use which.
+- The top has the headline, one main button, and a lesson in a window: messy code and the fix side by side, the steps of the lesson and the output. From 1024 px, all of it fits on the first screen. Below 768 px, the fix is under the messy code.
+- The fix is typed once it comes into view. The messy lines it replaces are crossed out as their new versions are typed, and the output appears at the end. "Play again" repeats it. With reduced motion, it's already finished. Nothing on the home page runs code: the output is prepared, and the window has no Run button. The lessons run code.
+- From 1024 px, the window leans back a little and stands up while scrolling.
+- One strip shows the four steps of a lesson (Problem, Pattern, Fix, Compare), with the shortened code of the Observer lesson. All steps are in view and one is open. The colors go from messy to fixed, and a parcel travels to the step that was opened. From 1024 px the steps are next to each other, below that on top of each other. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
+- For visitors who don't know any pattern by name yet, a list of six everyday problems comes before the patterns. The chosen one is answered right next to it, or below it on phones, with the one or two patterns that help, when to use which, and links to their lessons.
+- All 22 patterns are tiles, grouped by category, with search. On phones, they're rows. Above them, each category has a link to its group that shows the progress there.
 - Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.
 - Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. Nothing keeps moving by itself, and none of it runs when the system asks for reduced motion.
 - Three questions from the practice page can be answered in a small deck of cards, with shorter code. Like the practice page, it never calls an answer wrong.
@@ -116,7 +116,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Diagram guide (`/diagrams`)
 
-Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab. The home page has a card for it below the questions.
+Explains how to read the class diagrams, for learners who don't know UML. Every diagram in a lesson links to it, in a new tab. The home page has a small diagram below the questions, where picking a line of Java shows it in the drawing, and a link to the guide.
 
 - Each symbol that the lessons use has a picture and a small Java example. A short table explains other common UML symbols.
 - The diagrams follow UML: a dashed line with a triangle means "implements", a solid one means "extends". As a simplification, every kind of use is a solid line with an open arrow.
