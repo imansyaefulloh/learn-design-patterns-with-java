@@ -11,7 +11,7 @@
   --ink: #13233a;
   --edit: #ff9a7d;
   --way-express: #4fd1b5;
-  /* The two halves of the Hero. */
+  /* Behind messy and fixed code. */
   --half-messy: #2b1a1c;
   --half-fixed: #0b2430;
   --background: #f4f7fa;
@@ -227,30 +227,17 @@
   /* Buttons give way a little when pressed, and their arrows point the way. */
   .press { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.15s; }
   .logo-part { fill: var(--logo-part); }
-  /* A diff that marks what's new, and lets the rest step back. */
-  .hero-line { position: absolute; inset: 0 0 auto; height: 1.375rem; translate: 0 calc(var(--at) * 1.375rem); }
-  .hero-line[data-added] { background: --alpha(var(--added) / 16%); box-shadow: inset 3px 0 0 var(--added); }
-  .hero-line[data-added]::before { content: "+" / ""; position: absolute; left: 0.625rem; color: var(--added); }
-  [data-result] .hero-line:not([data-added]) { opacity: 0.7; }
-  /* The wavy line that editors draw under a problem. */
-  .squiggle { position: relative; display: inline-block; }
-  .letter { display: inline-block; rotate: var(--turn, 0deg); translate: 0 var(--slip, 0); }
-  .letter:nth-of-type(1) { --turn: -7deg; --slip: 0.02em; }
-  .letter:nth-of-type(2) { --turn: 9deg; --slip: -0.05em; }
-  .letter:nth-of-type(3) { --turn: -12deg; --slip: 0.05em; }
-  .letter:nth-of-type(4) { --turn: 6deg; --slip: 0.01em; }
-  .letter:nth-of-type(5) { --turn: 14deg; --slip: -0.02em; }
-  .letter:nth-of-type(6) { --turn: -8deg; --slip: 0.04em; }
-  .letter:nth-of-type(7) { --turn: 7deg; --slip: -0.05em; }
-  .letter:nth-of-type(8) { --turn: -10deg; --slip: 0.03em; }
-  .letter:nth-of-type(9) { --turn: 11deg; --slip: 0; }
-  .messy:hover .letter, .hero:has(.fixes:is(:hover, :focus-visible)) .letter { rotate: 0deg; translate: 0; }
-  .messy:hover::after, .hero:has(.fixes:is(:hover, :focus-visible)) .messy::after { clip-path: inset(0 0 0 100%); }
-  .hero-fixed { clip-path: inset(0 0 0 50%); }
-  .squiggle::after {
-    content: ""; position: absolute; inset: auto 0 -0.14em; height: 0.16em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M-6 6Q0 -2 6 6T18 6T30 6' fill='none' stroke='%23f0912b' stroke-width='3'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
-  }
+  /* The Hero: a lesson in a window, in front of a warm light. */
+  .hero { background: radial-gradient(70rem 30rem at 50% 104%, #7a4315, #35271f 45%, transparent 76%), #10151d; }
+  .window { --side: 0.5rem; box-shadow: 0 -0.5rem 5rem rgb(255 157 58 / 14%), 0 2rem 4rem rgb(0 0 0 / 45%); }
+  @media (width >= 40rem) { .window { --side: 0.75rem; } }
+  /* Lines that a new way to ship needs in the messy class. They're crossed out once they moved. */
+  .branch { display: block; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: --alpha(var(--edit) / 18%); }
+  .crossed { background: linear-gradient(var(--edit), var(--edit)) no-repeat 0 55% / 0 1px; }
+  .branch[data-moved="true"] { background: --alpha(var(--edit) / 6%); }
+  .branch[data-moved="true"] > .crossed { background-size: 100% 1px; }
+  .typing { color: transparent; user-select: none; }
+  .typing::before { content: "" / ""; display: inline-block; width: 2px; height: 1.1em; margin-right: -2px; vertical-align: text-bottom; background: var(--amber); }
   .slide-left { translate: -4rem; }
   .slide-right { translate: -34rem; }
   .tile-arrow { opacity: 0; }
@@ -269,10 +256,6 @@
     .arrive + .arrive { animation-delay: 0.08s; }
     .arrive + .arrive + .arrive { animation-delay: 0.16s; }
     @keyframes arrive { from { opacity: 0; translate: 0 20px; } }
-    .squiggle::after { animation: draw 0.7s 0.9s ease-in-out backwards; transition: clip-path 0.4s ease-in-out; clip-path: inset(0); }
-    .letter { transition: rotate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1), translate 0.45s cubic-bezier(0.3, 1.8, 0.6, 1); animation: slip 0.5s 0.6s cubic-bezier(0.3, 1.8, 0.6, 1) backwards; }
-    @keyframes slip { from { rotate: 0deg; translate: 0; } }
-    @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
     /* Driven by scrolling itself, without scripts. Elsewhere, everything is simply visible. */
     @supports (animation-timeline: view()) {
@@ -280,10 +263,11 @@
       @keyframes reveal { from { opacity: 0; translate: 0 36px; } }
       .grow-in { animation: grow-in ease-out both; animation-timeline: view(); animation-range: entry 0rem entry 24rem; }
       @keyframes grow-in { from { opacity: 0; scale: 0.9; } }
-      /* On its way out, the fixed half covers the messy one. */
-      .hero { view-timeline: --hero; }
-      .hero-fixed { animation: take-over linear both; animation-timeline: --hero; animation-range: exit 0% exit 85%; }
-      @keyframes take-over { from { clip-path: inset(0 0 0 50%); } to { clip-path: inset(0); } }
+      /* The window leans back a little, and stands up while scrolling. */
+      @media (width >= 64rem) {
+        .window { transform-origin: 50% 100%; animation: stand-up linear both; animation-timeline: scroll(root); animation-range: 0px 260px; }
+        @keyframes stand-up { from { transform: perspective(110rem) rotateX(7deg); } to { transform: perspective(110rem) rotateX(0deg); } }
+      }
       .slide-left { animation: slide-left linear both; animation-timeline: view(); }
       .slide-right { animation: slide-right linear both; animation-timeline: view(); }
       @keyframes slide-left { from { translate: -4rem; } to { translate: -34rem; } }
@@ -330,9 +314,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .code-swap { animation: code-swap 0.35s ease-out; }
     @keyframes code-swap { from { opacity: 0; transform: translateY(6px); } }
-    .hero-line { transition: translate 0.45s cubic-bezier(0.3, 0.9, 0.2, 1), opacity 0.45s; }
-    .hero-line[data-added] { animation: added 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes added { from { opacity: 0; translate: -14px calc(var(--at) * 1.375rem); } }
+    .branch { transition: background-color 0.4s; }
+    .crossed { transition: background-size 0.4s ease-out; }
   }
   /* The steps of a lesson: one strip, from messy to fixed. One step is open, and the parcel is at it. */
   /* The browser must not correct the scrolling while steps change their height. LessonStory does that. */

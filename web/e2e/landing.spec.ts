@@ -1,88 +1,59 @@
 import { expect, test, type Page } from "@playwright/test";
 import { violations } from "./violations";
 
-for (const width of [320, 390, 768, 1024, 1280, 1600]) {
-  test(`messy and fixed code are together at ${width} px, and nothing below them moves`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const place = async (name: string) => (await page.getByRole("group", { name }).boundingBox()) ?? { x: 0, y: 0, width: 0 };
-    const [messy, strategy] = [await place("Messy"), await place("With Strategy")];
-    if (width >= 1024) expect(strategy.x).toBeGreaterThan(messy.x + messy.width);
-    else expect(strategy.y).toBeGreaterThan(messy.y);
+const done = (page: Page) => expect(page.locator(".window").getByText("The output matches the solution's.").first()).toBeVisible();
+const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((animation) => !(animation.timeline instanceof DocumentTimeline) || animation.playState === "finished"));
 
+for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1600, 1000]] as const) {
+  test(`the lesson window shows messy code and the fix at ${width} px, and nothing below it moves`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
     const next = page.getByRole("region", { name: /You understand a pattern/ });
-    const top = () => next.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const top = () => next.evaluate((element) => (element as HTMLElement).offsetTop);
     const before = await top();
-    await page.getByRole("region", { name: "Messy code" }).scrollIntoViewIfNeeded();
-    await expect(page.getByText("3 methods edited", { exact: true })).toBeVisible();
-    expect(await top()).toBe(before);
-    await page.getByRole("button", { name: "Undo", exact: true }).click();
-    expect(await top()).toBe(before);
-    await page.getByRole("button", { name: "Add it", exact: true }).click();
+    await settled(page);
+    const box = async (name: string) => (await page.locator(".window").getByRole("region", { name }).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    const [messy, fix] = [await box("Messy"), await box("With Strategy")];
+    // The window leans back, so the boxes around its halves overlap a little.
+    if (width >= 768) expect(fix.x).toBeGreaterThanOrEqual(messy.x + messy.width - 4);
+    else expect(fix.y).toBeGreaterThanOrEqual(messy.y + messy.height - 1);
     if (width >= 1024) {
-      // Side by side, all code is visible without scrolling sideways.
-      for (const name of ["Messy", "With Strategy"]) {
-        expect(await page.getByRole("group", { name }).getByRole("region").evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
-      }
+      // The whole window is there without scrolling, output included.
+      const window = (await page.locator(".window").boundingBox()) ?? { y: 0, height: 9999 };
+      expect(window.y + window.height).toBeLessThanOrEqual(height);
     }
+    await page.locator(".window").getByRole("region", { name: "With Strategy" }).scrollIntoViewIfNeeded();
+    await done(page);
+    expect(await top()).toBe(before);
+    if (width >= 390) for (const code of await page.locator(".window pre").all()) expect(await code.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    // Lines that are still fading in count as faint, so it may take a second look.
     await expect.poll(() => names(page)).toEqual([]);
   });
 }
 
-test("the fixed half takes over when the Hero scrolls away", async ({ page }) => {
+test("the Hero has one main button, and the fix can be played again with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const amber = await page.locator(".hero").locator("a, button").evaluateAll((all) => all.filter((element) => getComputedStyle(element).backgroundColor === "rgb(255, 180, 84)").map((element) => element.textContent?.trim()));
+  expect(amber).toEqual(["Start with Strategy"]);
+  await done(page);
+  const again = page.getByRole("button", { name: "Play again" });
+  await again.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".window [aria-current='step']")).toHaveText("Fix");
+  await expect(again).toBeFocused();
+  // Readable while it's typing, too.
+  expect(await names(page)).toEqual([]);
+  await done(page);
+});
+
+test("the lesson window leans back, and stands up while scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  // How much of the screen is still messy.
-  const messy = () => page.locator(".hero-fixed").evaluate((half) => parseFloat(getComputedStyle(half).clipPath.split(" ").at(-1) ?? ""));
-  expect(await messy()).toBe(50);
-  await page.locator(".hero").evaluate((hero) => window.scrollTo({ top: hero.scrollHeight - 400, behavior: "instant" }));
-  await expect.poll(messy).toBeLessThan(35);
-});
-
-test("the messy letters fall into place at the button that fixes them", async ({ page }) => {
-  await page.goto("/");
-  const crooked = () => page.locator(".letter").evaluateAll((letters) => letters.filter((letter) => parseFloat(getComputedStyle(letter).rotate) !== 0 && getComputedStyle(letter).rotate !== "none").length);
-  await expect.poll(crooked).toBe(9);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From messy Java to design patterns");
-  await page.getByRole("link", { name: "Start with Strategy" }).hover();
-  await expect.poll(crooked).toBe(0);
-});
-
-test("a new line comes in at its own place, not across the others", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("region", { name: "Messy code" }).scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await page.getByRole("button", { name: "Add it", exact: true }).click();
-  const line = page.getByRole("region", { name: "With Strategy code" }).getByText("class Drone implements Shipping {");
-  const start = await line.evaluate((code) => {
-    const element = code.closest(".hero-line") as HTMLElement;
-    const animation = element.getAnimations().find((candidate) => (candidate as CSSAnimation).animationName === "added");
-    if (!animation) return undefined;
-    animation.pause();
-    animation.currentTime = 0;
-    const first = element.getBoundingClientRect().top;
-    animation.finish();
-    return Math.abs(first - element.getBoundingClientRect().top);
-  });
-  expect(start).toBeLessThan(1);
-});
-
-test("the Hero has one main button, and its change can be undone with the keyboard", async ({ page }) => {
-  await page.goto("/");
-  const hero = page.locator(".hero");
-  const amber = await hero.locator("a, button").evaluateAll((all) => all.filter((element) => getComputedStyle(element).backgroundColor === "rgb(255, 180, 84)").map((element) => element.textContent?.trim()));
-  expect(amber).toEqual(["Start with Strategy"]);
-  await expect(hero.getByRole("group", { name: /drone delivery/ }).getByRole("button")).toHaveCount(1);
-
-  await hero.getByRole("region", { name: "With Strategy code" }).scrollIntoViewIfNeeded();
-  await expect(hero.getByText("3 methods edited", { exact: true })).toBeVisible();
-  await hero.getByRole("button", { name: "Undo" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(hero.getByText("class Drone implements Shipping {")).toHaveCount(0);
-  await expect(hero.getByRole("button", { name: "Add it" })).toBeFocused();
-  await expect.poll(() => names(page)).toEqual([]);
+  await settled(page);
+  const lean = () => page.locator(".window").evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m23);
+  expect(await lean()).toBeGreaterThan(0.05);
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  await expect.poll(lean).toBeCloseTo(0, 3);
 });
 
 test("a question on the landing page can be answered right there", async ({ page }) => {
@@ -112,7 +83,8 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680],
       const body = story.getByRole("region", { name, exact: true });
       // Once the steps stopped moving.
       await expect.poll(() => story.locator(".step").evaluateAll((all) => all.flatMap((step) => step.getAnimations()).length)).toBe(0);
-      await expect(button).toBeInViewport({ ratio: 1 });
+      // A step at a fraction of a pixel loses a little of its title to rounding.
+      await expect(button).toBeInViewport({ ratio: 0.99 });
       if (name === "Pattern") {
         await story.getByRole("button", { name: "Warehouse" }).click();
         await story.getByRole("button", { name: "Deliver the parcel" }).click();
@@ -287,7 +259,11 @@ test("pointing at a line of code is enough to see it in the diagram", async ({ p
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const section = page.getByRole("region", { name: /questions/i });
-  await section.getByRole("button", { name: /^extends/ }).hover();
+  const line = section.getByRole("button", { name: /^extends/ });
+  await line.scrollIntoViewIfNeeded();
+  // The section rises into place while it's scrolled into view, and the pointer has to wait for that.
+  await expect(section.locator(".reveal").last()).toHaveCSS("opacity", "1");
+  await line.hover();
   await expect(section.locator('.relation[data-chosen="true"]')).toHaveAttribute("data-kind", "extends");
 });
 
@@ -387,10 +363,8 @@ test("nothing on the landing page moves when the system asks for less motion", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // The change is already made, and can still be undone.
-  await expect(page.getByText("3 methods edited", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await page.getByRole("button", { name: "Add it" }).click();
+  // The fix is already there.
+  await done(page);
   await page.getByRole("button", { name: "Users want an undo button" }).click();
   await page.getByRole("button", { name: "State", exact: true }).click();
   await page.getByRole("button", { name: "Next card" }).click();

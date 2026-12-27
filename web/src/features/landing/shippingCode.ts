@@ -1,59 +1,42 @@
-export type Line = {
-  /** Stays the same when the line moves. */
-  id: string;
-  text: string;
-  /** New with drone delivery. */
-  added?: boolean;
-};
-
-type Rule = "price" | "days" | "maxKg";
-type Way = { id: string; name: string } & Record<Rule, string>;
-
-const ways: Way[] = [
-  { id: "standard", name: "Standard", price: "500 + 100 * kg", days: "5", maxKg: "30" },
-  { id: "express", name: "Express", price: "1200 + 250 * kg", days: "1", maxKg: "20" },
-];
-const drone: Way = { id: "drone", name: "Drone", price: "900 + 400 * kg", days: "0", maxKg: "2" };
-
-const methods: { rule: Rule; messy: string; own: string }[] = [
-  { rule: "price", messy: "price(String method, int kg)", own: "price(int kg)" },
-  { rule: "days", messy: "days(String method)", own: "days()" },
-  { rule: "maxKg", messy: "maxKg(String method)", own: "maxKg()" },
+/** Every method asks which way it is. Lines that drones need move to their own class, when it returns the same. */
+export const messy: { text: string; moves?: string }[] = [
+  { text: "class Shipping {" },
+  { text: "  int price(String way, int kg) {" },
+  { text: '    if (way.equals("express"))' },
+  { text: "      return 1200 + 250 * kg;" },
+  { text: '    if (way.equals("drone"))', moves: "return 900 + 400 * kg;" },
+  { text: "      return 900 + 400 * kg;", moves: "return 900 + 400 * kg;" },
+  { text: "    return 500 + 100 * kg;" },
+  { text: "  }" },
+  { text: "" },
+  { text: "  int days(String way) {" },
+  { text: '    if (way.equals("express"))' },
+  { text: "      return 1;" },
+  { text: '    if (way.equals("drone"))', moves: "return 0;" },
+  { text: "      return 0;", moves: "return 0;" },
+  { text: "    return 5;" },
+  { text: "  }" },
+  { text: "}" },
 ];
 
-/** How many methods drone delivery changes on the messy side. */
-export const EDITS = methods.length;
+/** With Strategy, every way to ship is a class of its own. These are there from the start. */
+export const given = `interface Shipping { int price(int kg); int days(); }
 
-/** Every method knows every way to ship. Only the first few may know drones already. */
-export function messyCode(edits: number): Line[] {
-  const branch = (way: Way, rule: Rule): Line => ({ id: `${way.id}-${rule}`, text: `    if (method.equals("${way.id}")) return ${way[rule]};` });
-  const bodies = methods.flatMap(({ rule, messy }, index): Line[] => [
-    ...(index > 0 ? [{ id: `${rule}-space`, text: "" }] : []),
-    { id: `${rule}-head`, text: `  static int ${messy} {` },
-    ...ways.map((way) => branch(way, rule)),
-    ...(index < edits ? [{ ...branch(drone, rule), added: true }] : []),
-    { id: `${rule}-throw`, text: "    throw new IllegalArgumentException(method);" },
-    { id: `${rule}-end`, text: "  }" },
-  ]);
-  return [{ id: "head", text: "class Shipping {" }, ...bodies, { id: "end", text: "}" }];
+class Standard implements Shipping {
+  public int price(int kg) { return 500 + 100 * kg; }
+  public int days() { return 5; }
 }
 
-/** Every way to ship is its own class. */
-export function strategyCode(withDrone: boolean): Line[] {
-  const classOf = (way: Way): Line[] => [
-    { id: `${way.id}-head`, text: `class ${way.name} implements Shipping {` },
-    ...methods.map(({ rule, own }) => ({ id: `${way.id}-${rule}`, text: `  public int ${own} { return ${way[rule]}; }` })),
-    { id: `${way.id}-end`, text: "}" },
-  ];
-  const space = (way: Way): Line => ({ id: `${way.id}-space`, text: "" });
-  return [
-    { id: "head", text: "interface Shipping {" },
-    ...methods.map(({ rule, own }) => ({ id: `own-${rule}`, text: `  int ${own};` })),
-    { id: "end", text: "}" },
-    ...ways.flatMap((way) => [space(way), ...classOf(way)]),
-    ...(withDrone ? [space(drone), ...classOf(drone).map((line) => ({ ...line, added: true }))] : []),
-  ];
-}
+class Express implements Shipping {
+  public int price(int kg) { return 1200 + 250 * kg; }
+  public int days() { return 1; }
+}`;
 
-/** Lines of the longer side at its longest, so nothing below has to move. */
-export const LINES = Math.max(messyCode(EDITS).length, strategyCode(true).length);
+/** And this one is typed. */
+export const fixTyped = `class Drone implements Shipping {
+  public int price(int kg) { return 900 + 400 * kg; }
+  public int days() { return 0; }
+}`;
+
+/** What both versions print for a parcel of 2 kg. */
+export const output = ["Standard: 700 cents, days: 5", "Express: 1700 cents, days: 1", "Drone: 1700 cents, days: 0"];
