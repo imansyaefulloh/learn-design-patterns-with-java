@@ -140,6 +140,21 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680],
   });
 }
 
+test("a step's title stays on the screen, also when the section is still rising into place", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const steps = page.locator(".steps");
+  // Scrolled and pressed at once, before the browser moved the section to its place.
+  await steps.evaluate((element) => {
+    window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY + 300, behavior: "instant" });
+    element.querySelectorAll<HTMLElement>("h3 button")[1]?.click();
+  });
+  const title = page.getByRole("button", { name: "Pattern", exact: true });
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() => steps.locator(".step").evaluateAll((all) => all.flatMap((step) => step.getAnimations()).length)).toBe(0);
+  await expect(title).toBeInViewport({ ratio: 1 });
+});
+
 test("the parcel travels to the step that was opened", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");

@@ -11,6 +11,12 @@ const steps = [
   { name: "Compare", text: "See whether the output still matches. Then put your code next to a worked solution.", content: <Compare /> },
 ];
 
+/** Where an element belongs, also while it's still rising into place. */
+function placeOnPage(element: HTMLElement): number {
+  const parent = element.offsetParent as HTMLElement | null;
+  return element.offsetTop + (parent ? placeOnPage(parent) : 0);
+}
+
 /** What a lesson is like, told with a real one. All steps are in view, and one of them is open. */
 export function LessonStory() {
   const [current, setCurrent] = useState(0);
@@ -22,10 +28,10 @@ export function LessonStory() {
     setCurrent(index);
     // On top of each other, a step moves up when one above it closes. Its title must not leave the screen.
     const all = list.current;
-    const closed = all?.children[index];
+    const closed = all?.children[index] as HTMLElement | undefined;
     if (!all || !closed || index <= current || getComputedStyle(all).display === "flex") return;
-    const top = all.getBoundingClientRect().top + index * closed.getBoundingClientRect().height;
-    if (top < 16) window.scrollTo({ top: window.scrollY + top - 16 });
+    const top = placeOnPage(all) + index * closed.offsetHeight - 16;
+    if (top < window.scrollY) window.scrollTo({ top });
   };
 
   return (
