@@ -216,10 +216,7 @@
 ::view-transition-group(shared-drawing) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
 
 /* Changes within the home page. animateChange sets the attribute. */
-[data-change="sort"] .sorted { view-transition-name: var(--name); }
 [data-change="deal"] .dealt { view-transition-name: dealt; }
-[data-change="sort"]::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.1, 0.85, 0.2, 1); }
-[data-change="sort"]::view-transition-old(*):only-child { animation-duration: 0.15s; }
 [data-change="deal"]::view-transition-old(dealt) { animation: deal-away 0.45s ease-in both; }
 [data-change="deal"]::view-transition-new(dealt) { animation: deal-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 [data-change="deal"]::view-transition-group(dealt) { animation-duration: 0.45s; }
@@ -321,6 +318,8 @@
       }
     }
   }
+  /* The row that was picked stays in place. ProblemFinder scrolls along, so the browser must not. */
+  .finder { overflow-anchor: none; }
   /* The usual focus color is too dark on navy. */
   .dark-area { --ring: #7ab8ff; }
   @media (prefers-reduced-motion: no-preference) {

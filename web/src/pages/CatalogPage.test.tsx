@@ -20,6 +20,9 @@ const show = () =>
   );
 const done = { files: null, done: true, version: 1, updatedAt: "" };
 
+const finder = () => screen.getByRole("region", { name: /bothering you/ });
+const answers = () => within(finder()).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+
 describe("CatalogPage", () => {
   it("groups all 22 patterns by category", () => {
     show();
@@ -44,10 +47,27 @@ describe("CatalogPage", () => {
     expect(screen.getByText("3 of 6 examples done, in 2 of 22 patterns")).toBeVisible();
   });
 
-  it("starts at zero, without counting on the cards", () => {
+  it("starts without counting, and says how the patterns can be taken", () => {
     show();
-    expect(screen.getByText("0 of 6 examples done")).toBeVisible();
+    expect(screen.queryByText(/examples done/)).not.toBeInTheDocument();
+    expect(screen.getByText(/take them in any order/i)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Creational 5 patterns" })).toHaveAttribute("href", "#creational");
     expect(screen.getByRole("link", { name: /^strategy/i })).not.toHaveAccessibleName(/of 3|done|progress/i);
+  });
+
+  it("counts each category once something is done", () => {
+    writeProgress("strategy", done);
+    writeProgress("observer/2", done);
+    show();
+    expect(screen.getByRole("link", { name: "Behavioral 2 of 6 done" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Creational 5 patterns" })).toBeVisible();
+  });
+
+  it("only links to categories that are on the page", async () => {
+    show();
+    await userEvent.type(screen.getByRole("searchbox"), "undo");
+    expect(screen.getByRole("link", { name: /^Behavioral/ })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /^Creational/ })).not.toBeInTheDocument();
   });
 
   it.each(["observer", "observer/2"])("marks a pattern as in progress when only %s was started", (id) => {
@@ -104,35 +124,34 @@ describe("CatalogPage", () => {
     expect(screen.getByRole("searchbox")).toHaveFocus();
   });
 
-  it("finds patterns for a problem, and says when to use which", async () => {
+  it("answers the first problem from the start", () => {
     show();
-    const problem = screen.getByRole("button", { name: "My if branches keep growing" });
+    expect(screen.getByRole("button", { name: problems[0]?.name })).toHaveAttribute("aria-expanded", "true");
+    expect(answers()).toEqual(["Strategy", "State"]);
+  });
+
+  it("answers the chosen problem right there, and leaves all patterns below", async () => {
+    show();
+    const problem = screen.getByRole("button", { name: "My constructor takes ten arguments" });
     await userEvent.click(problem);
-    expect(problem).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Strategy", "State"]);
-    expect(screen.getByText(/2 patterns found/)).toBeInTheDocument();
-    expect(screen.getByText(/Strategy when somebody else chooses/)).toBeVisible();
     await userEvent.click(problem);
+    expect(within(finder()).getAllByRole("button", { expanded: true })).toEqual([problem]);
+    expect(answers()).toEqual(["Builder"]);
+    expect(within(finder()).getByText(/gives every option a name/)).toBeVisible();
     expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(22);
   });
 
-  it("uses either a problem or a search, not both", async () => {
+  it("links an answer to its lesson, if that is written", async () => {
     show();
-    const problem = screen.getByRole("button", { name: "Users want an undo button" });
-    await userEvent.type(screen.getByRole("searchbox"), "copy");
-    await userEvent.click(problem);
-    expect(screen.getByRole("searchbox")).toHaveValue("");
-    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Command", "Memento"]);
-    await userEvent.type(screen.getByRole("searchbox"), "copy");
-    expect(problem).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Prototype"]);
+    expect(within(finder()).getByRole("link", { name: "Open the Strategy lesson" })).toHaveAttribute("href", "/patterns/strategy");
+    expect(within(finder()).queryByRole("link", { name: /State/ })).not.toBeInTheDocument();
   });
 
   it("only names patterns that exist, at most two for each problem", () => {
     for (const { fits } of problems) {
       expect(fits.length).toBeGreaterThan(0);
       expect(fits.length).toBeLessThanOrEqual(2);
-      for (const slug of fits) expect(findPattern(slug)).toBeDefined();
+      for (const { slug } of fits) expect(findPattern(slug)).toBeDefined();
     }
   });
 });

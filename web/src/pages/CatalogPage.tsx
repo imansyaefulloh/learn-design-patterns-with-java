@@ -4,6 +4,7 @@ import { LessonStory } from "@/features/landing/LessonStory";
 import { nextLesson } from "@/features/progress/nextLesson";
 import { PatternLibrary } from "@/features/landing/PatternLibrary";
 import { PracticeDeck } from "@/features/landing/PracticeDeck";
+import { ProblemFinder } from "@/features/landing/ProblemFinder";
 import { Questions } from "@/features/landing/Questions";
 import { examplesOf } from "@/features/lesson/lessons";
 import { patterns } from "@/features/lesson/patterns";
@@ -24,6 +25,7 @@ export function CatalogPage() {
       <main>
         <Hero next={next} />
         <LessonStory />
+        <ProblemFinder hasLesson={(slug) => examplesOf(slug).length > 0} />
         <PatternLibrary progress={progress} />
         <PracticeDeck />
         <Questions />
