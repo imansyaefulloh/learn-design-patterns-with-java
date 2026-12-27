@@ -89,6 +89,24 @@ test("the next lesson is offered in the bar only when the button of the Hero is 
   await expect(page).toHaveURL(/\/patterns\/strategy$/);
 });
 
+for (const [width, height] of [[390, 844], [1024, 768], [1280, 800], [1920, 950], [2560, 1300]] as const) {
+  test(`the links stay under the mouse when the bar changes at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+    const places = () => links.evaluateAll((all) => all.map((link) => Math.round(link.getBoundingClientRect().x)));
+    const before = await places();
+    const box = (await links.first().boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.click(x, y);
+    await expect(links.first()).toHaveAttribute("aria-current", "true");
+    // Once the bar stopped changing.
+    await expect.poll(() => bar(page).evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await places()).toEqual(before);
+    expect(await links.first().evaluate((link, at) => link.contains(document.elementFromPoint(at[0] as number, at[1] as number)), [x, y])).toBe(true);
+  });
+}
+
 test("the logo leads back to the top, also with the keyboard", async ({ page }) => {
   await page.goto("/");
   await scrollTo(page, 2000);

@@ -93,7 +93,7 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The bar at the top stays while scrolling. It's part of the Hero at first, and then a slim solid bar. It marks the section that is on the screen. From 1024 px, it also offers the next lesson, but only while the Hero's own button is out of sight. The headers of the other pages stay at the top too.
+- The bar at the top stays while scrolling. It's part of the Hero at first, and then a slim solid bar. It marks the section that is on the screen. From 1024 px, it also offers the next lesson, but only while the Hero's own button is out of sight. The links stay in the same place meanwhile. The headers of the other pages stay at the top too.
 - The top has the headline, one main button, and a lesson in a window: messy code and the fix side by side, the steps of the lesson and the output. From 1024 px, all of it fits on the first screen and fills it. On larger screens, such as 1920 × 1080, everything in it grows along. Below 768 px, the fix is under the messy code.
 - The fix is typed once it comes into view. The messy lines it replaces are crossed out as their new versions are typed, and the output appears at the end. "Play again" repeats it. With reduced motion, it's already finished. Nothing on the home page runs code: the output is prepared, and the window has no Run button. The lessons run code.
 - From 1024 px, the window leans back a little and stands up while scrolling.
