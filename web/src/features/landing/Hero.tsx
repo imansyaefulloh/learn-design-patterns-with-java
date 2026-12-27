@@ -18,7 +18,7 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
           </h1>
           <div className="arrive mt-5 mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:mb-6">
             {next ? (
-              <Link id="start" to={`/patterns/${next.id}`} className={mainButton({ size: "large" })}>
+              <Link to={`/patterns/${next.id}`} className={mainButton({ size: "large" })}>
                 {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
               </Link>
             ) : (

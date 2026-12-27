@@ -78,15 +78,16 @@ test("a step of the lesson isn't opened under the bar", async ({ page }) => {
   expect(await uncovered(title)).toBe(true);
 });
 
-test("the next lesson is offered in the bar only when the button of the Hero is out of sight", async ({ page }) => {
+test("nothing is added to the bar while scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const start = bar(page).getByRole("link", { name: "Start learning" });
-  await expect(start).toHaveCount(0);
+  const content = () => bar(page).locator("a:visible, button:visible").allTextContents();
+  const before = await content();
+  expect(before).toHaveLength(6);
   await scrollTo(page, 900);
-  await expect(start).toBeVisible();
-  await start.click();
-  await expect(page).toHaveURL(/\/patterns\/strategy$/);
+  await expect(bar(page)).toHaveAttribute("data-scrolled", "true");
+  await page.waitForTimeout(500);
+  expect(await content()).toEqual(before);
 });
 
 for (const [width, height] of [[390, 844], [1024, 768], [1280, 800], [1920, 950], [2560, 1300]] as const) {

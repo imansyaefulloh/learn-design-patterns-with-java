@@ -23,7 +23,7 @@ export function CatalogPage() {
         name="description"
         content="Learn all 22 design patterns by fixing messy Java code in your browser. No sign-up."
       />
-      <NavBar next={next} />
+      <NavBar />
       <main>
         <Hero next={next} />
         <LessonStory />

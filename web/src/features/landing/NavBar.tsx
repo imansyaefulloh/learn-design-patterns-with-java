@@ -1,20 +1,16 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
-import { mainButton } from "@/components/mainButton";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import type { NextLesson } from "@/features/progress/nextLesson";
 import { REPOSITORY_URL } from "@/lib/links";
 
-const invitation: Record<NextLesson["reason"], string> = { start: "Start learning", continue: "Continue learning", next: "Next lesson" };
 const sections = ["patterns", "questions"];
 
 /** The top of the home page. It's part of the Hero at first, and a slim bar that stays while scrolling. */
-export function NavBar({ next }: { next: NextLesson | undefined }) {
+export function NavBar() {
   const top = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [current, setCurrent] = useState<string>();
-  const [startIsGone, setStartIsGone] = useState(false);
 
   useEffect(() => {
     const atTop = new IntersectionObserver((entries) => entries.forEach((entry) => setScrolled(!entry.isIntersecting)));
@@ -30,12 +26,7 @@ export function NavBar({ next }: { next: NextLesson | undefined }) {
       if (section) reading.observe(section);
     }
 
-    // Only one invitation at a time: this one, or the one in the Hero.
-    const start = document.getElementById("start");
-    const invited = new IntersectionObserver((entries) => entries.forEach((entry) => setStartIsGone(!entry.isIntersecting && entry.boundingClientRect.top < 0)), { rootMargin: "-56px 0px 0px" });
-    if (start) invited.observe(start);
-
-    return () => [atTop, reading, invited].forEach((observer) => observer.disconnect());
+    return () => [atTop, reading].forEach((observer) => observer.disconnect());
   }, []);
 
   // The browser's own jump to #top is sometimes cut short when it's smooth.
@@ -56,16 +47,6 @@ export function NavBar({ next }: { next: NextLesson | undefined }) {
               <Logo className="size-8 shrink-0" />
               <span className="max-sm:sr-only">Learn Design Patterns <span className="font-normal text-on-dark-muted">with Java</span></span>
             </a>
-            {/* Left of the links, so that they stay under the mouse when it comes in. */}
-            {next && (
-              <div data-shown={startIsGone} style={{ visibility: startIsGone ? "visible" : "hidden" }} className="navbar-start max-lg:hidden">
-                <div>
-                  <Link to={`/patterns/${next.id}`} className={mainButton({ size: "bar", className: "m-1 mr-4" })}>
-                    {invitation[next.reason]}
-                  </Link>
-                </div>
-              </div>
-            )}
             <nav aria-label="Main" className="flex gap-0.5 text-sm font-medium sm:gap-2">
               <a {...to("patterns")} className="navbar-link">Patterns</a>
               <Link to="/practice" className="navbar-link">Practice</Link>
