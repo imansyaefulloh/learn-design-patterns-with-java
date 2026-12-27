@@ -115,14 +115,14 @@ describe("the shipping code", () => {
     expect(given).not.toContain("Drone");
   });
 
-  it("prints what the code returns for a parcel of 2 kg", () => {
+  it("prints what the code returns for a parcel of 3 kg, with a price of its own for every way", () => {
     const code = `${given}\n${fixTyped}`;
     for (const line of output) {
       const [, name, cents, days] = /^(\w+): (\d+) cents, days: (\d+)$/.exec(line) ?? [];
       const [, base, perKg, own] = new RegExp(`class ${name} [^]*?return (\\d+) \\+ (\\d+) \\* kg;[^]*?return (\\d+);`).exec(code) ?? [];
-      expect(Number(cents)).toBe(Number(base) + Number(perKg) * 2);
+      expect(Number(cents)).toBe(Number(base) + Number(perKg) * 3);
       expect(days).toBe(own);
     }
-    expect(output).toHaveLength(3);
+    expect(new Set(output.map((line) => /\d+ cents/.exec(line)?.[0])).size).toBe(3);
   });
 });

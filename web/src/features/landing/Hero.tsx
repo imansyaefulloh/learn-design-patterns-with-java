@@ -1,11 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import { mainButton } from "@/components/mainButton";
 import type { NextLesson } from "@/features/progress/nextLesson";
 import { LessonWindow } from "./LessonWindow";
 
 const invitation: Record<NextLesson["reason"], string> = { start: "Start with", continue: "Continue with", next: "Next up:" };
-const primary =
-  "inline-flex min-h-13 items-center gap-2.5 rounded-md bg-amber px-6 py-3 text-lg font-semibold text-ink press hover:bg-white";
 
 /** Says what the site is for, and shows it: a lesson, with messy code and the fix side by side. */
 export function Hero({ next }: { next: NextLesson | undefined }) {
@@ -19,11 +18,11 @@ export function Hero({ next }: { next: NextLesson | undefined }) {
           </h1>
           <div className="arrive mt-5 mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:mb-6">
             {next ? (
-              <Link id="start" to={`/patterns/${next.id}`} className={primary}>
+              <Link to={`/patterns/${next.id}`} className={mainButton({ size: "large" })}>
                 {invitation[next.reason]} {next.pattern.title}{next.number > 1 && `, example ${next.number}`} <ArrowRight aria-hidden className="arrow size-5" />
               </Link>
             ) : (
-              <a href="#patterns" className={primary}>Look back at the patterns</a>
+              <a href="#patterns" className={mainButton({ size: "large" })}>Look back at the patterns</a>
             )}
             <p className="text-on-dark-muted sm:text-lg">{next ? "Free, in your browser, no account." : "You've finished all of them. Well done!"}</p>
           </div>

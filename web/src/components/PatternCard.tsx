@@ -25,7 +25,7 @@ export function PatternCard({ pattern, progress }: Props) {
       </div>
     </>
   );
-  const layout = "flex h-full items-center gap-5 p-5 sm:min-h-60 sm:flex-col sm:items-start";
+  const layout = "flex h-full items-center gap-5 p-5 sm:min-h-52 sm:flex-col sm:items-start";
   return (
     <li className="tile reveal bg-card shadow-[0_0_0_1px_var(--border)]">
       {progress.total === 0 ? (

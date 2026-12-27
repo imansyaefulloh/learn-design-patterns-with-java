@@ -38,5 +38,5 @@ export const fixTyped = `class Drone implements Shipping {
   public int days() { return 0; }
 }`;
 
-/** What both versions print for a parcel of 2 kg. */
-export const output = ["Standard: 700 cents, days: 5", "Express: 1700 cents, days: 1", "Drone: 1700 cents, days: 0"];
+/** What both versions print for a parcel of 3 kg. */
+export const output = ["Standard: 800 cents, days: 5", "Express: 1950 cents, days: 1", "Drone: 2100 cents, days: 0"];

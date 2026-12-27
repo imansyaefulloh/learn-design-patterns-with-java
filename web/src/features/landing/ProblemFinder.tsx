@@ -35,7 +35,7 @@ export function ProblemFinder({ hasLesson }: { hasLesson: (slug: string) => bool
                 aria-expanded={isOpen}
                 aria-controls={`${id}-${index}`}
                 onClick={(event) => choose(problem, event.currentTarget)}
-                className={`group/row flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3 text-left text-lg leading-snug font-semibold -outline-offset-4 transition-colors duration-200 lg:min-h-[4.375rem] lg:px-6 lg:text-xl ${isOpen ? `${color} dark-area text-white` : "hover:bg-muted"}`}
+                className={`group/row flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3 text-left text-lg leading-snug font-semibold -outline-offset-4 transition-colors duration-200 lg:min-h-[4.375rem] lg:px-6 ${isOpen ? `${color} dark-area text-white` : "hover:bg-muted"}`}
               >
                 {problem.name}
                 <ArrowRight aria-hidden className={`size-5 shrink-0 transition-[rotate,translate,opacity] duration-200 ${isOpen ? "max-lg:-rotate-90" : "opacity-50 max-lg:rotate-90 group-hover/row:opacity-100 lg:group-hover/row:translate-x-1"}`} />
@@ -61,8 +61,8 @@ function Answer({ problem, hasLesson }: { problem: Problem; hasLesson: (slug: st
           <div key={slug} className="group code-swap relative flex h-full gap-5 p-5 sm:flex-col lg:p-7">
             <PatternGlyph moves slug={slug} className="plays size-16 shrink-0 sm:size-28 lg:size-40" />
             <div className="sm:mt-auto">
-              <h3 className="text-2xl font-semibold tracking-tight lg:text-3xl">{title}</h3>
-              <p className={`mt-1.5 text-lg leading-snug ${one ? "max-w-sm" : "sm:min-h-[2lh]"}`}>{when}</p>
+              <h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
+              <p className={`mt-1.5 leading-snug ${one ? "max-w-sm" : "sm:min-h-[2lh]"}`}>{when}</p>
               {hasLesson(slug) && (
                 // All of its half can be pressed.
                 <Link to={`/patterns/${slug}`} className="mt-4 inline-flex min-h-6 items-center gap-1.5 font-semibold underline decoration-white/50 underline-offset-4 press group-hover:decoration-white after:absolute after:inset-0">
