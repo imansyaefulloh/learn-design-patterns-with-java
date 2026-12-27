@@ -27,15 +27,15 @@ const questions = [
 export function Questions() {
   return (
     <section id="questions" aria-labelledby="questions-title" className="bg-card">
-      <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-6 py-14 lg:py-16">
         <h2 id="questions-title" className="reveal text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">Questions before you start</h2>
-        <dl className="mt-10 grid gap-x-14 md:grid-cols-2 lg:mt-12">
+        <dl className="mt-7 grid gap-x-10 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-x-8">
           {questions.map(({ question, answer, more }) => (
-            <div key={question} className="reveal border-t py-7 lg:py-9">
-              <dt className="font-medium text-muted-foreground">{question}</dt>
-              <dd className="mt-2">
-                <p className="text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl">{answer}</p>
-                <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{more}</p>
+            <div key={question} className="reveal border-t py-5">
+              <dt className="text-sm font-medium text-muted-foreground">{question}</dt>
+              <dd className="mt-1.5">
+                <p className="text-xl leading-tight font-semibold tracking-tight text-balance">{answer}</p>
+                <p className="mt-2 max-w-md text-[0.9375rem] leading-normal text-muted-foreground">{more}</p>
               </dd>
             </div>
           ))}

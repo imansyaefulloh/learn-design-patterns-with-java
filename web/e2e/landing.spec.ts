@@ -277,6 +277,12 @@ for (const width of [320, 390, 768, 1024, 1280]) {
   });
 }
 
+test("all questions and the small diagram fit on one screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  expect((await page.getByRole("region", { name: /questions/i }).boundingBox())?.height).toBeLessThanOrEqual(800);
+});
+
 test("pointing at a line of code is enough to see it in the diagram", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
