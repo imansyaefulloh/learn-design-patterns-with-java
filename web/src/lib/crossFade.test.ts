@@ -67,8 +67,8 @@ describe("animateChange", () => {
       update();
       return { ready: Promise.resolve(), finished };
     }) as unknown as typeof document.startViewTransition;
-    animateChange("sort", () => void during.push(document.documentElement.dataset.change));
-    expect(during).toEqual(["sort"]);
+    animateChange("deal", () => void during.push(document.documentElement.dataset.change));
+    expect(during).toEqual(["deal"]);
     finish();
     await vi.waitFor(() => expect(document.documentElement).not.toHaveAttribute("data-change"));
     Reflect.deleteProperty(document, "startViewTransition");

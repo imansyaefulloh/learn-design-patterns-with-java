@@ -188,22 +188,52 @@ test("the steps of a lesson work with the keyboard alone", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Fix", exact: true })).toBeFocused();
 });
 
-test("picking a problem leaves the patterns that help, and the way to a lesson still works", async ({ page }) => {
+for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800]] as const) {
+  test(`a problem is answered where it was picked at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const finder = page.getByRole("region", { name: /bothering you/ });
+    for (const problem of ["Users want an undo button", "My constructor takes ten arguments", "Many classes need the same news", "My if branches keep growing"]) {
+      const button = finder.getByRole("button", { name: problem });
+      await button.scrollIntoViewIfNeeded();
+      await button.click();
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      // The row stays under the pointer, although an answer above it may have closed.
+      expect(await button.evaluate((element) => element.matches(":hover"))).toBe(true);
+      const [row, answer] = [await button.boundingBox(), await finder.locator(".answer").boundingBox()];
+      if (width >= 1024) expect(answer?.x).toBeGreaterThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) - 1);
+      else expect(Math.abs((answer?.y ?? 0) - (row?.y ?? 0) - (row?.height ?? 0))).toBeLessThan(2);
+      // Nothing is cut off, once the answer has come in.
+      await expect.poll(() => finder.locator(".answer").evaluate((element) => element.scrollHeight <= element.clientHeight && element.scrollWidth <= element.clientWidth)).toBe(true);
+      await expect.poll(() => names(page)).toEqual([]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await finder.getByRole("link", { name: "Open the State lesson" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "State" })).toBeVisible();
+  });
+}
+
+test("on wide screens, no answer moves the patterns below", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const wall = page.locator("#patterns");
-  const banner = wall.getByRole("heading", { level: 3 });
-  await wall.scrollIntoViewIfNeeded();
-  // Quickly one after the other, while the first one still moves.
-  await wall.getByRole("button", { name: "Users want an undo button" }).click();
-  await wall.getByRole("button", { name: "My if branches keep growing" }).click();
-  await expect(banner).toHaveText(["Behavioral"]);
-  await expect(wall.getByRole("heading", { level: 4 })).toHaveText(["Strategy", "State"]);
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.change)).toBeUndefined();
-  await expect.poll(() => names(page)).toEqual([]);
-  await wall.getByRole("link", { name: /^State/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "State" })).toBeVisible();
+  const top = () => page.locator("#patterns").evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+  const before = await top();
+  for (const button of await page.getByRole("region", { name: /bothering you/ }).getByRole("button").all()) {
+    await button.click();
+    expect(await top()).toBe(before);
+  }
 });
+
+for (const width of [390, 1280]) {
+  test(`a category's link leads to its whole group at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Behavioral 10 patterns" }).click();
+    const group = page.getByRole("region", { name: "Behavioral" });
+    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? -1)).toBeGreaterThanOrEqual(0);
+    await expect.poll(async () => Math.round((await group.boundingBox())?.y ?? 999)).toBeLessThan(60);
+  });
+}
 
 test("the next card takes the focus, and the deck keeps its size", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
