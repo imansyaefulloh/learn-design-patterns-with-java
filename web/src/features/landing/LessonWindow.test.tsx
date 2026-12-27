@@ -27,6 +27,10 @@ const appear = () => act(() => observed.at(-1)?.appear());
 const wait = (ms: number) => {
   for (let passed = 0; passed < ms; passed += 20) act(() => vi.advanceTimersByTime(20));
 };
+/** Until the output is there. */
+const finish = () => {
+  for (let passed = 0; passed < 10_000 && screen.getByRole("status").textContent === ""; passed += 20) act(() => vi.advanceTimersByTime(20));
+};
 const typed = () => screen.getByRole("region", { name: "With Strategy" }).querySelector("[data-typed]")?.textContent ?? "";
 const moved = () => [...screen.getByRole("region", { name: "Messy" }).querySelectorAll("[data-moved='true']")].map((line) => line.textContent?.trim());
 const moving = messy.filter(({ moves }) => moves).map(({ text }) => text.trim());
@@ -56,7 +60,7 @@ describe("LessonWindow", () => {
     expect(typed().length).toBeGreaterThan(0);
     expect(typed().length).toBeLessThan(fixTyped.length);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
-    wait(10_000);
+    finish();
     expect(typed()).toBe(fixTyped);
     expect(moved()).toEqual(moving);
   });
@@ -66,7 +70,7 @@ describe("LessonWindow", () => {
     const first = output[0] as string;
     expect(screen.getByText(first)).not.toBeVisible();
     appear();
-    wait(10_000);
+    finish();
     expect(screen.getByText(first)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("The output matches the solution's.");
     expect(step()).toBe("Compare");
@@ -75,7 +79,7 @@ describe("LessonWindow", () => {
   it("can be played again, also halfway, and keeps the focus", () => {
     render(<LessonWindow />);
     appear();
-    wait(10_000);
+    finish();
     const again = screen.getByRole("button", { name: "Play again" });
     again.focus();
     fireEvent.click(again);
@@ -84,7 +88,7 @@ describe("LessonWindow", () => {
     wait(1000);
     fireEvent.click(again);
     expect(typed()).toBe("");
-    wait(10_000);
+    finish();
     expect(typed()).toBe(fixTyped);
     expect(again).toHaveFocus();
   });
