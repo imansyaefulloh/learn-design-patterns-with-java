@@ -34,8 +34,8 @@ export function Questions() {
             <div key={question} className="reveal border-t py-5">
               <dt className="text-sm font-medium text-muted-foreground">{question}</dt>
               <dd className="mt-1.5">
-                <p className="text-xl leading-tight font-semibold tracking-tight text-balance">{answer}</p>
-                <p className="mt-2 max-w-md text-[0.9375rem] leading-normal text-muted-foreground">{more}</p>
+                <p className="text-lg leading-tight font-semibold tracking-tight text-balance">{answer}</p>
+                <p className="mt-2 max-w-md leading-normal text-pretty text-muted-foreground">{more}</p>
               </dd>
             </div>
           ))}

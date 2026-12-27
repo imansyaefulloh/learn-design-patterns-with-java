@@ -106,6 +106,8 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680],
       const body = story.getByRole("region", { name, exact: true });
       // Once the steps stopped moving.
       await expect.poll(() => story.locator(".step").evaluateAll((all) => all.flatMap((step) => step.getAnimations()).length)).toBe(0);
+      // Closed steps show their title only, and nothing that is cut off.
+      await expect.poll(() => story.locator('.step[data-open="false"] .step-body').evaluateAll((all) => all.map((element) => getComputedStyle(element).opacity))).toEqual(["0", "0", "0"]);
       // A step at a fraction of a pixel loses a little of its title to rounding.
       await expect(button).toBeInViewport({ ratio: 0.99 });
       if (name === "Pattern") {
@@ -128,7 +130,8 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 680],
       await expect.poll(top).toBe(before);
       await expect.poll(() => names(page)).toEqual([]);
       if (width >= 1024) {
-        for (const pre of await body.locator("pre").all()) expect(await pre.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+        // Nor is any code squeezed.
+        for (const pre of await body.locator("pre").all()) expect(await pre.evaluate((element) => [element.scrollWidth - element.clientWidth, element.scrollHeight - element.clientHeight])).toEqual([0, 0]);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -273,6 +276,28 @@ for (const width of [320, 390, 768, 1024, 1280]) {
   });
 }
 
+for (const theme of ["light", "dark"]) {
+  test(`the small diagram doesn't use a category's color in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((chosen) => { if (chosen === "dark") localStorage.setItem("ldp:theme", chosen); }, theme);
+    await page.goto("/");
+    const section = page.getByRole("region", { name: /questions/i });
+    await section.getByRole("img").scrollIntoViewIfNeeded();
+    const color = (name: string) => page.evaluate((variable) => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = `var(--${variable})`;
+      const result = getComputedStyle(probe).color;
+      probe.remove();
+      return result;
+    }, name);
+    const primary = await color("primary");
+    expect(primary).not.toBe(await color("behavioral"));
+    await expect(section.locator('.relation[data-chosen="true"]')).toHaveCSS("stroke", primary);
+    for (const box of await section.locator('.class-box[data-chosen="true"] rect').all()) await expect(box).toHaveCSS("stroke", primary);
+    await expect(section.getByRole("button", { pressed: true })).toHaveCSS("border-top-color", primary);
+    await expect(section.locator(".is-interface rect")).toHaveCSS("fill", await color("secondary"));
+  });
+}
+
 test("all questions and the small diagram fit on one screen", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
@@ -344,6 +369,20 @@ test("nothing scrolls sideways on a very small phone", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("the longest name of a lesson fits on a button on a very small phone", async ({ page }) => {
+  await page.goto("/patterns/chain-of-responsibility/2");
+  await page.getByRole("tabpanel").getByRole("textbox").click();
+  await page.keyboard.type("// ");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("ldp:v1:chain-of-responsibility/2"))).toContain("// ");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  for (const name of [/^Continue with Chain of Responsibility, example 2/, /^Open the Chain of Responsibility lesson/]) {
+    const box = await page.getByRole("link", { name }).boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(24);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(296);
+  }
 });
 
 test("opening a lesson from the home page and going back never shows an empty page", async ({ page }) => {

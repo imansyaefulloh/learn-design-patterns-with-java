@@ -96,7 +96,7 @@ function CategoryLink({ category: { id, title }, progress, isShown }: CategoryLi
   const content = (
     <>
       <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-semibold sm:text-xl">{title}</span>{" "}
+        <span className="font-semibold sm:text-lg">{title}</span>{" "}
         <span className="text-sm text-muted-foreground">{done > 0 ? `${done} of ${total} done` : `${members.length} patterns`}</span>
       </span>
       <span aria-hidden className="mt-2.5 flex gap-0.5 sm:gap-1">
@@ -128,11 +128,11 @@ function Group({ category, members, progress }: GroupProps) {
   if (members.length === 0) return null;
   return (
     <section id={category.id} aria-labelledby={`${category.id}-title`} className="mt-8 scroll-mt-6 grid gap-px overflow-clip rounded-xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
-      <div className={`relative flex flex-col justify-end gap-2 overflow-clip p-5 text-white sm:min-h-60 ${fill[category.id]} ${width[category.id]}`}>
+      <div className={`relative flex flex-col justify-end gap-2 overflow-clip p-5 text-white sm:min-h-52 ${fill[category.id]} ${width[category.id]}`}>
         <div aria-hidden className="drift absolute inset-y-0 right-6 hidden items-center gap-10 lg:flex">
           {drawings[category.id].map((slug) => <PatternGlyph key={slug} slug={slug} className="size-44 opacity-45" />)}
         </div>
-        <h3 id={`${category.id}-title`} className="relative text-3xl font-semibold tracking-tight">{category.title}</h3>
+        <h3 id={`${category.id}-title`} className="relative text-2xl font-semibold tracking-tight">{category.title}</h3>
         <p className="relative max-w-56 leading-snug max-sm:max-w-xs">{category.summary}</p>
       </div>
       <ul className="contents">

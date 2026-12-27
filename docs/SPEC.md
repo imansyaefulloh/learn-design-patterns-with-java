@@ -93,16 +93,35 @@ These go beyond the confirmed intent. Correct any that are wrong.
 
 ### Home page (`/`)
 
-- The bar at the top stays while scrolling. It's part of the Hero at first, and then a slim solid bar. It marks the section that is on the screen. From 1024 px, it also offers the next lesson, but only while the Hero's own button is out of sight. The links stay in the same place meanwhile. The headers of the other pages stay at the top too.
+- The bar at the top stays while scrolling. It's part of the Hero at first, and then a slim solid bar. It marks the section that is on the screen. Nothing else is added or moved while scrolling. The headers of the other pages stay at the top too.
 - The top has the headline, one main button, and a lesson in a window: messy code and the fix side by side, the steps of the lesson and the output. From 1024 px, all of it fits on the first screen and fills it. On larger screens, such as 1920 × 1080, everything in it grows along. Below 768 px, the fix is under the messy code.
 - The fix is typed once it comes into view. The messy lines it replaces are crossed out as their new versions are typed, and the output appears at the end. "Play again" repeats it. With reduced motion, it's already finished. Nothing on the home page runs code: the output is prepared, and the window has no Run button. The lessons run code.
 - From 1024 px, the window leans back a little and stands up while scrolling.
-- One strip shows the four steps of a lesson (Problem, Pattern, Fix, Compare), with the shortened code of the Observer lesson. All steps are in view and one is open. The colors go from messy to fixed, and a parcel travels to the step that was opened. From 1024 px the steps are next to each other, below that on top of each other. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
+- One strip shows the four steps of a lesson (Problem, Pattern, Fix, Compare), with the shortened code of the Observer lesson. All steps are in view and one is open. A closed one shows its title only. The colors go from messy to fixed, and a parcel travels to the step that was opened. From 1024 px the steps are next to each other, below that on top of each other. In the second step, visitors choose who listens to the parcel tracker, and see who hears the news.
 - For visitors who don't know any pattern by name yet, a list of six everyday problems comes before the patterns. The chosen one is answered right next to it, or below it on phones, with the one or two patterns that help, when to use which, and links to their lessons.
 - All 22 patterns are tiles, grouped by category, with search. On phones, they're rows. Above them, each category has a link to its group that shows the progress there.
 - Each drawing acts out its pattern when somebody points at it. On touch screens, it follows the scrolling.
 - Sections rise into place while scrolling, and a pattern's drawing moves from its tile to its lesson and back. Only CSS and the browser's own transitions do this, so browsers without them show everything at once. Nothing keeps moving by itself, and none of it runs when the system asks for reduced motion.
 - Three questions from the practice page can be answered in a small deck of cards, with shorter code. Like the practice page, it never calls an answer wrong.
+
+### Look
+
+What each color, spacing and button is for. New parts of the site choose from this list.
+
+| Color | Meaning |
+|---|---|
+| Teal, violet and rust | The categories Creational, Structural and Behavioral. Nothing else uses violet or rust. |
+| Amber | The main action, and where the visitor is: the current step, section or answer on a dark area |
+| Coral and mint, on dark areas | Messy code and fixed code. Teal check marks in the Hero's lesson window mean done. |
+| Ink on light, near white in dark mode | Text, and what was picked outside dark areas, as in the small class diagram |
+| Navy | Dark areas: the bar at the top, the editor, the practice cards and the end of the home page. Only the Hero is darker, with a warm light. |
+| Blue | Keyboard focus |
+
+- **Edges:** the bar and all sections of the home page are 72rem wide, with 1.5rem at the sides. Only the Hero's content grows with the screen.
+- **Space above and below a section, from 1024 px:** 6rem. The questions have 4rem, to fit on one screen.
+- **Font sizes on the home page, below the Hero:** 48 px for section titles (36 on phones), 24 for titles within a section, 18 for a section's intro and for items such as a pattern or a problem, 16 for text, 14 for small text, and 11 to 13 for code. `e2e/type-scale.spec.ts` checks this. The Hero has sizes of its own, because it grows with the screen.
+- **Heights:** on a 1080p monitor, all of the four lesson steps fit below the bar.
+- **Main button:** `components/mainButton.ts` is the only place that styles amber buttons, in five sizes. Other actions are plain links or quiet buttons.
 
 ### Practice page (`/practice/:number`)
 

@@ -46,7 +46,7 @@ export function LessonStory() {
           </h2>
           <p className="max-w-sm text-lg leading-relaxed text-muted-foreground">Every lesson has the same four steps. Open them to see the Observer lesson, shortened.</p>
         </div>
-        <div className="reveal dark-area @container mt-10 lg:mt-12">
+        <div className="reveal dark-area @container mt-10">
           <div className="steps relative overflow-clip rounded-xl text-on-dark" style={{ "--current": current } as CSSProperties}>
             <ol ref={list} className="step-list">
               {steps.map(({ name, text, content }, index) => {
@@ -128,7 +128,7 @@ function Compare() {
 
 function Code({ name, lines, color }: { name: string; lines: CodeLine[]; color: string }) {
   return (
-    <pre tabIndex={0} role="region" aria-label={name} style={{ "--mark": color } as CSSProperties} className="overflow-x-auto rounded-md bg-black/25 py-3 font-mono text-xs leading-[1.375rem] scheme-dark sm:text-[0.8125rem]">
+    <pre tabIndex={0} role="region" aria-label={name} style={{ "--mark": color } as CSSProperties} className="overflow-x-auto rounded-md bg-black/25 py-3 lg:py-2 font-mono text-xs leading-[1.375rem] scheme-dark lg:leading-5 sm:text-[0.8125rem]">
       <span className="block w-max min-w-full">
         {lines.map(({ text, marked }, index) => <span key={index} data-marked={marked} className="step-line"><JavaCode code={text} /></span>)}
       </span>
@@ -139,7 +139,7 @@ function Code({ name, lines, color }: { name: string; lines: CodeLine[]; color: 
 function Note({ title, large = false, children }: { title: string; large?: boolean; children: ReactNode }) {
   return (
     <div className={`max-w-lg leading-relaxed ${large ? "mt-2" : "text-sm"}`}>
-      <p className={`font-semibold text-white ${large ? "text-xl" : ""}`}>{title}</p>
+      <p className={`font-semibold text-white ${large ? "text-lg" : ""}`}>{title}</p>
       <p className="mt-0.5 text-on-dark-muted">{children}</p>
     </div>
   );
