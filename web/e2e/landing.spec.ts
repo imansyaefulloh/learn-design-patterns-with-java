@@ -31,6 +31,29 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768],
   });
 }
 
+for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900], [1920, 950], [1920, 1080], [2560, 1300], [3840, 2000]] as const) {
+  test(`the Hero fills a screen of ${width} x ${height}, and its content grows along`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await settled(page);
+    const hero = (await page.locator(".hero").boundingBox()) ?? { height: 0 };
+    expect(hero.height).toBeGreaterThanOrEqual(height);
+    expect(hero.height).toBeLessThan(height + 8);
+    const window = (await page.locator(".window").boundingBox()) ?? { y: 0, height: 0 };
+    expect(window.y + window.height).toBeLessThanOrEqual(height);
+    // Not a small window in a large dark area.
+    expect(window.height / height).toBeGreaterThan(0.48);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const code of await page.locator(".window pre").all()) expect(await code.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
+  });
+}
+
+test("the Hero isn't stretched on an upright tablet", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 1366 });
+  await page.goto("/");
+  expect((await page.locator(".hero").boundingBox())?.height).toBeLessThan(850);
+});
+
 test("the Hero has one main button, and the fix can be played again with the keyboard", async ({ page }) => {
   await page.goto("/");
   const amber = await page.locator(".hero").locator("a, button").evaluateAll((all) => all.filter((element) => getComputedStyle(element).backgroundColor === "rgb(255, 180, 84)").map((element) => element.textContent?.trim()));
